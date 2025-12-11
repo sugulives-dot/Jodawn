@@ -1,0 +1,81 @@
+"use client"
+
+import { ArrowLeft, Send } from 'lucide-react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { profiles } from '@/lib/data';
+import { useRouter, useParams } from 'next/navigation';
+import { cn } from '@/lib/utils';
+import Link from 'next/link';
+
+const messages = [
+    { id: 1, sender: 'other', text: 'Hey, how are you?' },
+    { id: 2, sender: 'me', text: 'I am good, thanks! How about you?' },
+    { id: 3, sender: 'other', text: 'Doing great. Saw your profile, we have a lot in common.' },
+    { id: 4, sender: 'me', text: 'Oh really? Like what?' },
+];
+
+export default function ChatPage() {
+  const router = useRouter();
+  const params = useParams();
+  const userId = params.id as string;
+  
+  const user = profiles.find(p => p.uid === userId);
+
+  if (!user) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">User not found</div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col h-screen bg-background">
+      <header className="flex items-center p-4 border-b border-border sticky top-0 bg-card z-10">
+        <Button variant="ghost" size="icon" onClick={() => router.back()}>
+          <ArrowLeft />
+        </Button>
+        <Link href={`/profile/${user.uid}`} className="flex items-center">
+          <Avatar className="h-10 w-10 ml-4">
+            <AvatarImage src={user.photos[0]} alt={user.name} data-ai-hint="person photo"/>
+            <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+          </Avatar>
+          <div className="ml-3">
+            <h2 className="font-semibold">{user.name}</h2>
+            <p className="text-xs text-green-400">Online</p>
+          </div>
+        </Link>
+      </header>
+      
+      <main className="flex-1 overflow-y-auto p-4 space-y-4">
+        {messages.map((message) => (
+          <div
+            key={message.id}
+            className={cn('flex items-end gap-2', message.sender === 'me' ? 'justify-end' : 'justify-start')}
+          >
+            {message.sender === 'other' && <Avatar className="h-8 w-8"><AvatarImage src={user.photos[0]} data-ai-hint="person photo"/><AvatarFallback>{user.name.charAt(0)}</AvatarFallback></Avatar>}
+            <div
+              className={cn(
+                'max-w-xs md:max-w-md p-3 rounded-2xl',
+                message.sender === 'me'
+                  ? 'bg-primary text-primary-foreground rounded-br-none'
+                  : 'bg-card border border-border rounded-bl-none'
+              )}
+            >
+              <p>{message.text}</p>
+            </div>
+          </div>
+        ))}
+      </main>
+      
+      <footer className="p-4 border-t border-border sticky bottom-0 bg-background">
+        <form className="flex items-center gap-2">
+          <Input placeholder="Type a message..." className="flex-1 bg-card" />
+          <Button size="icon" type="submit">
+            <Send />
+          </Button>
+        </form>
+      </footer>
+    </div>
+  );
+}

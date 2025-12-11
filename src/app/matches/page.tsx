@@ -1,0 +1,84 @@
+import AppShell from '@/components/shared/AppShell';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Card, CardHeader, CardTitle } from '@/components/ui/card';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import Link from 'next/link';
+import { profiles, currentUser } from '@/lib/data';
+import type { User } from '@/lib/types';
+import { formatDistanceToNow } from 'date-fns';
+
+const MatchListItem = ({ user }: { user: User }) => (
+  <Link href={`/chat/${user.uid}`} className="block hover:bg-card/60 rounded-lg">
+    <div className="flex items-center gap-4 p-4">
+      <Avatar className="h-14 w-14">
+        <AvatarImage src={user.photos[0]} alt={user.name} data-ai-hint="person photo" />
+        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+      </Avatar>
+      <div className="flex-1">
+        <h3 className="font-semibold">{user.name}</h3>
+        <p className="text-sm text-muted-foreground truncate">You matched! Start a conversation.</p>
+      </div>
+      <div className="text-xs text-muted-foreground">
+        {formatDistanceToNow(new Date(), { addSuffix: true })}
+      </div>
+    </div>
+  </Link>
+);
+
+const NewMatchItem = ({ user }: { user: User }) => (
+    <Link href={`/chat/${user.uid}`} className="flex flex-col items-center gap-2">
+      <Avatar className="h-20 w-20 border-2 border-primary">
+        <AvatarImage src={user.photos[0]} alt={user.name} data-ai-hint="person photo" />
+        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+      </Avatar>
+      <p className="font-semibold text-sm">{user.name.split(' ')[0]}</p>
+    </Link>
+);
+
+
+export default function MatchesPage() {
+  const matchedUsers = profiles.filter(p => currentUser.matches.includes(p.uid));
+  const newMatches = matchedUsers.slice(0, 3);
+  const allMessages = matchedUsers;
+
+  return (
+    <AppShell>
+      <div className="px-4">
+        <h1 className="text-3xl font-bold font-headline mb-4">Matches</h1>
+        <Tabs defaultValue="messages" className="w-full">
+          <TabsList className="grid w-full grid-cols-2 bg-card">
+            <TabsTrigger value="messages">Messages</TabsTrigger>
+            <TabsTrigger value="new">New Matches</TabsTrigger>
+          </TabsList>
+          <TabsContent value="messages" className="mt-4">
+            <Card>
+              <div className="flex flex-col divide-y divide-border">
+                {allMessages.length > 0 ? (
+                  allMessages.map(user => <MatchListItem key={user.uid} user={user} />)
+                ) : (
+                  <p className="p-8 text-center text-muted-foreground">No messages yet.</p>
+                )}
+              </div>
+            </Card>
+          </TabsContent>
+          <TabsContent value="new" className="mt-4">
+            <Card>
+                <CardHeader>
+                    <CardTitle>New Matches</CardTitle>
+                </CardHeader>
+                <div className="p-6">
+                    {newMatches.length > 0 ? (
+                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-4">
+                        {newMatches.map(user => <NewMatchItem key={user.uid} user={user} />)}
+                    </div>
+                    ) : (
+                    <p className="py-8 text-center text-muted-foreground">No new matches. Keep swiping!</p>
+                    )}
+                </div>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </AppShell>
+  );
+}

@@ -1,0 +1,75 @@
+"use client";
+
+import { useState } from 'react';
+import { X, Heart, BadgeCheck, MapPin } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import Image from 'next/image';
+import { profiles } from '@/lib/data';
+import AppShell from '@/components/shared/AppShell';
+
+export default function HomePage() {
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  const handleInteraction = () => {
+    setCurrentIndex((prevIndex) => (prevIndex + 1));
+  };
+  
+  const currentProfile = profiles[currentIndex];
+
+  return (
+    <AppShell>
+      <div className="flex flex-col h-[calc(100vh-8rem)] justify-center items-center px-4">
+        {currentProfile ? (
+          <>
+            <Card className="relative w-full max-w-sm h-full overflow-hidden rounded-2xl shadow-lg">
+              <Image
+                src={currentProfile.photos[0]}
+                alt={currentProfile.name}
+                fill
+                priority
+                className="object-cover"
+                data-ai-hint="person photo"
+                sizes="(max-width: 640px) 100vw, 384px"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+              <CardContent className="absolute bottom-0 left-0 right-0 p-6 text-white">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-3xl font-bold">{currentProfile.name}, {currentProfile.age}</h2>
+                  {currentProfile.isPhotoVerified && <BadgeCheck className="w-6 h-6 text-blue-400 shrink-0" />}
+                </div>
+                <p className="flex items-center gap-1 text-slate-300">
+                  <MapPin className="w-4 h-4" /> {currentProfile.locationState}, {currentProfile.locationCountry}
+                </p>
+                <p className="mt-2 text-slate-300">Clan: {currentProfile.clanGoza}</p>
+              </CardContent>
+            </Card>
+            <div className="flex justify-center gap-6 mt-6">
+              <Button
+                variant="outline"
+                size="icon"
+                className="w-20 h-20 rounded-full border-2 border-red-500 text-red-500 bg-card hover:bg-red-500/10 hover:text-red-500"
+                onClick={handleInteraction}
+              >
+                <X className="w-10 h-10" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                className="w-20 h-20 rounded-full border-2 border-green-500 text-green-500 bg-card hover:bg-green-500/10 hover:text-green-500"
+                onClick={handleInteraction}
+              >
+                <Heart className="w-10 h-10" />
+              </Button>
+            </div>
+          </>
+        ) : (
+          <div className="flex flex-col items-center justify-center h-full text-center">
+            <h2 className="text-2xl font-semibold">No more profiles</h2>
+            <p className="text-muted-foreground">Check back later for new matches!</p>
+          </div>
+        )}
+      </div>
+    </AppShell>
+  );
+}
