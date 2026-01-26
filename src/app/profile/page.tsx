@@ -44,7 +44,14 @@ export default function ProfilePage() {
               <h1 className="text-2xl font-bold">{user.name}, {user.age}</h1>
               {user.isPhotoVerified && <BadgeCheck className="w-6 h-6 text-blue-500" />}
             </div>
-            <p className="text-muted-foreground">{user.locationState}, {user.locationCountry}</p>
+            <p className="text-muted-foreground mb-2">{user.locationState}, {user.locationCountry}</p>
+            {user.isPhotoVerified ? (
+              <p className="text-sm font-medium text-blue-500">Profile Verified</p>
+            ) : (
+              <Button variant="outline" size="sm">
+                Verify Profile
+              </Button>
+            )}
           </div>
         </div>
 
