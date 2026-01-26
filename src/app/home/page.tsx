@@ -39,7 +39,7 @@ export default function HomePage() {
                 <Link href={`/profile/${currentProfile.uid}`} className="block">
                   <div className="flex items-center gap-2 min-w-0">
                     <h2 className="text-3xl font-bold truncate">{currentProfile.name}, {currentProfile.age}</h2>
-                    {currentProfile.isPhotoVerified && <BadgeCheck className="w-6 h-6 text-blue-400 shrink-0" />}
+                    {currentProfile.isPhotoVerified && <BadgeCheck className="w-6 h-6 text-primary shrink-0" />}
                   </div>
                 </Link>
                 <div className="mt-2 space-y-1 text-slate-200">
@@ -60,7 +60,7 @@ export default function HomePage() {
               <Button
                 variant="outline"
                 size="icon"
-                className="w-20 h-20 rounded-full border-2 bg-card hover:bg-destructive/10 text-destructive"
+                className="w-20 h-20 rounded-full border-2 bg-card hover:bg-secondary text-secondary-foreground"
                 onClick={handleInteraction}
               >
                 <X className="w-10 h-10" />
@@ -68,7 +68,7 @@ export default function HomePage() {
               <Button
                 variant="outline"
                 size="icon"
-                className="w-20 h-20 rounded-full border-2 border-green-500 text-green-500 bg-card hover:bg-green-500/10"
+                className="w-20 h-20 rounded-full border-2 border-primary text-primary bg-card hover:bg-primary/10"
                 onClick={handleInteraction}
               >
                 <Heart className="w-10 h-10" />

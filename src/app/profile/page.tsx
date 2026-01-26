@@ -28,7 +28,7 @@ export default function ProfilePage() {
           <div className="text-center">
             <div className="flex items-center justify-center gap-2">
               <h1 className="text-2xl font-bold">{user.name}, {user.age}</h1>
-              {user.isPhotoVerified && <BadgeCheck className="w-6 h-6 text-blue-400" />}
+              {user.isPhotoVerified && <BadgeCheck className="w-6 h-6 text-primary" />}
             </div>
             <p className="text-muted-foreground">{user.locationState}, {user.locationCountry}</p>
           </div>

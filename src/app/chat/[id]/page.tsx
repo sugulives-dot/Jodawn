@@ -42,7 +42,7 @@ export default function ChatPage() {
           </Avatar>
           <div className="ml-3 min-w-0">
             <h2 className="font-semibold truncate">{user.name}</h2>
-            <p className="text-xs text-green-500">Online</p>
+            <p className="text-xs text-primary">Online</p>
           </div>
         </Link>
       </header>
