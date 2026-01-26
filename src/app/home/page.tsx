@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from 'react';
-import { X, Heart, BadgeCheck, MapPin, Briefcase, Clock } from 'lucide-react';
+import { X, Heart, BadgeCheck, MapPin, Briefcase, Clock, MessageSquare, RefreshCw, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
@@ -9,6 +9,23 @@ import { profiles } from '@/lib/data';
 import AppShell from '@/components/shared/AppShell';
 import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
+import * as React from 'react';
+
+const ActionCard = ({ icon, title, description, onClick }: { icon: React.ElementType, title: string, description: string, onClick?: () => void }) => (
+    <div onClick={onClick} className="cursor-pointer">
+      <Card className="bg-card/50 hover:bg-card/80 transition-colors group">
+        <CardContent className="p-6 flex items-center gap-4">
+          <div className="bg-primary/10 text-primary p-3 rounded-lg group-hover:bg-primary/20 transition-colors">
+            {React.createElement(icon, { className: "w-6 h-6"})}
+          </div>
+          <div>
+            <h3 className="font-semibold">{title}</h3>
+            <p className="text-sm text-muted-foreground">{description}</p>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
 
 export default function HomePage() {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -16,6 +33,10 @@ export default function HomePage() {
   const handleInteraction = () => {
     setCurrentIndex((prevIndex) => (prevIndex + 1));
   };
+
+  const resetProfiles = () => {
+    setCurrentIndex(0);
+  }
   
   const currentProfile = profiles[currentIndex];
 
@@ -24,7 +45,7 @@ export default function HomePage() {
       <div className="flex flex-col h-[calc(100vh-8rem)] justify-center items-center px-4">
         {currentProfile ? (
           <>
-            <Card className="relative w-full max-w-sm h-full overflow-hidden rounded-2xl shadow-lg group">
+            <Card className="relative w-full max-w-sm h-[70vh] max-h-[600px] overflow-hidden rounded-2xl shadow-lg group">
               <Image
                 src={currentProfile.photos[0]}
                 alt={currentProfile.name}
@@ -34,7 +55,7 @@ export default function HomePage() {
                 data-ai-hint="person photo"
                 sizes="(max-width: 640px) 100vw, 384px"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
               <CardContent className="absolute bottom-0 left-0 right-0 p-6 text-white">
                 <Link href={`/profile/${currentProfile.uid}`} className="block">
                   <div className="flex items-center gap-2 min-w-0">
@@ -76,9 +97,34 @@ export default function HomePage() {
             </div>
           </>
         ) : (
-          <div className="flex flex-col items-center justify-center h-full text-center">
-            <h2 className="text-2xl font-semibold">No more profiles</h2>
-            <p className="text-muted-foreground">Check back later for new matches!</p>
+          <div className="flex flex-col items-center justify-center h-full text-center w-full max-w-md mx-auto">
+            <h2 className="text-3xl font-bold font-headline mb-4">No More Profiles</h2>
+            <p className="text-muted-foreground mb-8">
+              You've seen all available profiles that match your preference. Don't worry, new members are joining every day.
+            </p>
+            <div className="space-y-4 w-full text-left">
+              <Link href="/matches">
+                  <ActionCard 
+                    icon={MessageSquare}
+                    title="Chat with Matches"
+                    description="Connect with people who showed interest"
+                  />
+              </Link>
+               <ActionCard 
+                icon={RefreshCw}
+                title="Revisit Profiles"
+                description="Give profiles another chance"
+                onClick={resetProfiles}
+              />
+              <ActionCard 
+                icon={Users}
+                title="Wait for New Registrations"
+                description="Keep checking back - we're growing our community"
+              />
+            </div>
+             <Button variant="link" className="mt-8 text-primary" onClick={resetProfiles}>
+                Reset Your Profile
+            </Button>
           </div>
         )}
       </div>
