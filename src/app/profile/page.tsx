@@ -64,7 +64,9 @@ export default function ProfilePage() {
               {user.isPhotoVerified && <BadgeCheck className="w-6 h-6 text-primary" />}
             </div>
             <p className="text-muted-foreground">{user.locationState}, {user.locationCountry}</p>
-            <p className="text-sm font-medium text-primary mt-1">{profileCompletion}% Profile Complete</p>
+            {profileCompletion < 100 && (
+              <p className="text-sm font-medium text-primary mt-1">{profileCompletion}% Profile Complete</p>
+            )}
           </div>
         </div>
 
