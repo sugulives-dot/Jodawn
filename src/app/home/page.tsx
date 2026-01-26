@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from 'react';
-import { X, Heart, BadgeCheck, MapPin } from 'lucide-react';
+import { X, Heart, BadgeCheck, MapPin, Briefcase, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
 import { profiles } from '@/lib/data';
 import AppShell from '@/components/shared/AppShell';
 import Link from 'next/link';
+import { formatDistanceToNow } from 'date-fns';
 
 export default function HomePage() {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -41,10 +42,18 @@ export default function HomePage() {
                     {currentProfile.isPhotoVerified && <BadgeCheck className="w-6 h-6 text-blue-400 shrink-0" />}
                   </div>
                 </Link>
-                <p className="flex items-center gap-1 text-slate-200">
-                  <MapPin className="w-4 h-4" /> {currentProfile.locationState}, {currentProfile.locationCountry}
-                </p>
-                <p className="mt-2 text-slate-200">Clan: {currentProfile.clanGoza}</p>
+                <div className="mt-2 space-y-1 text-slate-200">
+                  <p className="flex items-center gap-1.5">
+                    <MapPin className="w-4 h-4" /> {currentProfile.locationState}, {currentProfile.locationCountry}
+                  </p>
+                  <p className="flex items-center gap-1.5">
+                    <Briefcase className="w-4 h-4" /> {currentProfile.employmentStatus}
+                  </p>
+                  <p className="text-xs flex items-center gap-1.5">
+                    <Clock className="w-4 h-4" /> 
+                    Active {formatDistanceToNow(currentProfile.lastActive, { addSuffix: true })}
+                  </p>
+                </div>
               </CardContent>
             </Card>
             <div className="flex justify-center gap-6 mt-6">
