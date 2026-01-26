@@ -13,7 +13,7 @@ export default function RegisterPage() {
         <span className="text-2xl font-bold font-headline text-primary">Jodawn</span>
       </Link>
       <Card className="mx-auto max-w-sm w-full shadow-md">
-        <CardHeader>
+        <CardHeader className="text-center">
           <CardTitle className="text-2xl font-headline">Sign Up</CardTitle>
           <CardDescription>
             Create an account to find your partner.

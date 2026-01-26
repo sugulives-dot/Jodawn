@@ -41,8 +41,8 @@ export default function OnboardingPage() {
   return (
     <div className="flex items-center justify-center min-h-screen bg-transparent p-4">
       <Card className="w-full max-w-2xl shadow-lg">
-        <CardHeader>
-          <Progress value={progress} className="mb-4 h-2" />
+        <CardHeader className="items-center">
+          <Progress value={progress} className="mb-4 h-2 w-full" />
           <p className="text-sm text-muted-foreground">Step {currentStep} of {steps.length}</p>
           <CardTitle className="text-2xl font-headline">{steps[currentStep-1].title}</CardTitle>
         </CardHeader>

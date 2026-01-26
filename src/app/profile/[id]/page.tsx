@@ -52,8 +52,8 @@ export default function UserProfilePage() {
         <Button variant="ghost" size="icon" className="absolute top-4 left-4 text-white bg-black/20 hover:bg-black/40" onClick={() => router.back()}>
           <ArrowLeft />
         </Button>
-        <div className="absolute bottom-0 p-4 text-white">
-          <div className="flex items-center gap-2">
+        <div className="absolute bottom-0 left-0 right-0 p-4 text-white text-center">
+          <div className="flex items-center justify-center gap-2">
             <h1 className="text-3xl font-bold">{user.name}, {user.age}</h1>
             {user.isPhotoVerified && <BadgeCheck className="w-6 h-6 text-primary shrink-0" />}
           </div>

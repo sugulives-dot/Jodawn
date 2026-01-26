@@ -44,7 +44,7 @@ export default function MatchesPage() {
   return (
     <AppShell>
       <div className="px-4">
-        <h1 className="text-3xl font-bold font-headline mb-6">Matches</h1>
+        <h1 className="text-3xl font-bold font-headline mb-6 text-center">Matches</h1>
         <Tabs defaultValue="messages" className="w-full">
           <TabsList className="grid w-full grid-cols-2 bg-muted">
             <TabsTrigger value="messages">Messages</TabsTrigger>

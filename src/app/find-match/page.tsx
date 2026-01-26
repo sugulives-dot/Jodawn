@@ -41,7 +41,7 @@ export default function FindMatchPage() {
     return (
         <AppShell>
             <div className="px-4 space-y-6">
-                <h1 className="text-3xl font-bold font-headline">Find Your Match</h1>
+                <h1 className="text-3xl font-bold font-headline text-center">Find Your Match</h1>
                 <Card className="shadow-md">
                     <CardContent className="p-6 space-y-6">
                         <div>
