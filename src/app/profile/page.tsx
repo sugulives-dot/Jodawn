@@ -7,6 +7,7 @@ import { Edit, LogOut, BadgeCheck } from 'lucide-react';
 import { currentUser } from '@/lib/data';
 import Link from 'next/link';
 import { format } from 'date-fns';
+import { CircularProgress } from '@/components/ui/circular-progress';
 
 const DetailItem = ({ label, value }: { label: string, value: string | number | undefined }) => (
   <div className="flex justify-between py-2 text-sm border-b border-border/20 last:border-b-0">
@@ -17,6 +18,7 @@ const DetailItem = ({ label, value }: { label: string, value: string | number | 
 
 export default function ProfilePage() {
   const user = currentUser;
+  const profileCompletion = 80;
 
   return (
     <AppShell>
@@ -24,10 +26,19 @@ export default function ProfilePage() {
         <h1 className="text-3xl font-bold font-headline text-center">My Profile</h1>
 
         <div className="flex flex-col items-center space-y-4">
-            <Avatar className="h-24 w-24">
-              <AvatarImage src={user.photos[0]} alt={user.name} data-ai-hint="person photo" />
-              <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-            </Avatar>
+            <CircularProgress
+              progress={profileCompletion}
+              size={112}
+              strokeWidth={6}
+              trackClassName="text-red-400/30"
+              progressClassName="text-red-800"
+              className="bg-black/20 rounded-full"
+            >
+              <Avatar className="h-24 w-24 border-4 border-gray-800/50">
+                <AvatarImage src={user.photos[0]} alt={user.name} data-ai-hint="person photo" />
+                <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+              </Avatar>
+            </CircularProgress>
           <div className="text-center">
             <div className="flex items-center justify-center gap-2">
               <h1 className="text-2xl font-bold">{user.name}, {user.age}</h1>
