@@ -7,7 +7,7 @@ import { Heart } from 'lucide-react';
 
 export default function RegisterPage() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-background p-4">
+    <div className="flex flex-col items-center justify-center min-h-screen bg-transparent p-4">
       <Link href="/" className="flex items-center gap-2 mb-8">
         <Heart className="w-8 h-8 text-primary" />
         <span className="text-2xl font-bold font-headline text-primary">Jodawn</span>

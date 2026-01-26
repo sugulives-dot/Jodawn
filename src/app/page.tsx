@@ -4,7 +4,7 @@ import { Heart } from 'lucide-react';
 
 export default function LandingPage() {
   return (
-    <main className="flex flex-col items-center justify-center min-h-screen bg-background text-foreground p-4">
+    <main className="flex flex-col items-center justify-center min-h-screen bg-transparent text-foreground p-4">
       <div className="text-center">
         <Heart className="w-24 h-24 text-primary mx-auto mb-4" />
         <h1 className="text-5xl font-bold font-headline mb-2 text-primary">Jodawn</h1>

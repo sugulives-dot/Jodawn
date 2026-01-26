@@ -39,7 +39,7 @@ export default function OnboardingPage() {
   const progress = (currentStep / steps.length) * 100;
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-background p-4">
+    <div className="flex items-center justify-center min-h-screen bg-transparent p-4">
       <Card className="w-full max-w-2xl shadow-lg">
         <CardHeader>
           <Progress value={progress} className="mb-4 h-2" />

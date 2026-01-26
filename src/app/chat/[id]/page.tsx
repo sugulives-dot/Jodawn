@@ -30,7 +30,7 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="flex flex-col h-screen bg-background">
+    <div className="flex flex-col h-screen bg-transparent">
       <header className="flex items-center p-4 border-b sticky top-0 bg-card z-10">
         <Button variant="ghost" size="icon" onClick={() => router.back()}>
           <ArrowLeft />
@@ -68,7 +68,7 @@ export default function ChatPage() {
         ))}
       </main>
       
-      <footer className="p-4 border-t sticky bottom-0 bg-background">
+      <footer className="p-4 border-t sticky bottom-0 bg-card">
         <form className="flex items-center gap-2">
           <Input placeholder="Type a message..." className="flex-1" />
           <Button size="icon" type="submit">

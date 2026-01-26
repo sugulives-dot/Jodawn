@@ -44,38 +44,38 @@ body {
   }
 
   .dark {
-    --background: 0 60% 8%;
-    --foreground: 240 5% 85%;
-    --card: 0 50% 12%;
-    --card-foreground: 240 5% 95%;
-    --popover: 0 60% 8%;
-    --popover-foreground: 240 5% 95%;
-    --primary: 0 80% 55%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 0 40% 20%;
-    --secondary-foreground: 240 5% 95%;
-    --muted: 0 40% 15%;
-    --muted-foreground: 240 5% 65%;
-    --accent: 0 75% 60%;
-    --accent-foreground: 0 0% 100%;
+    --background: 0 0% 4%;
+    --foreground: 0 0% 98%;
+    --card: 0 0% 8%;
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 4%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 84.2% 60.2%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 240 3.7% 15.9%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 240 5.9% 64.9%;
+    --accent: 240 3.7% 15.9%;
+    --accent-foreground: 0 0% 98%;
     --destructive: 0 70% 50%;
     --destructive-foreground: 0 0% 100%;
-    --border: 0 30% 30%;
-    --input: 0 30% 30%;
-    --ring: 0 80% 55%;
-    --chart-1: 0 80% 55%;
+    --border: 240 3.7% 30%;
+    --input: 240 3.7% 30%;
+    --ring: 0 84.2% 60.2%;
+    --chart-1: 0 84.2% 60.2%;
     --chart-2: 0 75% 60%;
     --chart-3: 0 40% 20%;
     --chart-4: 240 5% 85%;
     --chart-5: 240 5% 95%;
-    --sidebar-background: 0 60% 8%;
-    --sidebar-foreground: 240 5% 85%;
-    --sidebar-primary: 0 80% 55%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 40% 20%;
-    --sidebar-accent-foreground: 240 5% 95%;
-    --sidebar-border: 0 30% 30%;
-    --sidebar-ring: 0 80% 55%;
+    --sidebar-background: 0 0% 4%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-primary: 0 84.2% 60.2%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 240 3.7% 30%;
+    --sidebar-ring: 0 84.2% 60.2%;
   }
 }
 
@@ -84,6 +84,9 @@ body {
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
+    background-color: hsl(var(--background));
+    background-image: linear-gradient(to bottom, hsl(0, 84.2%, 20.2%), hsl(var(--background)) 50%);
+    background-repeat: no-repeat;
   }
 }
