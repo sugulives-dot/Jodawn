@@ -14,8 +14,8 @@ const MatchListItem = ({ user }: { user: User }) => (
         <AvatarImage src={user.photos[0]} alt={user.name} data-ai-hint="person photo" />
         <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
       </Avatar>
-      <div className="flex-1">
-        <h3 className="font-semibold">{user.name}</h3>
+      <div className="flex-1 min-w-0">
+        <h3 className="font-semibold truncate">{user.name}</h3>
         <p className="text-sm text-muted-foreground truncate">You matched! Start a conversation.</p>
       </div>
       <div className="text-xs text-muted-foreground">
@@ -31,7 +31,7 @@ const NewMatchItem = ({ user }: { user: User }) => (
         <AvatarImage src={user.photos[0]} alt={user.name} data-ai-hint="person photo" />
         <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
       </Avatar>
-      <p className="font-semibold text-sm">{user.name.split(' ')[0]}</p>
+      <p className="font-semibold text-sm w-full text-center truncate">{user.name}</p>
     </Link>
 );
 

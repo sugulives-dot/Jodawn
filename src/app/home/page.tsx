@@ -37,20 +37,20 @@ export default function HomePage() {
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
               <CardContent className="absolute bottom-0 left-0 right-0 p-6 text-white">
                 <Link href={`/profile/${currentProfile.uid}`} className="block">
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-3xl font-bold">{currentProfile.name}, {currentProfile.age}</h2>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <h2 className="text-3xl font-bold truncate">{currentProfile.name}, {currentProfile.age}</h2>
                     {currentProfile.isPhotoVerified && <BadgeCheck className="w-6 h-6 text-blue-400 shrink-0" />}
                   </div>
                 </Link>
                 <div className="mt-2 space-y-1 text-slate-200">
-                  <p className="flex items-center gap-1.5">
-                    <MapPin className="w-4 h-4" /> {currentProfile.locationState}, {currentProfile.locationCountry}
+                  <p className="flex items-center gap-1.5 truncate">
+                    <MapPin className="w-4 h-4 shrink-0" /> {currentProfile.locationState}, {currentProfile.locationCountry}
                   </p>
-                  <p className="flex items-center gap-1.5">
-                    <Briefcase className="w-4 h-4" /> {currentProfile.employmentStatus}
+                  <p className="flex items-center gap-1.5 truncate">
+                    <Briefcase className="w-4 h-4 shrink-0" /> {currentProfile.employmentStatus}
                   </p>
-                  <p className="text-xs flex items-center gap-1.5">
-                    <Clock className="w-4 h-4" /> 
+                  <p className="text-xs flex items-center gap-1.5 truncate">
+                    <Clock className="w-4 h-4 shrink-0" /> 
                     Active {formatDistanceToNow(currentProfile.lastActive, { addSuffix: true })}
                   </p>
                 </div>

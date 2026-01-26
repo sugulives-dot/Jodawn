@@ -35,13 +35,13 @@ export default function ChatPage() {
         <Button variant="ghost" size="icon" onClick={() => router.back()}>
           <ArrowLeft />
         </Button>
-        <Link href={`/profile/${user.uid}`} className="flex items-center">
-          <Avatar className="h-10 w-10 ml-4">
+        <Link href={`/profile/${user.uid}`} className="flex items-center flex-1 min-w-0 ml-4">
+          <Avatar className="h-10 w-10">
             <AvatarImage src={user.photos[0]} alt={user.name} data-ai-hint="person photo"/>
             <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
           </Avatar>
-          <div className="ml-3">
-            <h2 className="font-semibold">{user.name}</h2>
+          <div className="ml-3 min-w-0">
+            <h2 className="font-semibold truncate">{user.name}</h2>
             <p className="text-xs text-green-500">Online</p>
           </div>
         </Link>
