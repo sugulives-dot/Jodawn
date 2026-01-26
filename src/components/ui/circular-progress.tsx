@@ -8,12 +8,14 @@ interface CircularProgressProps extends React.HTMLAttributes<HTMLDivElement> {
   progress: number
   size?: number
   strokeWidth?: number
+  trackClassName?: string
+  progressClassName?: string
 }
 
 const CircularProgress = React.forwardRef<
   HTMLDivElement,
   CircularProgressProps
->(({ className, progress, size = 100, strokeWidth = 10, children, ...props }, ref) => {
+>(({ className, progress, size = 100, strokeWidth = 10, children, trackClassName, progressClassName, ...props }, ref) => {
   const radius = (size - strokeWidth) / 2
   const circumference = 2 * Math.PI * radius
   const offset = circumference - (progress / 100) * circumference
@@ -32,7 +34,7 @@ const CircularProgress = React.forwardRef<
         viewBox={`0 0 ${size} ${size}`}
       >
         <circle
-          className="text-muted"
+          className={cn("text-muted", trackClassName)}
           stroke="currentColor"
           strokeWidth={strokeWidth}
           fill="transparent"
@@ -41,7 +43,7 @@ const CircularProgress = React.forwardRef<
           cy={size / 2}
         />
         <circle
-          className="text-primary transition-all duration-500 ease-in-out"
+          className={cn("text-primary transition-all duration-500 ease-in-out", progressClassName)}
           stroke="currentColor"
           strokeWidth={strokeWidth}
           strokeDasharray={circumference}

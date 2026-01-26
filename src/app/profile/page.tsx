@@ -52,7 +52,13 @@ export default function ProfilePage() {
     <AppShell>
       <div className="px-4 space-y-6">
         <div className="flex flex-col items-center space-y-4 pt-4">
-          <CircularProgress progress={profileCompletion} size={112} strokeWidth={6}>
+          <CircularProgress 
+            progress={profileCompletion} 
+            size={112} 
+            strokeWidth={8}
+            trackClassName="text-red-400"
+            progressClassName="text-red-800"
+          >
             <Avatar className="h-24 w-24">
               <AvatarImage src={user.photos[0]} alt={user.name} data-ai-hint="person photo" />
               <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
