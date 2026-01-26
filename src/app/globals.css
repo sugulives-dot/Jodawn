@@ -50,7 +50,7 @@ body {
     --card-foreground: 210 40% 98%;
     --popover: 220 10% 10%;
     --popover-foreground: 210 40% 98%;
-    --primary: 355 95% 62%; /* Pinkish Red */
+    --primary: 340 82% 52%; /* Rose Red */
     --primary-foreground: 0 0% 98%;
     --secondary: 220 10% 25%; /* Lighter grey for secondary elements */
     --secondary-foreground: 210 40% 98%;
@@ -62,20 +62,20 @@ body {
     --destructive-foreground: 0 0% 98%;
     --border: 220 10% 20%; /* Grey for borders */
     --input: 220 10% 20%; /* Grey for inputs */
-    --ring: 355 95% 62%; /* Pinkish Red for rings */
-    --chart-1: 355 95% 62%;
+    --ring: 340 82% 52%; /* Rose Red for rings */
+    --chart-1: 340 82% 52%;
     --chart-2: 220 50% 60%;
     --chart-3: 190 50% 60%;
     --chart-4: 210 50% 60%;
     --chart-5: 200 50% 60%;
     --sidebar-background: 220 10% 10%;
     --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 355 95% 62%;
+    --sidebar-primary: 340 82% 52%;
     --sidebar-primary-foreground: 0 0% 98%;
     --sidebar-accent: 220 10% 25%;
     --sidebar-accent-foreground: 210 40% 98%;
     --sidebar-border: 220 10% 20%;
-    --sidebar-ring: 355 95% 62%;
+    --sidebar-ring: 340 82% 52%;
   }
 }
 
