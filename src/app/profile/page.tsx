@@ -46,7 +46,7 @@ export default function ProfilePage() {
         <Card>
           <CardHeader>
             <CardTitle>Interests</CardTitle>
-          </Header>
+          </CardHeader>
           <CardContent className="flex flex-wrap gap-2">
             {user.interests.map(interest => (
               <Badge key={interest} variant="secondary">{interest}</Badge>
@@ -57,7 +57,7 @@ export default function ProfilePage() {
         <Card>
           <CardHeader>
             <CardTitle>Details</CardTitle>
-          </Header>
+          </CardHeader>
           <CardContent className="divide-y divide-border/50 p-0 px-6 pb-4">
             <DetailItem label="Height" value={`${user.heightCm} cm`} />
             <DetailItem label="Marital Status" value={user.maritalStatus} />
