@@ -15,7 +15,7 @@ import Link from 'next/link';
 
 
 const SearchResultCard = ({ user }: { user: User }) => (
-    <Link href={`/chat/${user.uid}`}>
+    <Link href={`/profile/${user.uid}`}>
         <Card className="overflow-hidden h-full shadow-md hover:shadow-lg transition-shadow">
             <div className="relative h-48 w-full">
                 <Image src={user.photos[0]} alt={user.name} fill objectFit="cover" data-ai-hint="person portrait"/>
