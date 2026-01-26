@@ -1,13 +1,24 @@
+
+"use client";
+
 import AppShell from '@/components/shared/AppShell';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Edit, LogOut, BadgeCheck } from 'lucide-react';
+import { Edit, LogOut, BadgeCheck, Menu } from 'lucide-react';
 import { currentUser } from '@/lib/data';
 import Link from 'next/link';
 import { format } from 'date-fns';
 import { CircularProgress } from '@/components/ui/circular-progress';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
+import { Separator } from '@/components/ui/separator';
+import * as React from 'react';
+import type { User } from '@/lib/types';
+
 
 const DetailItem = ({ label, value }: { label: string, value: string | number | undefined }) => (
   <div className="flex justify-between py-2 text-sm border-b border-border/20 last:border-b-0">
@@ -17,13 +28,70 @@ const DetailItem = ({ label, value }: { label: string, value: string | number | 
 );
 
 export default function ProfilePage() {
-  const user = currentUser;
+  const [user, setUser] = React.useState<User>(currentUser);
   const profileCompletion = 80;
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { id, value } = e.target;
+    setUser(prev => ({ ...prev, [id]: value }));
+  }
+
+  const handleSwitchChange = (id: keyof User) => (checked: boolean) => {
+    setUser(prev => ({ ...prev, [id]: checked }));
+  }
 
   return (
     <AppShell>
       <div className="px-4 space-y-6">
-        <h1 className="text-3xl font-bold font-headline text-center">My Profile</h1>
+        <div className="flex justify-between items-center">
+            <h1 className="text-3xl font-bold font-headline text-center flex-1">My Profile</h1>
+            <Sheet>
+                <SheetTrigger asChild>
+                    <Button variant="ghost" size="icon">
+                        <Menu />
+                    </Button>
+                </SheetTrigger>
+                <SheetContent>
+                    <SheetHeader>
+                        <SheetTitle>Admin Options</SheetTitle>
+                    </SheetHeader>
+                    <div className="space-y-4 py-4">
+                        <p className="text-sm text-muted-foreground">For debugging purpose only. Changes are not saved.</p>
+                        <Separator />
+                        <div className="flex items-center justify-between">
+                            <Label htmlFor="isPhotoVerified">Verification Status</Label>
+                            <Switch id="isPhotoVerified" checked={user.isPhotoVerified} onCheckedChange={handleSwitchChange('isPhotoVerified')} />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="name">Name</Label>
+                          <Input id="name" value={user.name} onChange={handleInputChange}/>
+                        </div>
+                         <div className="space-y-2">
+                          <Label htmlFor="age">Age</Label>
+                          <Input id="age" type="number" value={user.age} onChange={handleInputChange} />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="locationState">State</Label>
+                          <Input id="locationState" value={user.locationState} onChange={handleInputChange}/>
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="locationCountry">Country</Label>
+                          <Input id="locationCountry" value={user.locationCountry} onChange={handleInputChange}/>
+                        </div>
+                        <Separator />
+                        <div className="space-y-2">
+                          <Label htmlFor="bio">Bio</Label>
+                           <Input id="bio" value={user.bio} onChange={handleInputChange}/>
+                        </div>
+                         <div className="flex items-center justify-between">
+                            <Label htmlFor="disabled">Disable User</Label>
+                            <Switch id="disabled" checked={!!user.disabled} onCheckedChange={handleSwitchChange('disabled')} />
+                        </div>
+                    </div>
+                </SheetContent>
+            </Sheet>
+        </div>
+
 
         <div className="flex flex-col items-center space-y-4">
             <CircularProgress
