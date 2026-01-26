@@ -16,7 +16,7 @@ export default function LandingPage() {
         <Button asChild className="w-full" size="lg">
           <Link href="/login">Log In</Link>
         </Button>
-        <Button asChild variant="outline" className="w-full border-primary hover:bg-primary/10" size="lg">
+        <Button asChild variant="outline" className="w-full" size="lg">
           <Link href="/register">Sign Up</Link>
         </Button>
       </div>

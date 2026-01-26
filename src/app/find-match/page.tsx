@@ -16,9 +16,9 @@ import Link from 'next/link';
 
 const SearchResultCard = ({ user }: { user: User }) => (
     <Link href={`/chat/${user.uid}`}>
-        <Card className="overflow-hidden h-full">
+        <Card className="overflow-hidden h-full shadow-md hover:shadow-lg transition-shadow">
             <div className="relative h-48 w-full">
-                <Image src={user.photos[0]} alt={user.name} layout="fill" objectFit="cover" data-ai-hint="person portrait"/>
+                <Image src={user.photos[0]} alt={user.name} fill objectFit="cover" data-ai-hint="person portrait"/>
                 {user.isPhotoVerified && 
                   <div className="absolute top-2 right-2 bg-blue-500 rounded-full p-1">
                       <BadgeCheck className="w-4 h-4 text-white" />
@@ -42,7 +42,7 @@ export default function FindMatchPage() {
         <AppShell>
             <div className="px-4 space-y-6">
                 <h1 className="text-3xl font-bold font-headline">Find Your Match</h1>
-                <Card>
+                <Card className="shadow-md">
                     <CardContent className="p-6 space-y-6">
                         <div>
                             <Label>Age Range: {ageRange[0]} - {ageRange[1]}</Label>

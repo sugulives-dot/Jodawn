@@ -31,7 +31,7 @@ export default function ChatPage() {
 
   return (
     <div className="flex flex-col h-screen bg-background">
-      <header className="flex items-center p-4 border-b border-border sticky top-0 bg-card z-10">
+      <header className="flex items-center p-4 border-b sticky top-0 bg-card z-10">
         <Button variant="ghost" size="icon" onClick={() => router.back()}>
           <ArrowLeft />
         </Button>
@@ -42,7 +42,7 @@ export default function ChatPage() {
           </Avatar>
           <div className="ml-3">
             <h2 className="font-semibold">{user.name}</h2>
-            <p className="text-xs text-green-400">Online</p>
+            <p className="text-xs text-green-500">Online</p>
           </div>
         </Link>
       </header>
@@ -59,7 +59,7 @@ export default function ChatPage() {
                 'max-w-xs md:max-w-md p-3 rounded-2xl',
                 message.sender === 'me'
                   ? 'bg-primary text-primary-foreground rounded-br-none'
-                  : 'bg-card border border-border rounded-bl-none'
+                  : 'bg-muted rounded-bl-none'
               )}
             >
               <p>{message.text}</p>
@@ -68,9 +68,9 @@ export default function ChatPage() {
         ))}
       </main>
       
-      <footer className="p-4 border-t border-border sticky bottom-0 bg-background">
+      <footer className="p-4 border-t sticky bottom-0 bg-background">
         <form className="flex items-center gap-2">
-          <Input placeholder="Type a message..." className="flex-1 bg-card" />
+          <Input placeholder="Type a message..." className="flex-1" />
           <Button size="icon" type="submit">
             <Send />
           </Button>

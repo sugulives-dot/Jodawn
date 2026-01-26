@@ -12,7 +12,7 @@ export default function RegisterPage() {
         <Heart className="w-8 h-8 text-primary" />
         <span className="text-2xl font-bold font-headline text-primary">Jodawn</span>
       </Link>
-      <Card className="mx-auto max-w-sm w-full">
+      <Card className="mx-auto max-w-sm w-full shadow-md">
         <CardHeader>
           <CardTitle className="text-2xl font-headline">Sign Up</CardTitle>
           <CardDescription>

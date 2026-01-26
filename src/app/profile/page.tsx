@@ -21,7 +21,7 @@ export default function ProfilePage() {
     <AppShell>
       <div className="px-4 space-y-6">
         <div className="flex flex-col items-center space-y-2 pt-4">
-          <Avatar className="h-24 w-24 border-4 border-primary/50">
+          <Avatar className="h-24 w-24 border-4 border-primary/20">
             <AvatarImage src={user.photos[0]} alt={user.name} data-ai-hint="person photo" />
             <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
           </Avatar>
@@ -34,7 +34,7 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        <Card>
+        <Card className="shadow-sm">
           <CardHeader>
             <CardTitle>About Me</CardTitle>
           </CardHeader>
@@ -43,7 +43,7 @@ export default function ProfilePage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="shadow-sm">
           <CardHeader>
             <CardTitle>Interests</CardTitle>
           </CardHeader>
@@ -54,11 +54,11 @@ export default function ProfilePage() {
           </CardContent>
         </Card>
         
-        <Card>
+        <Card className="shadow-sm">
           <CardHeader>
             <CardTitle>Details</CardTitle>
           </CardHeader>
-          <CardContent className="divide-y divide-border/50 p-0 px-6 pb-4">
+          <CardContent className="divide-y p-0 px-6 pb-4">
             <DetailItem label="Height" value={`${user.heightCm} cm`} />
             <DetailItem label="Marital Status" value={user.maritalStatus} />
             <DetailItem label="Clan (Goza)" value={user.clanGoza} />

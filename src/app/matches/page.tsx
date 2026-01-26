@@ -1,6 +1,6 @@
 import AppShell from '@/components/shared/AppShell';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Card, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import Link from 'next/link';
 import { profiles, currentUser } from '@/lib/data';
@@ -8,9 +8,9 @@ import type { User } from '@/lib/types';
 import { formatDistanceToNow } from 'date-fns';
 
 const MatchListItem = ({ user }: { user: User }) => (
-  <Link href={`/chat/${user.uid}`} className="block hover:bg-card/60 rounded-lg">
-    <div className="flex items-center gap-4 p-4">
-      <Avatar className="h-14 w-14">
+  <Link href={`/chat/${user.uid}`} className="block hover:bg-accent rounded-lg">
+    <div className="flex items-center gap-4 p-3">
+      <Avatar className="h-14 w-14 border-2 border-primary/20">
         <AvatarImage src={user.photos[0]} alt={user.name} data-ai-hint="person photo" />
         <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
       </Avatar>
@@ -44,29 +44,27 @@ export default function MatchesPage() {
   return (
     <AppShell>
       <div className="px-4">
-        <h1 className="text-3xl font-bold font-headline mb-4">Matches</h1>
+        <h1 className="text-3xl font-bold font-headline mb-6">Matches</h1>
         <Tabs defaultValue="messages" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 bg-card">
+          <TabsList className="grid w-full grid-cols-2 bg-muted">
             <TabsTrigger value="messages">Messages</TabsTrigger>
             <TabsTrigger value="new">New Matches</TabsTrigger>
           </TabsList>
           <TabsContent value="messages" className="mt-4">
-            <Card>
-              <div className="flex flex-col divide-y divide-border">
+              <div className="flex flex-col divide-y">
                 {allMessages.length > 0 ? (
                   allMessages.map(user => <MatchListItem key={user.uid} user={user} />)
                 ) : (
                   <p className="p-8 text-center text-muted-foreground">No messages yet.</p>
                 )}
               </div>
-            </Card>
           </TabsContent>
           <TabsContent value="new" className="mt-4">
             <Card>
                 <CardHeader>
                     <CardTitle>New Matches</CardTitle>
                 </CardHeader>
-                <div className="p-6">
+                <CardContent className="p-6">
                     {newMatches.length > 0 ? (
                     <div className="grid grid-cols-3 sm:grid-cols-4 gap-4">
                         {newMatches.map(user => <NewMatchItem key={user.uid} user={user} />)}
@@ -74,7 +72,7 @@ export default function MatchesPage() {
                     ) : (
                     <p className="py-8 text-center text-muted-foreground">No new matches. Keep swiping!</p>
                     )}
-                </div>
+                </CardContent>
             </Card>
           </TabsContent>
         </Tabs>

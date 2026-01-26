@@ -40,7 +40,7 @@ export default function OnboardingPage() {
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background p-4">
-      <Card className="w-full max-w-2xl">
+      <Card className="w-full max-w-2xl shadow-lg">
         <CardHeader>
           <Progress value={progress} className="mb-4 h-2" />
           <p className="text-sm text-muted-foreground">Step {currentStep} of {steps.length}</p>
