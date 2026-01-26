@@ -20,8 +20,8 @@ const SearchResultCard = ({ user }: { user: User }) => (
             <div className="relative h-48 w-full">
                 <Image src={user.photos[0]} alt={user.name} fill objectFit="cover" data-ai-hint="person portrait"/>
                 {user.isPhotoVerified && 
-                  <div className="absolute top-2 right-2 bg-primary rounded-full p-1">
-                      <BadgeCheck className="w-4 h-4 text-primary-foreground" />
+                  <div className="absolute top-2 right-2 bg-blue-500 rounded-full p-1">
+                      <BadgeCheck className="w-4 h-4 text-white" />
                   </div>
                 }
             </div>
@@ -98,7 +98,7 @@ export default function FindMatchPage() {
                 </Card>
 
                 <div>
-                    <h2 className="text-2xl font-semibold mb-4">Search Results</h2>
+                    <h2 className="text-2xl font-semibold mb-4 text-center">Search Results</h2>
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                         {profiles.map(user => (
                             <SearchResultCard key={user.uid} user={user} />

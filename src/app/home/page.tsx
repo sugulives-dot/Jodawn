@@ -60,7 +60,7 @@ export default function HomePage() {
                 <Link href={`/profile/${currentProfile.uid}`} className="block">
                   <div className="flex items-center gap-2 min-w-0">
                     <h2 className="text-3xl font-bold truncate">{currentProfile.name}, {currentProfile.age}</h2>
-                    {currentProfile.isPhotoVerified && <BadgeCheck className="w-6 h-6 text-primary shrink-0" />}
+                    {currentProfile.isPhotoVerified && <BadgeCheck className="w-6 h-6 text-blue-500 shrink-0" />}
                   </div>
                 </Link>
                 <div className="mt-2 space-y-1 text-slate-200">
