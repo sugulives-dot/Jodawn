@@ -84,6 +84,8 @@ body {
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
+    background-color: hsl(var(--background));
+    background-image: linear-gradient(180deg, hsl(355 95% 62% / 0.2), transparent 40%);
   }
 }
