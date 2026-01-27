@@ -122,9 +122,6 @@ export default function HomePage() {
                 description="Keep checking back - we're growing our community"
               />
             </div>
-             <Button variant="link" className="mt-8 text-primary" onClick={resetProfiles}>
-                Reset Your Profile
-            </Button>
           </div>
         )}
       </div>
