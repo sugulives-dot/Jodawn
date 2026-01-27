@@ -1,3 +1,4 @@
+
 "use client";
 
 import AppShell from '@/components/shared/AppShell';
@@ -10,11 +11,12 @@ import { profiles } from '@/lib/data';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
+import { format } from 'date-fns';
 
-const DetailItem = ({ label, value }: { label: string, value: string | number }) => (
-  <div className="flex justify-between py-3 text-sm">
+const DetailItem = ({ label, value }: { label: string, value: string | number | undefined }) => (
+  <div className="flex justify-between py-2 text-sm border-b border-border/20 last:border-b-0">
     <span className="text-muted-foreground">{label}</span>
-    <span className="font-medium text-right">{value}</span>
+    <span className="font-medium text-right truncate">{value}</span>
   </div>
 );
 
@@ -38,30 +40,33 @@ export default function UserProfilePage() {
   }
 
   return (
-    <div className="pb-24">
-      <div className="relative h-96">
-        <Image
-          src={user.photos[0]}
-          alt={user.name}
-          fill
-          priority
-          className="object-cover"
-          data-ai-hint="person photo"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-        <Button variant="ghost" size="icon" className="absolute top-4 left-4 text-white bg-black/20 hover:bg-black/40" onClick={() => router.back()}>
-          <ArrowLeft />
-        </Button>
-        <div className="absolute bottom-0 left-0 right-0 p-4 text-white text-center">
-          <div className="flex items-center justify-center gap-2">
-            <h1 className="text-3xl font-bold">{user.name}, {user.age}</h1>
-            {user.isPhotoVerified && <BadgeCheck className="w-6 h-6 text-blue-500 shrink-0" />}
-          </div>
-          <p className="text-slate-200">{user.locationState}, {user.locationCountry}</p>
+    <AppShell>
+      <div className="px-4 space-y-6">
+        <div className="flex justify-between items-center">
+          <Button variant="ghost" size="icon" onClick={() => router.back()}>
+              <ArrowLeft />
+          </Button>
+          <h1 className="text-xl font-bold text-center flex-1">Profile</h1>
+          <div className="w-10" />
         </div>
-      </div>
-      
-      <div className="px-4 space-y-6 mt-6">
+
+        <div className="flex flex-col items-center space-y-4">
+          <Avatar className="h-28 w-28">
+            <AvatarImage src={user.photos[0]} alt={user.name} data-ai-hint="person photo" />
+            <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+          </Avatar>
+          <div className="text-center">
+            <div className="flex items-center justify-center gap-2">
+              <h1 className="text-2xl font-bold">{user.name}, {user.age}</h1>
+              {user.isPhotoVerified && <BadgeCheck className="w-6 h-6 text-blue-500" />}
+            </div>
+            <p className="text-muted-foreground mb-2">{user.locationState}, {user.locationCountry}</p>
+            {user.isPhotoVerified && (
+              <p className="text-sm font-medium text-blue-500">Profile Verified</p>
+            )}
+          </div>
+        </div>
+
         <Card className="shadow-sm">
           <CardHeader>
             <CardTitle>About Me</CardTitle>
@@ -81,18 +86,45 @@ export default function UserProfilePage() {
             ))}
           </CardContent>
         </Card>
+
+        <Card className="shadow-sm">
+          <CardHeader><CardTitle>Personal Details</CardTitle></CardHeader>
+          <CardContent className="p-0 px-6 pb-4">
+            <DetailItem label="Date of Birth" value={format(user.dob, 'MMM dd, yyyy')} />
+            <DetailItem label="Gender" value={user.gender} />
+            <DetailItem label="Interested In" value={user.interestedIn} />
+          </CardContent>
+        </Card>
+
+        <Card className="shadow-sm">
+          <CardHeader><CardTitle>Basic Info</CardTitle></CardHeader>
+          <CardContent className="p-0 px-6 pb-4">
+            <DetailItem label="Marital Status" value={user.maritalStatus} />
+            <DetailItem label="Community" value={user.community} />
+            <DetailItem label="Clan (Goza)" value={user.clanGoza} />
+            <DetailItem label="Religion" value={user.religion} />
+            <DetailItem label="Height" value={`${user.heightCm} cm`} />
+            <DetailItem label="Location" value={`${user.locationState}, ${user.locationCountry}`} />
+          </CardContent>
+        </Card>
+
+        <Card className="shadow-sm">
+          <CardHeader><CardTitle>Professional Info</CardTitle></CardHeader>
+          <CardContent className="p-0 px-6 pb-4">
+            <DetailItem label="Highest Qualification" value={user.highestQualification} />
+            <DetailItem label="Profession" value={user.employmentStatus} />
+            <DetailItem label="Annual Income" value={user.annualIncome} />
+          </CardContent>
+        </Card>
         
         <Card className="shadow-sm">
-          <CardHeader>
-            <CardTitle>Details</CardTitle>
-          </CardHeader>
-          <CardContent className="divide-y p-0 px-6 pb-4">
-            <DetailItem label="Height" value={`${user.heightCm} cm`} />
-            <DetailItem label="Marital Status" value={user.maritalStatus} />
-            <DetailItem label="Clan (Goza)" value={user.clanGoza} />
-            <DetailItem label="Qualification" value={user.highestQualification} />
-            <DetailItem label="Employment" value={user.employmentStatus} />
-            <DetailItem label="Annual Income" value={user.annualIncome} />
+          <CardHeader><CardTitle>Family Info</CardTitle></CardHeader>
+          <CardContent className="p-0 px-6 pb-4">
+            <DetailItem label="Family Type" value={user.familyType} />
+            <DetailItem label="Family Values" value={user.familyValues} />
+            <DetailItem label="Father's Occupation" value={user.fatherOccupation} />
+            <DetailItem label="Mother's Occupation" value={user.motherOccupation} />
+            <DetailItem label="Siblings" value={user.siblingsCount} />
           </CardContent>
         </Card>
 
@@ -111,7 +143,7 @@ export default function UserProfilePage() {
            </Card>
         )}
       </div>
-      <div className="fixed bottom-0 left-0 right-0 bg-background/80 backdrop-blur-sm p-4 border-t z-50">
+      <div className="fixed bottom-16 left-0 right-0 bg-background/80 backdrop-blur-sm p-4 border-t z-50">
         <div className="max-w-lg mx-auto grid grid-cols-2 gap-4">
             <Button size="lg" variant="outline" className="w-full text-primary border-primary">
                 <Heart className="mr-2 h-5 w-5"/> Like
@@ -123,6 +155,6 @@ export default function UserProfilePage() {
             </Button>
         </div>
       </div>
-    </div>
+    </AppShell>
   );
 }
