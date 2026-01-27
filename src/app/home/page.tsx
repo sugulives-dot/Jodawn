@@ -55,12 +55,16 @@ export default function HomePage() {
                 data-ai-hint="person photo"
                 sizes="(max-width: 640px) 100vw, 384px"
               />
+              {currentProfile.isPhotoVerified && 
+                <div className="absolute top-4 right-4 bg-blue-500 rounded-full p-1.5">
+                    <BadgeCheck className="w-6 h-6 text-white" />
+                </div>
+              }
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
               <CardContent className="absolute bottom-0 left-0 right-0 p-6 text-white">
                 <Link href={`/profile/${currentProfile.uid}`} className="block">
                   <div className="flex items-center gap-2 min-w-0">
                     <h2 className="text-3xl font-bold truncate">{currentProfile.name}, {currentProfile.age}</h2>
-                    {currentProfile.isPhotoVerified && <BadgeCheck className="w-6 h-6 text-blue-500 shrink-0" />}
                   </div>
                 </Link>
                 <div className="mt-2 space-y-1 text-slate-200">
