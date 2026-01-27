@@ -6,12 +6,14 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, BadgeCheck, MessageCircle, Heart } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, MessageCircle, Heart, MoreVertical, Flag, ShieldX } from 'lucide-react';
 import { profiles } from '@/lib/data';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { format } from 'date-fns';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { useToast } from '@/hooks/use-toast';
 
 const DetailItem = ({ label, value }: { label: string, value: string | number | undefined }) => (
   <div className="flex justify-between py-2 text-sm border-b border-border/20 last:border-b-0">
@@ -25,6 +27,24 @@ export default function UserProfilePage() {
   const params = useParams();
   const userId = params.id as string;
   const user = profiles.find(p => p.uid === userId);
+  const { toast } = useToast();
+
+  const handleReport = () => {
+    toast({
+      title: 'User Reported',
+      description: `${user?.name} has been reported. Our team will review this.`,
+      variant: 'destructive',
+    });
+  };
+
+  const handleBlock = () => {
+    toast({
+      title: 'User Blocked',
+      description: `You will no longer see ${user?.name}'s profile.`,
+      variant: 'destructive',
+    });
+    router.back();
+  };
 
   if (!user) {
     return (
@@ -47,7 +67,23 @@ export default function UserProfilePage() {
               <ArrowLeft />
           </Button>
           <h1 className="text-xl font-bold text-center flex-1">Profile</h1>
-          <div className="w-10" />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <MoreVertical />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={handleReport} className="text-destructive focus:bg-destructive/10 focus:text-destructive">
+                <Flag className="mr-2 h-4 w-4" />
+                <span>Report User</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleBlock} className="text-destructive focus:bg-destructive/10 focus:text-destructive">
+                <ShieldX className="mr-2 h-4 w-4" />
+                <span>Block User</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
 
         <div className="flex flex-col items-center space-y-4">
