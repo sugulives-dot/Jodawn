@@ -61,9 +61,11 @@ export default function AuthPage() {
                                 <Button asChild type="submit" className="w-full bg-[#EF4444] hover:bg-red-600 text-white h-12 rounded-lg text-base">
                                     <Link href="/onboarding">Create Account</Link>
                                 </Button>
-                                <p className="text-center text-xs text-gray-400 mt-2 px-4">
-                                    By signing up, you acknowledge that you have read, understood, and agree to be bound by our <Link href="#" className="underline">Terms of Service</Link> and <Link href="#" className="underline">Privacy Policy</Link>.
-                                </p>
+                                <div className="h-16 flex items-center justify-center">
+                                    <p className="text-center text-xs text-gray-400 px-4">
+                                        By signing up, you acknowledge that you have read, understood, and agree to be bound by our <Link href="#" className="underline">Terms of Service</Link> and <Link href="#" className="underline">Privacy Policy</Link>.
+                                    </p>
+                                </div>
                             </form>
                         </TabsContent>
                         <TabsContent value="login">
@@ -74,6 +76,7 @@ export default function AuthPage() {
                                 <div className="grid gap-2">
                                     <PasswordInput id="password-login" placeholder="Password" required className="bg-[#1A1A1A] border-gray-600 h-12 rounded-lg placeholder:text-gray-400" />
                                 </div>
+                                <div className="h-12" />
                                  <div className="flex items-center justify-center my-2 text-sm text-gray-400">
                                     or log in using
                                     <Button variant="ghost" size="icon" className="ml-2">
@@ -83,8 +86,10 @@ export default function AuthPage() {
                                 <Button asChild type="submit" className="w-full bg-[#EF4444] hover:bg-red-600 text-white h-12 rounded-lg text-base">
                                     <Link href="/home">Log In</Link>
                                 </Button>
-                                <div className="text-center text-sm mt-4">
-                                    <Link href="#" className="underline text-gray-400">Forgot Password?</Link>
+                                <div className="h-16 flex items-center justify-center">
+                                    <div className="text-center text-sm">
+                                        <Link href="#" className="underline text-gray-400">Forgot Password?</Link>
+                                    </div>
                                 </div>
                             </form>
                         </TabsContent>
