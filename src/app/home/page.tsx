@@ -15,7 +15,7 @@ const ActionCard = ({ icon, title, description, onClick }: { icon: React.Element
     <div onClick={onClick} className="cursor-pointer">
       <Card className="bg-card/50 hover:bg-card/80 transition-colors group">
         <CardContent className="p-6 flex items-center gap-4">
-          <div className="bg-primary/10 text-primary p-3 rounded-lg group-hover:bg-primary/20 transition-colors">
+          <div className="bg-primary/10 text-white p-3 rounded-lg group-hover:bg-primary/20 transition-colors">
             {React.createElement(icon, { className: "w-6 h-6"})}
           </div>
           <div>
@@ -42,7 +42,7 @@ export default function HomePage() {
 
   return (
     <AppShell>
-      <div className="flex flex-col h-[calc(100vh-8rem)] justify-center items-center px-4">
+      <div className="flex flex-col min-h-[calc(100vh-8rem)] justify-center items-center px-4">
         {currentProfile ? (
           <>
             <Card className="relative w-full max-w-sm h-[70vh] max-h-[600px] overflow-hidden rounded-2xl shadow-lg group">
