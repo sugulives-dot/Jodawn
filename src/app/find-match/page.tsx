@@ -12,6 +12,7 @@ import type { User } from '@/lib/types';
 import Image from 'next/image';
 import { BadgeCheck } from 'lucide-react';
 import Link from 'next/link';
+import { Input } from '@/components/ui/input';
 
 
 const SearchResultCard = ({ user }: { user: User }) => (
@@ -72,6 +73,7 @@ export default function FindMatchPage() {
                                         <SelectValue placeholder="Any" />
                                     </SelectTrigger>
                                     <SelectContent>
+                                        <SelectItem value="any">Any</SelectItem>
                                         <SelectItem value="borbo">Borbo</SelectItem>
                                         <SelectItem value="bongsha">Bongsha</SelectItem>
                                         <SelectItem value="larma">Larma</SelectItem>
@@ -86,11 +88,77 @@ export default function FindMatchPage() {
                                         <SelectValue placeholder="Any" />
                                     </SelectTrigger>
                                     <SelectContent>
+                                        <SelectItem value="any">Any</SelectItem>
                                         <SelectItem value="graduate">Graduate</SelectItem>
                                         <SelectItem value="post-graduate">Post Graduate</SelectItem>
                                         <SelectItem value="doctorate">Doctorate</SelectItem>
                                     </SelectContent>
                                 </Select>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="marital-status">Marital Status</Label>
+                                <Select>
+                                    <SelectTrigger id="marital-status">
+                                        <SelectValue placeholder="Any" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="any">Any</SelectItem>
+                                        <SelectItem value="never-married">Never Married</SelectItem>
+                                        <SelectItem value="divorced">Divorced</SelectItem>
+                                        <SelectItem value="widowed">Widowed</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                             <div className="space-y-2">
+                                <Label htmlFor="religion">Religion</Label>
+                                <Select>
+                                    <SelectTrigger id="religion">
+                                        <SelectValue placeholder="Any" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="any">Any</SelectItem>
+                                        <SelectItem value="buddhist">Buddhist</SelectItem>
+                                        <SelectItem value="other">Other</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                             <div className="space-y-2">
+                                <Label htmlFor="employment">Employment Status</Label>
+                                <Select>
+                                    <SelectTrigger id="employment">
+                                        <SelectValue placeholder="Any" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="any">Any</SelectItem>
+                                        <SelectItem value="private">Private Sector</SelectItem>
+                                        <SelectItem value="government">Government</SelectItem>
+                                        <SelectItem value="self-employed">Self-employed</SelectItem>
+                                        <SelectItem value="businessman">Businessman</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="income">Annual Income</Label>
+                                <Select>
+                                    <SelectTrigger id="income">
+                                        <SelectValue placeholder="Any" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="any">Any</SelectItem>
+                                        <SelectItem value="1">Below 5,00,000</SelectItem>
+                                        <SelectItem value="2">5,00,000 - 10,00,000</SelectItem>
+                                        <SelectItem value="3">10,00,000 - 25,00,000</SelectItem>
+                                        <SelectItem value="4">Above 25,00,000</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="country">Country</Label>
+                                <Input id="country" placeholder="Any" />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="state">State</Label>
+                                <Input id="state" placeholder="Any" />
                             </div>
                         </div>
                         <Button className="w-full">Search</Button>
