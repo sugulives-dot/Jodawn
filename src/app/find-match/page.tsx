@@ -1,3 +1,4 @@
+
 "use client"
 
 import AppShell from '@/components/shared/AppShell';
@@ -12,8 +13,7 @@ import type { User } from '@/lib/types';
 import Image from 'next/image';
 import { BadgeCheck } from 'lucide-react';
 import Link from 'next/link';
-import { Input } from '@/components/ui/input';
-
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 const SearchResultCard = ({ user }: { user: User }) => (
     <Link href={`/profile/${user.uid}`}>
@@ -38,134 +38,208 @@ const SearchResultCard = ({ user }: { user: User }) => (
 export default function FindMatchPage() {
     const [ageRange, setAgeRange] = useState([25, 40]);
     const [heightRange, setHeightRange] = useState([150, 180]);
+    const [community, setCommunity] = useState('');
+    const [country, setCountry] = useState('');
+    const [location, setLocation] = useState('');
+
+
+    // Data for dropdowns, similar to onboarding
+    const maritalStatuses = ["Never Married", "Divorced", "Widowed"];
+    const religions = ["Atheist", "Buddhist", "Christian", "Hindu", "Muslim", "Other"];
+    const communities = ["Chakma", "Tongchangya", "Other"];
+    const qualifications = ["Below Class X", "Class X", "Class XII", "Diploma", "Graduate", "Postgraduate", "Doctorate"];
+    const employmentStatuses = ["Private", "Government", "Self-employed", "Businessman", "Agriculture", "NGO", "Unemployed"];
+    const incomes = ["Below 5,00,000", "5,00,000 - 10,00,000", "10,00,000 - 25,00,000", "Above 25,00,000"];
+
+    const chakmaGozas = [
+        "Anghu", "Baburo", "Boga", "Bongsha", "Borbo", "Borcheg", "Bungo", "Chekkaba",
+        "Dhachchye", "Dhammei", "Fema", "Hambey", "Hedoga", "Hengye", "Hoia", "Hudugo",
+        "Hurohuttey", "Lakshar", "Larma", "Lebha", "Mhuleema", "Pedangsiri", "Pedugo",
+        "Phaksa", "Pheedungsa", "Pittingye", "Pua", "Pungo", "Rangya", "Sadong",
+        "Sagei", "Teyeh", "Tonnye", "Uchchari", "Other"
+    ];
+    const tongchangyaGozas = ["Angya", "Daingnya", "Karwa", "Langbasa", "Melong", "Mongla", "Mua", "Other"];
+    const clanOptions = community === 'tongchangya' ? tongchangyaGozas : chakmaGozas;
+    
+    const countries = [
+        {value: "india", label: "India"},
+        {value: "bangladesh", label: "Bangladesh"},
+        {value: "myanmar", label: "Myanmar"},
+        {value: "japan", label: "Japan"},
+        {value: "south-korea", label: "South Korea"},
+        {value: "malaysia", label: "Malaysia"},
+        {value: "uae", label: "United Arab Emirates"},
+        {value: "usa", label: "USA"},
+        {value: "canada", label: "Canada"},
+        {value: "australia", label: "Australia"},
+        {value: "uk", label: "United Kingdom"},
+        {value: "other", label: "Other"}
+    ];
+
+    const locationsByCountry: Record<string, string[]> = {
+        india: ["New Delhi", "Mizoram", "Tripura", "Arunachal Pradesh", "Assam", "West Bengal", "Other"],
+        bangladesh: [
+            "Bandarban", "Chittagong", "Cox's Bazar", "Dhaka", "Dighinala", 
+            "Juraichhari", "Kaptai", "Khagrachari", "Rangamati", "Sylhet", "Other"
+        ],
+        myanmar: ["Rakhine State", "Yangon", "Other"],
+        japan: ["Tokyo", "Other"],
+        "south-korea": ["Seoul", "Other"],
+        malaysia: ["Kuala Lumpur", "Other"],
+        uae: ["Dubai", "Abu Dhabi", "Other"],
+        usa: ["New York", "California", "Texas", "Florida", "Other"],
+        canada: ["Toronto", "Vancouver", "Calgary", "Other"],
+        australia: ["Sydney", "Melbourne", "Perth", "Other"],
+        uk: ["London", "Manchester", "Birmingham", "Other"],
+    };
+    
+    const locationOptions = country ? locationsByCountry[country] : [];
+
+    const handleCountryChange = (value: string) => {
+        setCountry(value);
+        setLocation(''); // Reset location on country change
+    };
 
     return (
         <AppShell>
             <div className="px-4 space-y-6">
                 <h1 className="text-3xl font-bold font-headline text-center">Find Your Match</h1>
-                <Card className="shadow-md">
-                    <CardContent className="p-6 space-y-6">
-                        <div>
-                            <Label>Age Range: {ageRange[0]} - {ageRange[1]}</Label>
-                            <Slider
-                                defaultValue={ageRange}
-                                min={18}
-                                max={60}
-                                step={1}
-                                onValueChange={setAgeRange}
-                            />
-                        </div>
-                        <div>
-                            <Label>Height Range (cm): {heightRange[0]} - {heightRange[1]}</Label>
-                            <Slider
-                                defaultValue={heightRange}
-                                min={140}
-                                max={200}
-                                step={1}
-                                onValueChange={setHeightRange}
-                            />
-                        </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="clan">Clan (Goza)</Label>
-                                <Select>
-                                    <SelectTrigger id="clan">
-                                        <SelectValue placeholder="Any" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="any">Any</SelectItem>
-                                        <SelectItem value="borbo">Borbo</SelectItem>
-                                        <SelectItem value="bongsha">Bongsha</SelectItem>
-                                        <SelectItem value="larma">Larma</SelectItem>
-                                        <SelectItem value="goza">Goza</SelectItem>
-                                    </SelectContent>
-                                </Select>
+                
+                <Accordion type="multiple" defaultValue={['basic', 'community']} className="w-full bg-card rounded-lg shadow-md">
+                    <AccordionItem value="basic" className="border-b-0 px-6">
+                        <AccordionTrigger className="hover:no-underline text-lg font-semibold py-4">Basic Details</AccordionTrigger>
+                        <AccordionContent className="pt-2 space-y-6">
+                            <div>
+                                <Label className="text-base">Age Range: {ageRange[0]} - {ageRange[1]}</Label>
+                                <Slider defaultValue={ageRange} min={18} max={60} step={1} onValueChange={setAgeRange} className="mt-2" />
+                            </div>
+                            <div>
+                                <Label className="text-base">Height Range (cm): {heightRange[0]} - {heightRange[1]}</Label>
+                                <Slider defaultValue={heightRange} min={140} max={200} step={1} onValueChange={setHeightRange} className="mt-2" />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="qualification">Qualification</Label>
+                                <Label htmlFor="marital-status" className="text-base">Marital Status</Label>
                                 <Select>
-                                    <SelectTrigger id="qualification">
-                                        <SelectValue placeholder="Any" />
-                                    </SelectTrigger>
+                                    <SelectTrigger id="marital-status"><SelectValue placeholder="Any" /></SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="any">Any</SelectItem>
-                                        <SelectItem value="graduate">Graduate</SelectItem>
-                                        <SelectItem value="post-graduate">Post Graduate</SelectItem>
-                                        <SelectItem value="doctorate">Doctorate</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="marital-status">Marital Status</Label>
-                                <Select>
-                                    <SelectTrigger id="marital-status">
-                                        <SelectValue placeholder="Any" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="any">Any</SelectItem>
-                                        <SelectItem value="never-married">Never Married</SelectItem>
-                                        <SelectItem value="divorced">Divorced</SelectItem>
-                                        <SelectItem value="widowed">Widowed</SelectItem>
+                                        {maritalStatuses.map(s => <SelectItem key={s} value={s.toLowerCase().replace(' ', '-')}>{s}</SelectItem>)}
                                     </SelectContent>
                                 </Select>
                             </div>
                              <div className="space-y-2">
-                                <Label htmlFor="religion">Religion</Label>
+                                <Label htmlFor="religion" className="text-base">Religion</Label>
                                 <Select>
-                                    <SelectTrigger id="religion">
-                                        <SelectValue placeholder="Any" />
-                                    </SelectTrigger>
+                                    <SelectTrigger id="religion"><SelectValue placeholder="Any" /></SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="any">Any</SelectItem>
-                                        <SelectItem value="buddhist">Buddhist</SelectItem>
-                                        <SelectItem value="other">Other</SelectItem>
+                                        {religions.map(r => <SelectItem key={r} value={r.toLowerCase()}>{r}</SelectItem>)}
                                     </SelectContent>
                                 </Select>
                             </div>
-                             <div className="space-y-2">
-                                <Label htmlFor="employment">Employment Status</Label>
-                                <Select>
-                                    <SelectTrigger id="employment">
-                                        <SelectValue placeholder="Any" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="any">Any</SelectItem>
-                                        <SelectItem value="private">Private Sector</SelectItem>
-                                        <SelectItem value="government">Government</SelectItem>
-                                        <SelectItem value="self-employed">Self-employed</SelectItem>
-                                        <SelectItem value="businessman">Businessman</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="income">Annual Income</Label>
-                                <Select>
-                                    <SelectTrigger id="income">
-                                        <SelectValue placeholder="Any" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="any">Any</SelectItem>
-                                        <SelectItem value="1">Below 5,00,000</SelectItem>
-                                        <SelectItem value="2">5,00,000 - 10,00,000</SelectItem>
-                                        <SelectItem value="3">10,00,000 - 25,00,000</SelectItem>
-                                        <SelectItem value="4">Above 25,00,000</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="country">Country</Label>
-                                <Input id="country" placeholder="Any" />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="state">State</Label>
-                                <Input id="state" placeholder="Any" />
-                            </div>
-                        </div>
-                        <Button className="w-full">Search</Button>
-                    </CardContent>
-                </Card>
+                        </AccordionContent>
+                    </AccordionItem>
+                    
+                    <div className="px-6"><div className="border-t border-border/50"></div></div>
 
-                <div>
+                    <AccordionItem value="community" className="border-b-0 px-6">
+                        <AccordionTrigger className="hover:no-underline text-lg font-semibold py-4">Community Details</AccordionTrigger>
+                        <AccordionContent className="pt-2 space-y-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="community" className="text-base">Community</Label>
+                                <Select value={community} onValueChange={setCommunity}>
+                                    <SelectTrigger id="community"><SelectValue placeholder="Any" /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="any">Any</SelectItem>
+                                        {communities.map(c => <SelectItem key={c} value={c.toLowerCase()}>{c}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="clan" className="text-base">Clan (Goza)</Label>
+                                <Select disabled={!community || community === 'other'}>
+                                    <SelectTrigger id="clan"><SelectValue placeholder="Any" /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="any">Any</SelectItem>
+                                        {clanOptions.map(goza => <SelectItem key={goza.toLowerCase()} value={goza.toLowerCase()}>{goza}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </AccordionContent>
+                    </AccordionItem>
+                    
+                     <div className="px-6"><div className="border-t border-border/50"></div></div>
+
+                    <AccordionItem value="location" className="border-b-0 px-6">
+                        <AccordionTrigger className="hover:no-underline text-lg font-semibold py-4">Location</AccordionTrigger>
+                        <AccordionContent className="pt-2 space-y-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="country" className="text-base">Country</Label>
+                                <Select value={country} onValueChange={handleCountryChange}>
+                                    <SelectTrigger id="country"><SelectValue placeholder="Any" /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="any">Any</SelectItem>
+                                        {countries.map(c => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="state" className="text-base">State/Location</Label>
+                                <Select value={location} onValueChange={setLocation} disabled={!country || country === 'other'}>
+                                    <SelectTrigger id="state"><SelectValue placeholder="Any" /></SelectTrigger>
+                                    <SelectContent>
+                                         <SelectItem value="any">Any</SelectItem>
+                                        {locationOptions && locationOptions.length > 0 ? locationOptions.map(loc => (
+                                           <SelectItem key={loc.toLowerCase().replace(/\s+/g, '-')} value={loc.toLowerCase()}>{loc}</SelectItem>
+                                        )) : <SelectItem value="disabled" disabled>Select a country first</SelectItem>}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </AccordionContent>
+                    </AccordionItem>
+                    
+                    <div className="px-6"><div className="border-t border-border/50"></div></div>
+                    
+                    <AccordionItem value="professional" className="border-b-0 px-6">
+                        <AccordionTrigger className="hover:no-underline text-lg font-semibold py-4">Professional Details</AccordionTrigger>
+                        <AccordionContent className="pt-2 space-y-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="qualification" className="text-base">Highest Qualification</Label>
+                                <Select>
+                                    <SelectTrigger id="qualification"><SelectValue placeholder="Any" /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="any">Any</SelectItem>
+                                        {qualifications.map(q => <SelectItem key={q} value={q.toLowerCase().replace(/\s/g, '-')}>{q}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                             <div className="space-y-2">
+                                <Label htmlFor="employment" className="text-base">Employment Status</Label>
+                                <Select>
+                                    <SelectTrigger id="employment"><SelectValue placeholder="Any" /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="any">Any</SelectItem>
+                                        {employmentStatuses.map(s => <SelectItem key={s} value={s.toLowerCase().replace(/\s/g, '-')}>{s}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="income" className="text-base">Annual Income</Label>
+                                <Select>
+                                    <SelectTrigger id="income"><SelectValue placeholder="Any" /></SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="any">Any</SelectItem>
+                                        {incomes.map((i, idx) => <SelectItem key={i} value={String(idx+1)}>{i}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </AccordionContent>
+                    </AccordionItem>
+                </Accordion>
+                
+                <Button className="w-full text-base" size="lg">Search Matches</Button>
+
+                <div className="pt-4">
                     <h2 className="text-2xl font-semibold mb-4 text-center">Search Results</h2>
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                         {profiles.map(user => (
@@ -177,3 +251,5 @@ export default function FindMatchPage() {
         </AppShell>
     )
 }
+
+    
