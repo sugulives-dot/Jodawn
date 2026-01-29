@@ -1,12 +1,14 @@
 "use client"
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { JodawnLogo } from '@/components/shared/JodawnLogo';
 import { PasswordInput } from '@/components/ui/password-input';
 import { useSearchParams } from 'next/navigation';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24px" height="24px" {...props}>
@@ -20,10 +22,23 @@ const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
 export default function AuthPage() {
     const searchParams = useSearchParams();
     const defaultTab = searchParams.get('view') || 'signup';
+    const bgImage = PlaceHolderImages.find(img => img.id === 'user-3');
 
     return (
-        <div className="flex flex-col items-center justify-center min-h-screen bg-[#1A1A1A] p-4 font-sans">
-            <div className="w-full max-w-sm">
+        <div className="relative flex flex-col items-center justify-center min-h-screen bg-[#1A1A1A] p-4 font-sans">
+            {bgImage && (
+                <Image
+                    src={bgImage.imageUrl}
+                    alt="Background"
+                    layout="fill"
+                    objectFit="cover"
+                    className="opacity-10"
+                    data-ai-hint="couple portrait"
+                />
+            )}
+            <div className="absolute inset-0 bg-black/50" />
+
+            <div className="w-full max-w-sm z-10">
                 <header className="flex flex-col items-center justify-center text-center py-8 bg-[#EF4444] rounded-t-xl">
                     <JodawnLogo className="w-16 h-16" />
                     <h1 className="text-4xl font-bold text-white mt-2 tracking-wider">JODAWN</h1>
