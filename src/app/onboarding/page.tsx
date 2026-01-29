@@ -236,16 +236,28 @@ const PersonalDetailsStep = ({
     ];
     
     const countries = [
-        {value: "india", label: "India"}, {value: "bangladesh", label: "Bangladesh"},
-        {value: "myanmar", label: "Myanmar"}, {value: "usa", label: "USA"},
-        {value: "canada", label: "Canada"}, {value: "australia", label: "Australia"},
-        {value: "uk", label: "United Kingdom"}, {value: "other", label: "Other"}
+        {value: "india", label: "India"},
+        {value: "bangladesh", label: "Bangladesh"},
+        {value: "myanmar", label: "Myanmar"},
+        {value: "japan", label: "Japan"},
+        {value: "south-korea", label: "South Korea"},
+        {value: "malaysia", label: "Malaysia"},
+        {value: "uae", label: "United Arab Emirates"},
+        {value: "usa", label: "USA"},
+        {value: "canada", label: "Canada"},
+        {value: "australia", label: "Australia"},
+        {value: "uk", label: "United Kingdom"},
+        {value: "other", label: "Other"}
     ];
 
     const locationsByCountry: Record<string, string[]> = {
         india: ["New Delhi", "Mizoram", "Tripura", "Arunachal Pradesh", "Assam", "West Bengal", "Other"],
         bangladesh: ["Chittagong Hill Tracts", "Dhaka", "Chittagong City", "Other"],
         myanmar: ["Rakhine State", "Yangon", "Other"],
+        japan: ["Tokyo", "Other"],
+        "south-korea": ["Seoul", "Other"],
+        malaysia: ["Kuala Lumpur", "Other"],
+        uae: ["Dubai", "Abu Dhabi", "Other"],
         usa: ["New York", "California", "Texas", "Florida", "Other"],
         canada: ["Toronto", "Vancouver", "Calgary", "Other"],
         australia: ["Sydney", "Melbourne", "Perth", "Other"],
