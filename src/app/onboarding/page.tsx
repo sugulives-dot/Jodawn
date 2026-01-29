@@ -145,7 +145,7 @@ const ProfileCreationStep = () => {
 
             <div className="w-full space-y-4">
                 <div className="grid gap-2">
-                    <Input id="full-name" placeholder="Full Name" required className="bg-transparent border-gray-500 h-14 rounded-lg placeholder:text-gray-400 text-center" />
+                    <Input id="full-name" placeholder="Full Name" required className="bg-transparent border-gray-500 h-14 rounded-lg placeholder:text-gray-400 text-center text-base" />
                 </div>
 
                 <div className="grid gap-2 text-center p-3 rounded-lg border border-gray-500 bg-transparent">
@@ -252,7 +252,10 @@ const PersonalDetailsStep = ({
 
     const locationsByCountry: Record<string, string[]> = {
         india: ["New Delhi", "Mizoram", "Tripura", "Arunachal Pradesh", "Assam", "West Bengal", "Other"],
-        bangladesh: ["Chittagong Hill Tracts", "Dhaka", "Chittagong City", "Other"],
+        bangladesh: [
+            "Bandarban", "Chittagong", "Cox's Bazar", "Dhaka", "Dighinala", 
+            "Juraichhari", "Kaptai", "Khagrachari", "Rangamati", "Sylhet", "Other"
+        ],
         myanmar: ["Rakhine State", "Yangon", "Other"],
         japan: ["Tokyo", "Other"],
         "south-korea": ["Seoul", "Other"],
@@ -277,7 +280,7 @@ const PersonalDetailsStep = ({
                 <div className="flex items-center justify-between gap-4">
                     <Label>Marital Status</Label>
                     <Select>
-                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Select Status" /></SelectTrigger>
+                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select Status" /></SelectTrigger>
                         <SelectContent>
                             <SelectItem value="never-married">Never Married</SelectItem>
                             <SelectItem value="divorced">Divorced</SelectItem>
@@ -288,7 +291,7 @@ const PersonalDetailsStep = ({
                 <div className="flex items-center justify-between gap-4">
                     <Label>Community</Label>
                     <Select value={community} onValueChange={onCommunityChange}>
-                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Select Community" /></SelectTrigger>
+                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select Community" /></SelectTrigger>
                         <SelectContent>
                             <SelectItem value="chakma">Chakma</SelectItem>
                             <SelectItem value="tongchangya">Tongchangya</SelectItem>
@@ -299,7 +302,7 @@ const PersonalDetailsStep = ({
                 <div className="flex items-center justify-between gap-4">
                     <Label>Clan (Goza)</Label>
                     <Select disabled={!community || community === 'other'}>
-                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Select your clan" /></SelectTrigger>
+                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select your clan" /></SelectTrigger>
                         <SelectContent>
                             {clanOptions.map(goza => (
                                <SelectItem key={goza.toLowerCase()} value={goza.toLowerCase()}>{goza}</SelectItem>
@@ -310,7 +313,7 @@ const PersonalDetailsStep = ({
                 <div className="flex items-center justify-between gap-4">
                     <Label>Religion</Label>
                     <Select>
-                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Select Religion" /></SelectTrigger>
+                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select Religion" /></SelectTrigger>
                         <SelectContent>
                             <SelectItem value="atheist">Atheist</SelectItem>
                             <SelectItem value="buddhist">Buddhist</SelectItem>
@@ -324,7 +327,7 @@ const PersonalDetailsStep = ({
                 <div className="flex items-center justify-between gap-4">
                     <Label>Height</Label>
                     <Select>
-                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Select Height" /></SelectTrigger>
+                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select Height" /></SelectTrigger>
                         <SelectContent>
                             {heightOptions.map(option => (
                                 <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
@@ -335,7 +338,7 @@ const PersonalDetailsStep = ({
                 <div className="flex items-center justify-between gap-4">
                     <Label>Country</Label>
                      <Select value={country} onValueChange={onCountryChange}>
-                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Select Country" /></SelectTrigger>
+                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select Country" /></SelectTrigger>
                         <SelectContent>
                             {countries.map(c => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
                         </SelectContent>
@@ -344,10 +347,10 @@ const PersonalDetailsStep = ({
                 <div className="flex items-center justify-between gap-4">
                     <Label>Location</Label>
                     <Select value={location} onValueChange={onLocationChange} disabled={!country || country === 'other'}>
-                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Select Location" /></SelectTrigger>
+                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select Location" /></SelectTrigger>
                         <SelectContent>
                             {locationOptions && locationOptions.length > 0 ? locationOptions.map(loc => (
-                               <SelectItem key={loc.toLowerCase()} value={loc.toLowerCase()}>{loc}</SelectItem>
+                               <SelectItem key={loc.toLowerCase().replace(/\\s+/g, '-')} value={loc.toLowerCase()}>{loc}</SelectItem>
                             )) : <SelectItem value="disabled" disabled>Select a country first</SelectItem>}
                         </SelectContent>
                     </Select>
@@ -439,12 +442,12 @@ export default function OnboardingPage() {
             <div className={cn("space-y-4 max-w-sm mx-auto w-full", currentStep > 3 ? 'block' : 'hidden')}>
                  {currentStep === 4 && (
                     <div className="space-y-4">
-                        <div className="grid gap-2"><Label>Highest Qualification</Label><Input className="bg-transparent border-gray-600" placeholder="Graduate" /></div>
-                        <div className="grid gap-2"><Label>Employment Status</Label><Input className="bg-transparent border-gray-600" placeholder="Private Sector" /></div>
+                        <div className="grid gap-2"><Label>Highest Qualification</Label><Input className="bg-transparent border-gray-600 text-base" placeholder="Graduate" /></div>
+                        <div className="grid gap-2"><Label>Employment Status</Label><Input className="bg-transparent border-gray-600 text-base" placeholder="Private Sector" /></div>
                         <div className="grid gap-2">
                             <Label>Annual Income</Label>
                             <Select>
-                                <SelectTrigger className="bg-transparent border-gray-600"><SelectValue placeholder="Select income range" /></SelectTrigger>
+                                <SelectTrigger className="bg-transparent border-gray-600 text-base"><SelectValue placeholder="Select income range" /></SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="1">Below 5,00,000</SelectItem>
                                     <SelectItem value="2">5,00,000 - 10,00,000</SelectItem>
@@ -457,14 +460,14 @@ export default function OnboardingPage() {
                 )}
                 {currentStep === 5 && (
                     <div className="space-y-4">
-                        <div className="grid gap-2"><Label>Family Type</Label><Input className="bg-transparent border-gray-600" placeholder="Nuclear" /></div>
-                        <div className="grid gap-2"><Label>Family Values</Label><Input className="bg-transparent border-gray-600" placeholder="Moderate" /></div>
-                        <div className="grid gap-2"><Label>Father's Occupation</Label><Input className="bg-transparent border-gray-600" /></div>
-                        <div className="grid gap-2"><Label>Mother's Occupation</Label><Input className="bg-transparent border-gray-600" /></div>
-                        <div className="grid gap-2"><Label>Number of Siblings</Label><Input className="bg-transparent border-gray-600" type="number" /></div>
-                        <div className="grid gap-2"><Label>Bio / About Me</Label><Textarea className="bg-transparent border-gray-600" placeholder="Tell us something about yourself..." /></div>
-                        <div className="grid gap-2"><Label>Interests</Label><Input className="bg-transparent border-gray-600" placeholder="e.g. Reading, Traveling, Music (comma separated)" /></div>
-                        <div className="grid gap-2"><Label>Upload Photos</Label><Input className="bg-transparent border-gray-600 text-gray-400 file:text-gray-400" type="file" multiple /></div>
+                        <div className="grid gap-2"><Label>Family Type</Label><Input className="bg-transparent border-gray-600 text-base" placeholder="Nuclear" /></div>
+                        <div className="grid gap-2"><Label>Family Values</Label><Input className="bg-transparent border-gray-600 text-base" placeholder="Moderate" /></div>
+                        <div className="grid gap-2"><Label>Father's Occupation</Label><Input className="bg-transparent border-gray-600 text-base" /></div>
+                        <div className="grid gap-2"><Label>Mother's Occupation</Label><Input className="bg-transparent border-gray-600 text-base" /></div>
+                        <div className="grid gap-2"><Label>Number of Siblings</Label><Input className="bg-transparent border-gray-600 text-base" type="number" /></div>
+                        <div className="grid gap-2"><Label>Bio / About Me</Label><Textarea className="bg-transparent border-gray-600 text-base" placeholder="Tell us something about yourself..." /></div>
+                        <div className="grid gap-2"><Label>Interests</Label><Input className="bg-transparent border-gray-600 text-base" placeholder="e.g. Reading, Traveling, Music (comma separated)" /></div>
+                        <div className="grid gap-2"><Label>Upload Photos</Label><Input className="bg-transparent border-gray-600 text-gray-400 file:text-gray-400 text-base" type="file" multiple /></div>
                     </div>
                 )}
             </div>
