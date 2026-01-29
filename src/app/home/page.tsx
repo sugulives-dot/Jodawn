@@ -72,7 +72,7 @@ export default function HomePage() {
                     <MapPin className="w-4 h-4 shrink-0" /> {currentProfile.locationState}, {currentProfile.locationCountry}
                   </p>
                   <p className="flex items-center gap-1.5 truncate text-sm">
-                    <Briefcase className="w-4 h-4 shrink-0" /> {currentProfile.employmentStatus}
+                    <Briefcase className="w-4 h-4 shrink-0" /> {currentProfile.industry}
                   </p>
                   <p className="text-xs flex items-center gap-1.5 truncate">
                     <Clock className="w-4 h-4 shrink-0" /> 

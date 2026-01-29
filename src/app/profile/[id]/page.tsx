@@ -148,7 +148,8 @@ export default function UserProfilePage() {
           <CardHeader><CardTitle>Professional Info</CardTitle></CardHeader>
           <CardContent className="p-0 px-6 pb-4">
             <DetailItem label="Highest Qualification" value={user.highestQualification} />
-            <DetailItem label="Profession" value={user.employmentStatus} />
+            <DetailItem label="Employment Status" value={user.employmentStatus} />
+            <DetailItem label="Industry" value={user.industry} />
             <DetailItem label="Annual Income" value={user.annualIncome} />
           </CardContent>
         </Card>

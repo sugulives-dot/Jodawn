@@ -81,6 +81,14 @@ export default function ProfilePage() {
                         </div>
                         <Separator />
                         <div className="space-y-2">
+                          <Label htmlFor="employmentStatus">Employment Status</Label>
+                          <Input id="employmentStatus" value={user.employmentStatus} onChange={handleInputChange} />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="industry">Industry</Label>
+                          <Input id="industry" value={user.industry} onChange={handleInputChange} />
+                        </div>
+                        <div className="space-y-2">
                           <Label htmlFor="bio">Bio</Label>
                            <Input id="bio" value={user.bio} onChange={handleInputChange}/>
                         </div>
@@ -155,7 +163,8 @@ export default function ProfilePage() {
           </CardHeader>
           <CardContent className="p-0 px-6 pb-4">
             <DetailItem label="Highest Qualification" value={user.highestQualification} />
-            <DetailItem label="Profession" value={user.employmentStatus} />
+            <DetailItem label="Employment Status" value={user.employmentStatus} />
+            <DetailItem label="Industry" value={user.industry} />
             <DetailItem label="Annual Income" value={user.annualIncome} />
           </CardContent>
         </Card>

@@ -16,6 +16,7 @@ export type User = {
   locationState: string;
   highestQualification: string;
   employmentStatus: string;
+  industry: string;
   annualIncome: string;
   familyType: string;
   familyValues: string;
