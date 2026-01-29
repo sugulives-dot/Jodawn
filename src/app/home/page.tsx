@@ -19,7 +19,7 @@ const ActionCard = ({ icon, title, description, onClick }: { icon: React.Element
             {React.createElement(icon, { className: "w-6 h-6"})}
           </div>
           <div>
-            <h3 className="font-semibold">{title}</h3>
+            <h3 className="font-semibold text-base">{title}</h3>
             <p className="text-sm text-muted-foreground">{description}</p>
           </div>
         </CardContent>
@@ -64,14 +64,14 @@ export default function HomePage() {
               <CardContent className="absolute bottom-0 left-0 right-0 p-6 text-white">
                 <Link href={`/profile/${currentProfile.uid}`} className="block">
                   <div className="flex items-center gap-2 min-w-0">
-                    <h2 className="text-3xl font-bold truncate">{currentProfile.name}, {currentProfile.age}</h2>
+                    <h2 className="text-2xl font-bold truncate">{currentProfile.name}, {currentProfile.age}</h2>
                   </div>
                 </Link>
                 <div className="mt-2 space-y-1 text-slate-200">
-                  <p className="flex items-center gap-1.5 truncate">
+                  <p className="flex items-center gap-1.5 truncate text-sm">
                     <MapPin className="w-4 h-4 shrink-0" /> {currentProfile.locationState}, {currentProfile.locationCountry}
                   </p>
-                  <p className="flex items-center gap-1.5 truncate">
+                  <p className="flex items-center gap-1.5 truncate text-sm">
                     <Briefcase className="w-4 h-4 shrink-0" /> {currentProfile.employmentStatus}
                   </p>
                   <p className="text-xs flex items-center gap-1.5 truncate">
@@ -102,8 +102,8 @@ export default function HomePage() {
           </>
         ) : (
           <div className="flex flex-col items-center justify-center h-full text-center w-full max-w-md mx-auto">
-            <h2 className="text-3xl font-bold font-headline mb-4">No More Profiles</h2>
-            <p className="text-muted-foreground mb-8">
+            <h2 className="text-2xl font-bold font-headline mb-4">No More Profiles</h2>
+            <p className="text-muted-foreground mb-8 text-base">
               You've seen all available profiles that match your preference. Don't worry, new members are joining every day.
             </p>
             <div className="space-y-4 w-full text-left">

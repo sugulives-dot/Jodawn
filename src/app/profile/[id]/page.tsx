@@ -96,7 +96,7 @@ export default function UserProfilePage() {
               <h1 className="text-2xl font-bold">{user.name}, {user.age}</h1>
               {user.isPhotoVerified && <BadgeCheck className="w-6 h-6 text-blue-500" />}
             </div>
-            <p className="text-muted-foreground mb-2">{user.locationState}, {user.locationCountry}</p>
+            <p className="text-muted-foreground mb-2 text-sm">{user.locationState}, {user.locationCountry}</p>
             {user.isPhotoVerified && (
               <p className="text-sm font-medium text-blue-500">Profile Verified</p>
             )}
@@ -181,10 +181,10 @@ export default function UserProfilePage() {
       </div>
       <div className="fixed bottom-16 left-0 right-0 bg-background/80 backdrop-blur-sm p-4 border-t z-50">
         <div className="max-w-lg mx-auto grid grid-cols-2 gap-4">
-            <Button size="lg" variant="outline" className="w-full text-primary border-primary">
+            <Button size="lg" variant="outline" className="w-full text-primary border-primary text-base">
                 <Heart className="mr-2 h-5 w-5"/> Like
             </Button>
-            <Button size="lg" asChild className="w-full">
+            <Button size="lg" asChild className="w-full text-base">
                 <Link href={`/chat/${user.uid}`}>
                     <MessageCircle className="mr-2 h-5 w-5" /> Message
                 </Link>

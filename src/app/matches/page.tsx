@@ -15,7 +15,7 @@ const MatchListItem = ({ user }: { user: User }) => (
         <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
       </Avatar>
       <div className="flex-1 min-w-0">
-        <h3 className="font-semibold truncate">{user.name}</h3>
+        <h3 className="font-semibold truncate text-base">{user.name}</h3>
         <p className="text-sm text-muted-foreground truncate">You matched! Start a conversation.</p>
       </div>
       <div className="text-xs text-muted-foreground">

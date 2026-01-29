@@ -25,7 +25,7 @@ export default function AuthPage() {
     const bgImage = PlaceHolderImages.find(img => img.id === 'user-3');
 
     return (
-        <div className="relative flex flex-col justify-center min-h-screen bg-[#1A1A1A] font-sans">
+        <div className="relative flex flex-col justify-center min-h-screen bg-transparent font-sans">
             {bgImage && (
                 <Image
                     src={bgImage.imageUrl}
@@ -41,7 +41,7 @@ export default function AuthPage() {
             <div className="w-full z-10">
                 <header className="flex flex-col items-center justify-center text-center py-8 bg-[#EF4444]">
                     <JodawnLogo className="w-16 h-16" />
-                    <h1 className="text-4xl font-bold text-white mt-2 tracking-wider">JODAWN</h1>
+                    <h1 className="text-3xl font-bold text-white mt-2 tracking-wider">JODAWN</h1>
                 </header>
 
                 <main className="bg-transparent p-6 text-white">

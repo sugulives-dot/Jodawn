@@ -76,7 +76,7 @@ const AgeValidationStep = ({ onDateSelect, date, age }: { onDateSelect: (date: D
             </div>
 
             <div className="flex flex-col items-center gap-4 w-full">
-                <p className="text-lg mb-2">Select Your Date of Birth</p>
+                <p className="text-base mb-2">Select Your Date of Birth</p>
                 <div className="flex gap-2 w-full">
                     <Select value={day} onValueChange={setDay}>
                         <SelectTrigger className="bg-transparent border-gray-600"><SelectValue placeholder="Day" /></SelectTrigger>
@@ -99,7 +99,7 @@ const AgeValidationStep = ({ onDateSelect, date, age }: { onDateSelect: (date: D
                 </div>
 
                 {age !== null && (
-                    <p className="text-lg mt-4">
+                    <p className="text-base mt-4">
                         You are <span className={cn("font-bold text-xl", isUnderage ? 'text-red-400' : 'text-blue-400')}>{age}</span> years old
                     </p>
                 )}
@@ -131,7 +131,7 @@ const ProfileCreationStep = () => {
     return (
          <div className="w-full max-w-sm mx-auto flex flex-col items-center flex-1">
             <div className="text-center w-full">
-                <p className="text-red-500 text-xs mb-6 px-4">
+                <p className="text-red-500 text-sm mb-6 px-4">
                     *Please fill in all the details accurately. Inaccurate data will lead to the disablement of your account without prior notice.
                 </p>
                 
@@ -153,14 +153,14 @@ const ProfileCreationStep = () => {
                     <RadioGroup defaultValue="female" className="grid grid-cols-2 gap-2 mt-2">
                         <div>
                             <RadioGroupItem value="male" id="g-male" className="peer sr-only" />
-                            <Label htmlFor="g-male" className="flex items-center justify-center gap-2 text-base bg-black/20 text-white rounded-md p-3 border-2 border-gray-600 peer-data-[state=checked]:border-red-500 peer-data-[state=checked]:bg-red-500/10 transition-colors cursor-pointer">
+                            <Label htmlFor="g-male" className="flex items-center justify-center gap-2 text-sm bg-black/20 text-white rounded-md p-3 border-2 border-gray-600 peer-data-[state=checked]:border-red-500 peer-data-[state=checked]:bg-red-500/10 transition-colors cursor-pointer">
                                 <MaleSymbol className="w-5 h-5" />
                                 Male
                             </Label>
                         </div>
                         <div>
                            <RadioGroupItem value="female" id="g-female" className="peer sr-only" />
-                           <Label htmlFor="g-female" className="flex items-center justify-center gap-2 text-base bg-black/20 text-white rounded-md p-3 border-2 border-gray-600 peer-data-[state=checked]:border-red-500 peer-data-[state=checked]:bg-red-500/10 transition-colors cursor-pointer">
+                           <Label htmlFor="g-female" className="flex items-center justify-center gap-2 text-sm bg-black/20 text-white rounded-md p-3 border-2 border-gray-600 peer-data-[state=checked]:border-red-500 peer-data-[state=checked]:bg-red-500/10 transition-colors cursor-pointer">
                                 <FemaleSymbol className="w-5 h-5" />
                                 Female
                             </Label>
@@ -173,14 +173,14 @@ const ProfileCreationStep = () => {
                     <RadioGroup defaultValue="male" className="grid grid-cols-2 gap-2 mt-2">
                          <div>
                             <RadioGroupItem value="male" id="i-male" className="peer sr-only" />
-                            <Label htmlFor="i-male" className="flex items-center justify-center gap-2 text-base bg-black/20 text-white rounded-md p-3 border-2 border-gray-600 peer-data-[state=checked]:border-red-500 peer-data-[state=checked]:bg-red-500/10 transition-colors cursor-pointer">
+                            <Label htmlFor="i-male" className="flex items-center justify-center gap-2 text-sm bg-black/20 text-white rounded-md p-3 border-2 border-gray-600 peer-data-[state=checked]:border-red-500 peer-data-[state=checked]:bg-red-500/10 transition-colors cursor-pointer">
                                 <User className="w-5 h-5" />
                                 Male
                             </Label>
                         </div>
                         <div>
                            <RadioGroupItem value="female" id="i-female" className="peer sr-only" />
-                           <Label htmlFor="i-female" className="flex items-center justify-center gap-2 text-base bg-black/20 text-white rounded-md p-3 border-2 border-gray-600 peer-data-[state=checked]:border-red-500 peer-data-[state=checked]:bg-red-500/10 transition-colors cursor-pointer">
+                           <Label htmlFor="i-female" className="flex items-center justify-center gap-2 text-sm bg-black/20 text-white rounded-md p-3 border-2 border-gray-600 peer-data-[state=checked]:border-red-500 peer-data-[state=checked]:bg-red-500/10 transition-colors cursor-pointer">
                                 <User className="w-5 h-5" />
                                 Female
                             </Label>
@@ -211,7 +211,7 @@ const PersonalDetailsStep = ({ community, onCommunityChange }: { community: stri
     return (
         <div className="w-full max-w-sm mx-auto flex flex-col flex-1">
             <div className="text-center w-full">
-                <p className="text-red-500 text-xs mb-8 px-4">
+                <p className="text-red-500 text-sm mb-8 px-4">
                     *Please fill in all the details accurately. Inaccurate data will lead to the disablement of your account without prior notice.
                 </p>
             </div>
@@ -410,7 +410,7 @@ export default function OnboardingPage() {
 
         <div className="w-full max-w-sm flex flex-col items-center mt-8 mx-auto z-10 pb-4">
           <Button
-            className="w-full h-12 rounded-full bg-[#EF4444] hover:bg-red-600 text-lg font-semibold shadow-lg disabled:bg-gray-500 disabled:opacity-70"
+            className="w-full h-12 rounded-full bg-[#EF4444] hover:bg-red-600 text-base font-semibold shadow-lg disabled:bg-gray-500 disabled:opacity-70"
             onClick={handleNext}
             disabled={currentStep === 1 && (!age || isUnderage)}
           >
