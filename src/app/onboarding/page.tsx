@@ -466,9 +466,11 @@ const FamilyDetailsStep = () => {
                     <Select>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Select..." /></SelectTrigger>
                         <SelectContent>
+                            <SelectItem value="extended">Extended</SelectItem>
                             <SelectItem value="nuclear">Nuclear</SelectItem>
-                            <SelectItem value="joint">Joint</SelectItem>
-                            <SelectItem value="other">Other</SelectItem>
+                            <SelectItem value="sibling-headed">Sibling-Headed</SelectItem>
+                            <SelectItem value="single-parent">Single Parent</SelectItem>
+                            <SelectItem value="step-blended">Step-Blended</SelectItem>
                         </SelectContent>
                     </Select>
                 </div>
