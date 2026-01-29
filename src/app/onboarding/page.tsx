@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, AlertTriangle, Plus, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,11 +12,12 @@ import { format, differenceInYears } from 'date-fns';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 const steps = [
   { id: 1, title: 'Age Validation' },
-  { id: 2, title: 'Personal Details' },
-  { id: 3, title: 'Professional Life' },
+  { id: 2, title: 'Profile Creation' },
+  { id: 3, title: 'More Details' },
   { id: 4, title: 'Family Background' },
   { id: 5, title: 'About You & Photos' },
 ];
@@ -110,6 +111,87 @@ const AgeValidationStep = ({ onDateSelect, date, age }: { onDateSelect: (date: D
     );
 };
 
+const MaleSymbol = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+        <circle cx="10" cy="14" r="5" />
+        <line x1="14" y1="10" x2="19" y2="5" />
+        <polyline points="15 5 19 5 19 9" />
+    </svg>
+);
+const FemaleSymbol = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+        <circle cx="12" cy="10" r="5" />
+        <line x1="12" y1="15" x2="12" y2="21" />
+        <line x1="9" y1="18" x2="15" y2="18" />
+    </svg>
+);
+
+const ProfileCreationStep = () => {
+    return (
+         <div className="w-full max-w-sm mx-auto flex flex-col items-center flex-1">
+            <div className="text-center w-full">
+                <p className="text-red-500 text-xs mb-6 px-4">
+                    *Please fill in all the details accurately. Inaccurate data will lead to the disablement of your account without prior notice.
+                </p>
+                
+                <div className="mb-8">
+                    <input type="file" id="profile-pic" className="hidden" accept="image/*" />
+                    <label htmlFor="profile-pic" className="w-32 h-32 rounded-full border-2 border-dashed border-gray-600 flex items-center justify-center mx-auto cursor-pointer bg-black/20 hover:bg-black/30 hover:border-gray-500 transition-colors">
+                        <Plus className="w-10 h-10 text-gray-400" />
+                    </label>
+                </div>
+            </div>
+
+            <div className="w-full space-y-4">
+                <div className="grid gap-2">
+                    <Input id="full-name" placeholder="Full Name" required className="bg-transparent border-gray-500 h-14 rounded-lg placeholder:text-gray-400 text-center" />
+                </div>
+
+                <div className="grid gap-2 text-center p-3 rounded-lg border border-gray-500 bg-transparent">
+                    <Label className="text-gray-400 text-sm">Gender</Label>
+                    <RadioGroup defaultValue="female" className="grid grid-cols-2 gap-2 mt-2">
+                        <div>
+                            <RadioGroupItem value="male" id="g-male" className="peer sr-only" />
+                            <Label htmlFor="g-male" className="flex items-center justify-center gap-2 text-base bg-black/20 text-white rounded-md p-3 border-2 border-gray-600 peer-data-[state=checked]:border-red-500 peer-data-[state=checked]:bg-red-500/10 transition-colors cursor-pointer">
+                                <MaleSymbol className="w-5 h-5" />
+                                Male
+                            </Label>
+                        </div>
+                        <div>
+                           <RadioGroupItem value="female" id="g-female" className="peer sr-only" />
+                           <Label htmlFor="g-female" className="flex items-center justify-center gap-2 text-base bg-black/20 text-white rounded-md p-3 border-2 border-gray-600 peer-data-[state=checked]:border-red-500 peer-data-[state=checked]:bg-red-500/10 transition-colors cursor-pointer">
+                                <FemaleSymbol className="w-5 h-5" />
+                                Female
+                            </Label>
+                        </div>
+                    </RadioGroup>
+                </div>
+
+                 <div className="grid gap-2 text-center p-3 rounded-lg border border-gray-500 bg-transparent">
+                    <Label className="text-gray-400 text-sm">Interested in</Label>
+                    <RadioGroup defaultValue="male" className="grid grid-cols-2 gap-2 mt-2">
+                         <div>
+                            <RadioGroupItem value="male" id="i-male" className="peer sr-only" />
+                            <Label htmlFor="i-male" className="flex items-center justify-center gap-2 text-base bg-black/20 text-white rounded-md p-3 border-2 border-gray-600 peer-data-[state=checked]:border-red-500 peer-data-[state=checked]:bg-red-500/10 transition-colors cursor-pointer">
+                                <User className="w-5 h-5" />
+                                Male
+                            </Label>
+                        </div>
+                        <div>
+                           <RadioGroupItem value="female" id="i-female" className="peer sr-only" />
+                           <Label htmlFor="i-female" className="flex items-center justify-center gap-2 text-base bg-black/20 text-white rounded-md p-3 border-2 border-gray-600 peer-data-[state=checked]:border-red-500 peer-data-[state=checked]:bg-red-500/10 transition-colors cursor-pointer">
+                                <User className="w-5 h-5" />
+                                Female
+                            </Label>
+                        </div>
+                    </RadioGroup>
+                </div>
+            </div>
+            <div className="flex-1" />
+        </div>
+    )
+}
+
 
 export default function OnboardingPage() {
   const [currentStep, setCurrentStep] = useState(1);
@@ -177,21 +259,16 @@ export default function OnboardingPage() {
       <div className="flex-1 flex flex-col justify-between p-6 z-10">
         <div className="w-full h-full flex flex-col">
             {currentStep === 1 && <AgeValidationStep onDateSelect={handleDateSelect} date={date} age={age} />}
+            {currentStep === 2 && <ProfileCreationStep />}
             
-            <div className={cn("space-y-4 max-w-2xl mx-auto w-full", currentStep > 1 ? 'block' : 'hidden')}>
-                 {currentStep === 2 && (
+            <div className={cn("space-y-4 max-w-2xl mx-auto w-full", currentStep > 2 ? 'block' : 'hidden')}>
+                 {currentStep === 3 && (
                     <div className="space-y-4">
-                        <div className="grid gap-2"><Label>Gender</Label><Select><SelectTrigger className="bg-transparent border-gray-600"><SelectValue placeholder="Select gender" /></SelectTrigger><SelectContent><SelectItem value="male">Male</SelectItem><SelectItem value="female">Female</SelectItem></SelectContent></Select></div>
-                        <div className="grid gap-2"><Label>I am interested in</Label><Select><SelectTrigger className="bg-transparent border-gray-600"><SelectValue placeholder="Select preference" /></SelectTrigger><SelectContent><SelectItem value="male">Male</SelectItem><SelectItem value="female">Female</SelectItem></SelectContent></Select></div>
                         <div className="grid gap-2"><Label>Marital Status</Label><Input className="bg-transparent border-gray-600" placeholder="Never Married" /></div>
                         <div className="grid gap-2"><Label>Clan / Goza</Label><Input className="bg-transparent border-gray-600" placeholder="e.g. Borbo" /></div>
                         <div className="grid gap-2"><Label>Height (in cm)</Label><Input className="bg-transparent border-gray-600" type="number" placeholder="e.g. 175" /></div>
                         <div className="grid gap-2"><Label>Country</Label><Input className="bg-transparent border-gray-600" placeholder="India" /></div>
                         <div className="grid gap-2"><Label>State</Label><Input className="bg-transparent border-gray-600" placeholder="Mizoram" /></div>
-                    </div>
-                )}
-                {currentStep === 3 && (
-                    <div className="space-y-4">
                         <div className="grid gap-2"><Label>Highest Qualification</Label><Input className="bg-transparent border-gray-600" placeholder="Graduate" /></div>
                         <div className="grid gap-2"><Label>Employment Status</Label><Input className="bg-transparent border-gray-600" placeholder="Private Sector" /></div>
                         <div className="grid gap-2">
@@ -239,7 +316,8 @@ export default function OnboardingPage() {
             {steps.map(step => (
                 <div key={step.id} className={cn(
                     'h-1.5 rounded-full transition-all',
-                    currentStep === step.id ? 'w-4 bg-[#EF4444]' : 'w-2 bg-gray-600'
+                    step.id <= currentStep ? 'w-4 bg-[#EF4444]' : 'w-2 bg-gray-600',
+                    currentStep === step.id ? 'w-4' : 'w-2'
                 )}></div>
             ))}
           </div>
