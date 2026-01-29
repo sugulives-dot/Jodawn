@@ -31,8 +31,8 @@ export default function ChatPage() {
 
   return (
     <div className="flex flex-col h-screen bg-transparent">
-      <header className="flex items-center p-4 border-b sticky top-0 bg-card z-10">
-        <Button variant="ghost" size="icon" onClick={() => router.back()}>
+      <header className="flex items-center p-4 border-b border-b-transparent sticky top-0 bg-[#EF4444] text-white z-10">
+        <Button variant="ghost" size="icon" onClick={() => router.back()} className="hover:bg-white/10">
           <ArrowLeft />
         </Button>
         <Link href={`/profile/${user.uid}`} className="flex items-center flex-1 min-w-0 ml-4">
@@ -42,7 +42,7 @@ export default function ChatPage() {
           </Avatar>
           <div className="ml-3 min-w-0">
             <h2 className="font-semibold truncate">{user.name}</h2>
-            <p className="text-xs text-primary">Online</p>
+            <p className="text-xs text-gray-200">Online</p>
           </div>
         </Link>
       </header>

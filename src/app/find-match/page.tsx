@@ -1,7 +1,6 @@
 
 "use client"
 
-import AppShell from '@/components/shared/AppShell';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -14,6 +13,7 @@ import Image from 'next/image';
 import { BadgeCheck } from 'lucide-react';
 import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import BottomNav from '@/components/shared/BottomNav';
 
 const SearchResultCard = ({ user }: { user: User }) => (
     <Link href={`/profile/${user.uid}`}>
@@ -70,7 +70,7 @@ export default function FindMatchPage() {
         {value: "malaysia", label: "Malaysia"},
         {value: "uae", label: "United Arab Emirates"},
         {value: "usa", label: "USA"},
-        {value: "canada", label: "Canada"},
+        {value: "canada", "label": "Canada"},
         {value: "australia", label: "Australia"},
         {value: "uk", label: "United Kingdom"},
         {value: "other", label: "Other"}
@@ -101,9 +101,14 @@ export default function FindMatchPage() {
     };
 
     return (
-        <AppShell>
+      <div className="min-h-screen bg-transparent">
+        <header className="flex justify-between items-center p-4 bg-[#EF4444] text-white sticky top-0 z-10">
+            <div className="w-10"></div>
+            <h1 className="text-xl font-bold text-center flex-1 uppercase tracking-wide">Find Your Match</h1>
+            <div className="w-10"></div>
+        </header>
+        <main className="pb-16 pt-4">
             <div className="px-4 space-y-6">
-                <h1 className="text-3xl font-bold font-headline text-center">Find Your Match</h1>
                 
                 <Accordion type="multiple" defaultValue={['basic', 'community']} className="w-full bg-card rounded-lg shadow-md">
                     <AccordionItem value="basic" className="border-b-0 px-6">
@@ -248,7 +253,9 @@ export default function FindMatchPage() {
                     </div>
                 </div>
             </div>
-        </AppShell>
+        </main>
+        <BottomNav />
+    </div>
     )
 }
 

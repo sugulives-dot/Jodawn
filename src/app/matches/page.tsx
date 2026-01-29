@@ -1,4 +1,4 @@
-import AppShell from '@/components/shared/AppShell';
+import BottomNav from '@/components/shared/BottomNav';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -42,41 +42,48 @@ export default function MatchesPage() {
   const allMessages = matchedUsers;
 
   return (
-    <AppShell>
-      <div className="px-4">
-        <h1 className="text-3xl font-bold font-headline mb-6 text-center">Matches</h1>
-        <Tabs defaultValue="messages" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 bg-muted">
-            <TabsTrigger value="messages">Messages</TabsTrigger>
-            <TabsTrigger value="new">New Matches</TabsTrigger>
-          </TabsList>
-          <TabsContent value="messages" className="mt-4">
-              <div className="flex flex-col divide-y">
-                {allMessages.length > 0 ? (
-                  allMessages.map(user => <MatchListItem key={user.uid} user={user} />)
-                ) : (
-                  <p className="p-8 text-center text-muted-foreground">No messages yet.</p>
-                )}
-              </div>
-          </TabsContent>
-          <TabsContent value="new" className="mt-4">
-            <Card>
-                <CardHeader>
-                    <CardTitle>New Matches</CardTitle>
-                </CardHeader>
-                <CardContent className="p-6">
-                    {newMatches.length > 0 ? (
-                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-4">
-                        {newMatches.map(user => <NewMatchItem key={user.uid} user={user} />)}
-                    </div>
+    <div className="min-h-screen bg-transparent">
+        <header className="flex justify-between items-center p-4 bg-[#EF4444] text-white sticky top-0 z-10">
+            <div className="w-10"></div>
+            <h1 className="text-xl font-bold text-center flex-1 uppercase tracking-wide">Matches</h1>
+            <div className="w-10"></div>
+        </header>
+        <main className="pb-16 pt-4">
+          <div className="px-4">
+            <Tabs defaultValue="messages" className="w-full">
+              <TabsList className="grid w-full grid-cols-2 bg-muted">
+                <TabsTrigger value="messages">Messages</TabsTrigger>
+                <TabsTrigger value="new">New Matches</TabsTrigger>
+              </TabsList>
+              <TabsContent value="messages" className="mt-4">
+                  <div className="flex flex-col divide-y">
+                    {allMessages.length > 0 ? (
+                      allMessages.map(user => <MatchListItem key={user.uid} user={user} />)
                     ) : (
-                    <p className="py-8 text-center text-muted-foreground">No new matches. Keep swiping!</p>
+                      <p className="p-8 text-center text-muted-foreground">No messages yet.</p>
                     )}
-                </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
-      </div>
-    </AppShell>
+                  </div>
+              </TabsContent>
+              <TabsContent value="new" className="mt-4">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>New Matches</CardTitle>
+                    </CardHeader>
+                    <CardContent className="p-6">
+                        {newMatches.length > 0 ? (
+                        <div className="grid grid-cols-3 sm:grid-cols-4 gap-4">
+                            {newMatches.map(user => <NewMatchItem key={user.uid} user={user} />)}
+                        </div>
+                        ) : (
+                        <p className="py-8 text-center text-muted-foreground">No new matches. Keep swiping!</p>
+                        )}
+                    </CardContent>
+                </Card>
+              </TabsContent>
+            </Tabs>
+          </div>
+        </main>
+        <BottomNav />
+    </div>
   );
 }
