@@ -25,94 +25,91 @@ export default function AuthPage() {
     const bgImage = PlaceHolderImages.find(img => img.id === 'user-3');
 
     return (
-        <div className="relative flex flex-col justify-center min-h-screen bg-transparent font-sans">
+        <div className="relative flex flex-col min-h-screen bg-transparent font-sans">
             {bgImage && (
                 <Image
                     src={bgImage.imageUrl}
                     alt="Background"
-                    layout="fill"
-                    objectFit="cover"
-                    className="opacity-20"
+                    fill
+                    className="object-cover opacity-20"
                     data-ai-hint="couple portrait"
                 />
             )}
             <div className="absolute inset-0 bg-black/60" />
 
-            <div className="w-full z-10">
-                <header className="flex flex-col items-center justify-center text-center py-8 bg-[#EF4444]">
-                    <JodawnLogo className="w-16 h-16" />
-                    <h1 className="text-3xl font-bold text-white mt-2 tracking-wider">JODAWN</h1>
-                </header>
+            <header className="z-10 flex flex-col items-center justify-center text-center py-8 bg-[#EF4444]">
+                <JodawnLogo className="w-16 h-16" />
+                <h1 className="text-3xl font-bold text-white mt-2 tracking-wider">JODAWN</h1>
+            </header>
 
-                <main className="bg-transparent p-6 text-white">
-                    <div className="max-w-sm w-full mx-auto">
-                        <p className="text-center text-gray-400 mb-6 text-sm">
-                            The First Ever Matrimonial App
-                            <br />
-                            For The Chakma Community
-                        </p>
+            <main className="z-10 flex-1 flex items-center p-6 text-white">
+                <div className="max-w-sm w-full mx-auto">
+                    <p className="text-center text-gray-400 mb-6 text-sm">
+                        The First Ever Matrimonial App
+                        <br />
+                        For The Chakma Community
+                    </p>
 
-                        <Tabs defaultValue={defaultTab} className="w-full">
-                            <TabsList className="grid w-full grid-cols-2 bg-transparent mb-6 p-0">
-                                <TabsTrigger value="signup" className="data-[state=active]:border-b-2 data-[state=active]:border-[#EF4444] data-[state=active]:text-white rounded-none bg-transparent text-gray-400 data-[state=active]:shadow-none pb-2 text-base">Sign Up</TabsTrigger>
-                                <TabsTrigger value="login" className="data-[state=active]:border-b-2 data-[state=active]:border-[#EF4444] data-[state=active]:text-white rounded-none bg-transparent text-gray-400 data-[state=active]:shadow-none pb-2 text-base">Log In</TabsTrigger>
-                            </TabsList>
-                            <TabsContent value="signup">
-                                <form className="grid gap-4">
-                                    <div className="grid gap-2">
-                                        <Input id="email-signup" type="email" placeholder="Email" required className="bg-[#1A1A1A] border-gray-600 h-12 rounded-lg placeholder:text-gray-400" />
-                                    </div>
-                                    <div className="grid gap-2">
-                                        <PasswordInput id="password-signup" placeholder="Password" required className="bg-[#1A1A1A] border-gray-600 h-12 rounded-lg placeholder:text-gray-400" />
-                                    </div>
-                                    <div className="grid gap-2">
-                                        <PasswordInput id="confirm-password-signup" placeholder="Confirm Password" required className="bg-[#1A1A1A] border-gray-600 h-12 rounded-lg placeholder:text-gray-400" />
-                                    </div>
-                                    <div className="flex items-center justify-center my-2 text-sm text-gray-400">
-                                        or sign up using
-                                        <Button variant="ghost" size="icon" className="ml-2">
-                                            <GoogleIcon />
-                                        </Button>
-                                    </div>
-                                    <Button asChild type="submit" className="w-full bg-[#EF4444] hover:bg-red-600 text-white h-12 rounded-lg text-base">
-                                        <Link href="/onboarding">Create Account</Link>
+                    <Tabs defaultValue={defaultTab} className="w-full">
+                        <TabsList className="grid w-full grid-cols-2 bg-transparent mb-6 p-0">
+                            <TabsTrigger value="signup" className="data-[state=active]:border-b-2 data-[state=active]:border-[#EF4444] data-[state=active]:text-white rounded-none bg-transparent text-gray-400 data-[state=active]:shadow-none pb-2 text-base">Sign Up</TabsTrigger>
+                            <TabsTrigger value="login" className="data-[state=active]:border-b-2 data-[state=active]:border-[#EF4444] data-[state=active]:text-white rounded-none bg-transparent text-gray-400 data-[state=active]:shadow-none pb-2 text-base">Log In</TabsTrigger>
+                        </TabsList>
+                        <TabsContent value="signup">
+                            <form className="grid gap-4">
+                                <div className="grid gap-2">
+                                    <Input id="email-signup" type="email" placeholder="Email" required className="bg-[#1A1A1A] border-gray-600 h-12 rounded-lg placeholder:text-gray-400" />
+                                </div>
+                                <div className="grid gap-2">
+                                    <PasswordInput id="password-signup" placeholder="Password" required className="bg-[#1A1A1A] border-gray-600 h-12 rounded-lg placeholder:text-gray-400" />
+                                </div>
+                                <div className="grid gap-2">
+                                    <PasswordInput id="confirm-password-signup" placeholder="Confirm Password" required className="bg-[#1A1A1A] border-gray-600 h-12 rounded-lg placeholder:text-gray-400" />
+                                </div>
+                                <div className="flex items-center justify-center my-2 text-sm text-gray-400">
+                                    or sign up using
+                                    <Button variant="ghost" size="icon" className="ml-2">
+                                        <GoogleIcon />
                                     </Button>
-                                    <div className="h-16 flex items-center justify-center">
-                                        <p className="text-center text-xs text-gray-400 px-4">
-                                            By signing up, you acknowledge that you have read, understood, and agree to be bound by our <Link href="#" className="underline">Terms of Service</Link> and <Link href="#" className="underline">Privacy Policy</Link>.
-                                        </p>
-                                    </div>
-                                </form>
-                            </TabsContent>
-                            <TabsContent value="login">
-                               <form className="grid gap-4">
-                                    <div className="grid gap-2">
-                                        <Input id="email-login" type="email" placeholder="Email" required className="bg-[#1A1A1A] border-gray-600 h-12 rounded-lg placeholder:text-gray-400" />
-                                    </div>
-                                    <div className="grid gap-2">
-                                        <PasswordInput id="password-login" placeholder="Password" required className="bg-[#1A1A1A] border-gray-600 h-12 rounded-lg placeholder:text-gray-400" />
-                                    </div>
-                                    <div className="h-12" />
-                                     <div className="flex items-center justify-center my-2 text-sm text-gray-400">
-                                        or log in using
-                                        <Button variant="ghost" size="icon" className="ml-2">
-                                            <GoogleIcon />
-                                        </Button>
-                                    </div>
-                                    <Button asChild type="submit" className="w-full bg-[#EF4444] hover:bg-red-600 text-white h-12 rounded-lg text-base">
-                                        <Link href="/home">Log In</Link>
+                                </div>
+                                <Button asChild type="submit" className="w-full bg-[#EF4444] hover:bg-red-600 text-white h-12 rounded-lg text-base">
+                                    <Link href="/onboarding">Create Account</Link>
+                                </Button>
+                                <div className="h-16 flex items-center justify-center">
+                                    <p className="text-center text-xs text-gray-400 px-4">
+                                        By signing up, you acknowledge that you have read, understood, and agree to be bound by our <Link href="#" className="underline">Terms of Service</Link> and <Link href="#" className="underline">Privacy Policy</Link>.
+                                    </p>
+                                </div>
+                            </form>
+                        </TabsContent>
+                        <TabsContent value="login">
+                           <form className="grid gap-4">
+                                <div className="grid gap-2">
+                                    <Input id="email-login" type="email" placeholder="Email" required className="bg-[#1A1A1A] border-gray-600 h-12 rounded-lg placeholder:text-gray-400" />
+                                </div>
+                                <div className="grid gap-2">
+                                    <PasswordInput id="password-login" placeholder="Password" required className="bg-[#1A1A1A] border-gray-600 h-12 rounded-lg placeholder:text-gray-400" />
+                                </div>
+                                <div className="h-12" />
+                                 <div className="flex items-center justify-center my-2 text-sm text-gray-400">
+                                    or log in using
+                                    <Button variant="ghost" size="icon" className="ml-2">
+                                        <GoogleIcon />
                                     </Button>
-                                    <div className="h-16 flex items-center justify-center">
-                                        <div className="text-center text-sm">
-                                            <Link href="#" className="underline text-gray-400">Forgot Password?</Link>
-                                        </div>
+                                </div>
+                                <Button asChild type="submit" className="w-full bg-[#EF4444] hover:bg-red-600 text-white h-12 rounded-lg text-base">
+                                    <Link href="/home">Log In</Link>
+                                </Button>
+                                <div className="h-16 flex items-center justify-center">
+                                    <div className="text-center text-sm">
+                                        <Link href="#" className="underline text-gray-400">Forgot Password?</Link>
                                     </div>
-                                </form>
-                            </TabsContent>
-                        </Tabs>
-                    </div>
-                </main>
-            </div>
+                                </div>
+                            </form>
+                        </TabsContent>
+                    </Tabs>
+                </div>
+            </main>
         </div>
     );
 }
