@@ -1,7 +1,5 @@
-
 "use client";
 
-import AppShell from '@/components/shared/AppShell';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -19,6 +17,7 @@ import { Separator } from '@/components/ui/separator';
 import * as React from 'react';
 import type { User } from '@/lib/types';
 import Image from 'next/image';
+import BottomNav from '@/components/shared/BottomNav';
 
 
 const DetailItem = ({ label, value }: { label: string, value: string | number | undefined }) => (
@@ -42,13 +41,13 @@ export default function ProfilePage() {
   }
 
   return (
-    <AppShell>
-      <div className="px-4 space-y-6">
-        <div className="flex justify-between items-center">
-            <h1 className="text-3xl font-bold font-headline text-center flex-1">My Profile</h1>
+    <div className="min-h-screen bg-transparent">
+        <header className="flex justify-between items-center p-4 bg-[#EF4444] text-white sticky top-0 z-10">
+            <div className="w-10"></div>
+            <h1 className="text-xl font-bold text-center flex-1 uppercase tracking-wide">My Profile</h1>
             <Sheet>
                 <SheetTrigger asChild>
-                    <Button variant="ghost" size="icon">
+                    <Button variant="ghost" size="icon" className="hover:bg-white/10">
                         <Menu />
                     </Button>
                 </SheetTrigger>
@@ -99,146 +98,148 @@ export default function ProfilePage() {
                     </div>
                 </SheetContent>
             </Sheet>
-        </div>
+        </header>
+        <main className="pb-16 pt-4">
+            <div className="px-4 space-y-6">
+                <div className="flex flex-col items-center space-y-4">
+                    <CircularProgress
+                      progress={profileCompletion}
+                      size={112}
+                      strokeWidth={6}
+                      trackClassName="text-red-400/30"
+                      progressClassName="text-red-800"
+                      className="bg-black/20 rounded-full"
+                    >
+                      <Avatar className="h-24 w-24 border-4 border-gray-800/50">
+                        <AvatarImage src={user.photos[0]} alt={user.name} data-ai-hint="person photo" />
+                        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                      </Avatar>
+                    </CircularProgress>
+                  <div className="text-center">
+                    <div className="flex items-center justify-center gap-2">
+                      <h1 className="text-2xl font-bold">{user.name}, {user.age}</h1>
+                      {user.isPhotoVerified && <BadgeCheck className="w-6 h-6 text-blue-500" />}
+                    </div>
+                    <p className="text-muted-foreground mb-2 text-sm">{user.locationState}, {user.locationCountry}</p>
+                    {user.isPhotoVerified ? (
+                      <p className="text-sm font-medium text-blue-500">Profile Verified</p>
+                    ) : (
+                      <Button variant="outline" size="sm">
+                        Verify Profile
+                      </Button>
+                    )}
+                  </div>
+                </div>
 
+                <Card className="shadow-sm">
+                  <CardHeader>
+                    <CardTitle>Personal Details</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-0 px-6 pb-4">
+                    <DetailItem label="Date of Birth" value={format(user.dob, 'MMM dd, yyyy')} />
+                    <DetailItem label="Gender" value={user.gender} />
+                    <DetailItem label="Interested In" value={user.interestedIn} />
+                  </CardContent>
+                </Card>
+                
+                <Card className="shadow-sm">
+                  <CardHeader>
+                    <CardTitle>Basic Info</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-0 px-6 pb-4">
+                    <DetailItem label="Marital Status" value={user.maritalStatus} />
+                    <DetailItem label="Community" value={user.community} />
+                    <DetailItem label="Clan (Goza)" value={user.clanGoza} />
+                    <DetailItem label="Religion" value={user.religion} />
+                    <DetailItem label="Height" value={`${user.heightCm} cm`} />
+                    <DetailItem label="Location" value={`${user.locationState}, ${user.locationCountry}`} />
+                  </CardContent>
+                </Card>
 
-        <div className="flex flex-col items-center space-y-4">
-            <CircularProgress
-              progress={profileCompletion}
-              size={112}
-              strokeWidth={6}
-              trackClassName="text-red-400/30"
-              progressClassName="text-red-800"
-              className="bg-black/20 rounded-full"
-            >
-              <Avatar className="h-24 w-24 border-4 border-gray-800/50">
-                <AvatarImage src={user.photos[0]} alt={user.name} data-ai-hint="person photo" />
-                <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-              </Avatar>
-            </CircularProgress>
-          <div className="text-center">
-            <div className="flex items-center justify-center gap-2">
-              <h1 className="text-2xl font-bold">{user.name}, {user.age}</h1>
-              {user.isPhotoVerified && <BadgeCheck className="w-6 h-6 text-blue-500" />}
+                <Card className="shadow-sm">
+                  <CardHeader>
+                    <CardTitle>Professional Info</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-0 px-6 pb-4">
+                    <DetailItem label="Highest Qualification" value={user.highestQualification} />
+                    <DetailItem label="Employment Status" value={user.employmentStatus} />
+                    <DetailItem label="Industry" value={user.industry} />
+                    <DetailItem label="Annual Income" value={user.annualIncome} />
+                  </CardContent>
+                </Card>
+                
+                <Card className="shadow-sm">
+                  <CardHeader>
+                    <CardTitle>Family Info</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-0 px-6 pb-4">
+                    <DetailItem label="Family Type" value={user.familyType} />
+                    <DetailItem label="Family Values" value={user.familyValues} />
+                    <DetailItem label="Father's Occupation" value={user.fatherOccupation} />
+                    <DetailItem label="Mother's Occupation" value={user.motherOccupation} />
+                    <DetailItem label="Siblings" value={user.siblingsCount} />
+                  </CardContent>
+                </Card>
+
+                <Card className="shadow-sm">
+                  <CardHeader className="flex flex-row items-center justify-between">
+                    <CardTitle>About Me</CardTitle>
+                    <Button variant="ghost" size="icon">
+                      <Edit className="h-4 w-4" />
+                    </Button>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-muted-foreground">{user.bio}</p>
+                  </CardContent>
+                </Card>
+
+                <Card className="shadow-sm">
+                  <CardHeader className="flex flex-row items-center justify-between">
+                    <CardTitle>Interests/Hobbies</CardTitle>
+                    <Button variant="ghost" size="icon">
+                      <Edit className="h-4 w-4" />
+                    </Button>
+                  </CardHeader>
+                  <CardContent className="flex flex-wrap gap-2">
+                    {user.interests.map(interest => (
+                      <Badge key={interest} variant="secondary">{interest}</Badge>
+                    ))}
+                  </CardContent>
+                </Card>
+                
+                <Card className="shadow-sm">
+                  <CardHeader className="flex flex-row items-center justify-between">
+                    <CardTitle>Photos</CardTitle>
+                  </CardHeader>
+                  <CardContent className="grid grid-cols-3 gap-2">
+                    {user.photos.map((photo, index) => (
+                      <div key={index} className="relative aspect-square rounded-lg overflow-hidden group">
+                        <Image src={photo} alt={`${user.name} photo ${index + 1}`} fill className="object-cover" data-ai-hint="person photo" />
+                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                            <Button variant="destructive" size="icon" className="h-8 w-8"><Trash2 className="h-4 w-4" /></Button>
+                        </div>
+                      </div>
+                    ))}
+                    <label htmlFor="add-photo-input" className="aspect-square rounded-lg border-2 border-dashed border-muted-foreground/50 flex items-center justify-center cursor-pointer hover:bg-accent">
+                        <div className="text-center text-muted-foreground">
+                            <Plus className="mx-auto h-8 w-8" />
+                            <span className="text-xs font-semibold">Add Photo</span>
+                        </div>
+                        <input id="add-photo-input" type="file" accept="image/*" className="sr-only" />
+                    </label>
+                  </CardContent>
+                </Card>
+
+                <div className="space-y-2">
+                    <Button variant="outline" className="w-full">Reset Profile</Button>
+                    <Button asChild variant="destructive" className="w-full">
+                        <Link href="/"><LogOut className="mr-2 h-4 w-4"/> Log Out</Link>
+                    </Button>
+                </div>
+
             </div>
-            <p className="text-muted-foreground mb-2 text-sm">{user.locationState}, {user.locationCountry}</p>
-            {user.isPhotoVerified ? (
-              <p className="text-sm font-medium text-blue-500">Profile Verified</p>
-            ) : (
-              <Button variant="outline" size="sm">
-                Verify Profile
-              </Button>
-            )}
-          </div>
-        </div>
-
-        <Card className="shadow-sm">
-          <CardHeader>
-            <CardTitle>Personal Details</CardTitle>
-          </CardHeader>
-          <CardContent className="p-0 px-6 pb-4">
-            <DetailItem label="Date of Birth" value={format(user.dob, 'MMM dd, yyyy')} />
-            <DetailItem label="Gender" value={user.gender} />
-            <DetailItem label="Interested In" value={user.interestedIn} />
-          </CardContent>
-        </Card>
-        
-        <Card className="shadow-sm">
-          <CardHeader>
-            <CardTitle>Basic Info</CardTitle>
-          </CardHeader>
-          <CardContent className="p-0 px-6 pb-4">
-            <DetailItem label="Marital Status" value={user.maritalStatus} />
-            <DetailItem label="Community" value={user.community} />
-            <DetailItem label="Clan (Goza)" value={user.clanGoza} />
-            <DetailItem label="Religion" value={user.religion} />
-            <DetailItem label="Height" value={`${user.heightCm} cm`} />
-            <DetailItem label="Location" value={`${user.locationState}, ${user.locationCountry}`} />
-          </CardContent>
-        </Card>
-
-        <Card className="shadow-sm">
-          <CardHeader>
-            <CardTitle>Professional Info</CardTitle>
-          </CardHeader>
-          <CardContent className="p-0 px-6 pb-4">
-            <DetailItem label="Highest Qualification" value={user.highestQualification} />
-            <DetailItem label="Employment Status" value={user.employmentStatus} />
-            <DetailItem label="Industry" value={user.industry} />
-            <DetailItem label="Annual Income" value={user.annualIncome} />
-          </CardContent>
-        </Card>
-        
-        <Card className="shadow-sm">
-          <CardHeader>
-            <CardTitle>Family Info</CardTitle>
-          </CardHeader>
-          <CardContent className="p-0 px-6 pb-4">
-            <DetailItem label="Family Type" value={user.familyType} />
-            <DetailItem label="Family Values" value={user.familyValues} />
-            <DetailItem label="Father's Occupation" value={user.fatherOccupation} />
-            <DetailItem label="Mother's Occupation" value={user.motherOccupation} />
-            <DetailItem label="Siblings" value={user.siblingsCount} />
-          </CardContent>
-        </Card>
-
-        <Card className="shadow-sm">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>About Me</CardTitle>
-            <Button variant="ghost" size="icon">
-              <Edit className="h-4 w-4" />
-            </Button>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground">{user.bio}</p>
-          </CardContent>
-        </Card>
-
-        <Card className="shadow-sm">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Interests/Hobbies</CardTitle>
-            <Button variant="ghost" size="icon">
-              <Edit className="h-4 w-4" />
-            </Button>
-          </CardHeader>
-          <CardContent className="flex flex-wrap gap-2">
-            {user.interests.map(interest => (
-              <Badge key={interest} variant="secondary">{interest}</Badge>
-            ))}
-          </CardContent>
-        </Card>
-        
-        <Card className="shadow-sm">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Photos</CardTitle>
-          </CardHeader>
-          <CardContent className="grid grid-cols-3 gap-2">
-            {user.photos.map((photo, index) => (
-              <div key={index} className="relative aspect-square rounded-lg overflow-hidden group">
-                <Image src={photo} alt={`${user.name} photo ${index + 1}`} fill className="object-cover" data-ai-hint="person photo" />
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                    <Button variant="destructive" size="icon" className="h-8 w-8"><Trash2 className="h-4 w-4" /></Button>
-                </div>
-              </div>
-            ))}
-            <label htmlFor="add-photo-input" className="aspect-square rounded-lg border-2 border-dashed border-muted-foreground/50 flex items-center justify-center cursor-pointer hover:bg-accent">
-                <div className="text-center text-muted-foreground">
-                    <Plus className="mx-auto h-8 w-8" />
-                    <span className="text-xs font-semibold">Add Photo</span>
-                </div>
-                <input id="add-photo-input" type="file" accept="image/*" className="sr-only" />
-            </label>
-          </CardContent>
-        </Card>
-
-        <div className="space-y-2">
-            <Button variant="outline" className="w-full">Reset Profile</Button>
-            <Button asChild variant="destructive" className="w-full">
-                <Link href="/"><LogOut className="mr-2 h-4 w-4"/> Log Out</Link>
-            </Button>
-        </div>
-
-      </div>
-    </AppShell>
+        </main>
+        <BottomNav />
+    </div>
   );
 }
