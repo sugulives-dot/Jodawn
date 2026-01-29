@@ -63,6 +63,7 @@ export default function FindMatchPage() {
     const [country, setCountry] = useState('');
     const [location, setLocation] = useState('');
     const [searchQuery, setSearchQuery] = useState("");
+    const [visibleProfilesCount, setVisibleProfilesCount] = useState(10);
 
 
     // Data for dropdowns, similar to onboarding
@@ -250,6 +251,10 @@ export default function FindMatchPage() {
         </Accordion>
     );
 
+    const filteredProfiles = profiles.filter(user =>
+        user.name.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
     return (
       <div className="min-h-screen bg-transparent">
         <header className="flex justify-between items-center p-4 bg-[#EF4444] text-white sticky top-0 z-10">
@@ -299,10 +304,15 @@ export default function FindMatchPage() {
                 <div className="pt-4">
                     <h2 className="text-2xl font-semibold mb-4 text-center">Search Results</h2>
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                        {profiles.map(user => (
+                        {filteredProfiles.slice(0, visibleProfilesCount).map(user => (
                             <SearchResultCard key={user.uid} user={user} />
                         ))}
                     </div>
+                     {visibleProfilesCount < filteredProfiles.length && (
+                        <div className="text-center mt-6">
+                            <Button onClick={() => setVisibleProfilesCount(prev => prev + 10)}>See More</Button>
+                        </div>
+                    )}
                 </div>
             </div>
         </main>
