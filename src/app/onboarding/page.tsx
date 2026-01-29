@@ -80,19 +80,19 @@ const AgeValidationStep = ({ onDateSelect, date, age }: { onDateSelect: (date: D
                 <p className="text-base mb-2">Select Your Date of Birth</p>
                 <div className="flex gap-2 w-full">
                     <Select value={day} onValueChange={setDay}>
-                        <SelectTrigger className="bg-transparent border-gray-600"><SelectValue placeholder="Day" /></SelectTrigger>
+                        <SelectTrigger className="bg-transparent border-gray-600 text-base"><SelectValue placeholder="Day" /></SelectTrigger>
                         <SelectContent>
                             {days.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
                         </SelectContent>
                     </Select>
                     <Select value={month} onValueChange={setMonth}>
-                        <SelectTrigger className="bg-transparent border-gray-600"><SelectValue placeholder="Month" /></SelectTrigger>
+                        <SelectTrigger className="bg-transparent border-gray-600 text-base"><SelectValue placeholder="Month" /></SelectTrigger>
                         <SelectContent>
                             {months.map(m => <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>)}
                         </SelectContent>
                     </Select>
                     <Select value={year} onValueChange={setYear}>
-                        <SelectTrigger className="bg-transparent border-gray-600"><SelectValue placeholder="Year" /></SelectTrigger>
+                        <SelectTrigger className="bg-transparent border-gray-600 text-base"><SelectValue placeholder="Year" /></SelectTrigger>
                         <SelectContent>
                             {years.map(y => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
                         </SelectContent>
@@ -351,7 +351,7 @@ const PersonalDetailsStep = ({
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select Location" /></SelectTrigger>
                         <SelectContent>
                             {locationOptions && locationOptions.length > 0 ? locationOptions.map(loc => (
-                               <SelectItem key={loc.toLowerCase().replace(/\\s+/g, '-')} value={loc.toLowerCase()}>{loc}</SelectItem>
+                               <SelectItem key={loc.toLowerCase().replace(/\s+/g, '-')} value={loc.toLowerCase()}>{loc}</SelectItem>
                             )) : <SelectItem value="disabled" disabled>Select a country first</SelectItem>}
                         </SelectContent>
                     </Select>
@@ -363,6 +363,21 @@ const PersonalDetailsStep = ({
 };
 
 const ProfessionalDetailsStep = () => {
+    const industrySectors = [
+        "AI", "Advertising", "Agriculture", "Animation", "Architecture", "Automotive", "Aviation",
+        "Banking", "Biotech", "Business", "Compliance", "Construction", "Consumer Goods",
+        "Cultural Preservation", "Cybersecurity", "Design", "Digital Marketing", "E-commerce",
+        "E-learning", "Education", "Energy", "Engineering", "Entertainment", "Environment",
+        "Environmental Consulting", "Events", "Fashion", "Film", "Finance", "Fitness",
+        "Food & Beverage", "HR", "Healthcare", "Hospitality", "Illustration", "Indigenous Affairs",
+        "Insurance", "Interior Design", "Legal", "Logistics", "Luxury Goods", "Manufacturing",
+        "Media", "Military", "Music", "Non-profit", "PR", "Pharmaceuticals", "Photography",
+        "Politics", "Publishing", "Real Estate", "Research", "Retail", "Skilled Trades",
+        "Social Media", "Social Services", "Software Development", "Spiritual Services", "Sports",
+        "Startups", "Sustainable Energy", "Technology", "Telecom", "Tourism", "Traditional Medicine",
+        "Transportation", "Tribal Welfare", "Wellness", "Wholesale", "Others"
+    ];
+
     return (
         <div className="w-full max-w-sm mx-auto flex flex-col flex-1">
             <div className="text-center w-full">
@@ -406,11 +421,11 @@ const ProfessionalDetailsStep = () => {
                     <Select>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select..." /></SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="it">IT/Technology</SelectItem>
-                            <SelectItem value="healthcare">Healthcare</SelectItem>
-                            <SelectItem value="education">Education</SelectItem>
-                            <SelectItem value="finance">Finance</SelectItem>
-                            <SelectItem value="other">Other</SelectItem>
+                            {industrySectors.map(sector => (
+                                <SelectItem key={sector.toLowerCase().replace(/ & | /g, '-')} value={sector.toLowerCase().replace(/ & | /g, '-')}>
+                                    {sector}
+                                </SelectItem>
+                            ))}
                         </SelectContent>
                     </Select>
                 </div>
