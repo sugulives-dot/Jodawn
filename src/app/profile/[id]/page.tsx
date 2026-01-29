@@ -188,10 +188,8 @@ export default function UserProfilePage() {
               </CardContent>
              </Card>
           )}
-        </div>
-      </main>
-      <div className="fixed bottom-14 left-0 right-0 bg-background/80 backdrop-blur-sm p-4 border-t z-50">
-        <div className="max-w-lg mx-auto grid grid-cols-2 gap-4">
+
+          <div className="grid grid-cols-2 gap-4">
             <Button size="lg" variant="outline" className="w-full text-primary border-primary text-base">
                 <Heart className="mr-2 h-5 w-5"/> Like
             </Button>
@@ -200,8 +198,9 @@ export default function UserProfilePage() {
                     <MessageCircle className="mr-2 h-5 w-5" /> Message
                 </Link>
             </Button>
+          </div>
         </div>
-      </div>
+      </main>
       <BottomNav />
     </div>
   );
