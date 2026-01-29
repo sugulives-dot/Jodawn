@@ -225,12 +225,43 @@ const PersonalDetailsStep = () => (
              <div className="flex items-center justify-between gap-4">
                 <Label>Clan (Goza)</Label>
                 <Select>
-                    <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Borbo" /></SelectTrigger>
+                    <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Select your clan" /></SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="borbo">Borbo</SelectItem>
+                        <SelectItem value="anghu">Anghu</SelectItem>
+                        <SelectItem value="baburo">Baburo</SelectItem>
+                        <SelectItem value="boga">Boga</SelectItem>
                         <SelectItem value="bongsha">Bongsha</SelectItem>
+                        <SelectItem value="borbo">Borbo</SelectItem>
+                        <SelectItem value="borcheg">Borcheg</SelectItem>
+                        <SelectItem value="bungo">Bungo</SelectItem>
+                        <SelectItem value="chekkaba">Chekkaba</SelectItem>
+                        <SelectItem value="dhachchye">Dhachchye</SelectItem>
+                        <SelectItem value="dhammei">Dhammei</SelectItem>
+                        <SelectItem value="fema">Fema</SelectItem>
+                        <SelectItem value="hambey">Hambey</SelectItem>
+                        <SelectItem value="hedoga">Hedoga</SelectItem>
+                        <SelectItem value="hengye">Hengye</SelectItem>
+                        <SelectItem value="hoia">Hoia</SelectItem>
+                        <SelectItem value="hudugo">Hudugo</SelectItem>
+                        <SelectItem value="hurohuttey">Hurohuttey</SelectItem>
+                        <SelectItem value="lakshar">Lakshar</SelectItem>
                         <SelectItem value="larma">Larma</SelectItem>
-                        <SelectItem value="goza">Goza</SelectItem>
+                        <SelectItem value="lebha">Lebha</SelectItem>
+                        <SelectItem value="mhuleema">Mhuleema</SelectItem>
+                        <SelectItem value="other">Other</SelectItem>
+                        <SelectItem value="pedangsiri">Pedangsiri</SelectItem>
+                        <SelectItem value="pedugo">Pedugo</SelectItem>
+                        <SelectItem value="phaksa">Phaksa</SelectItem>
+                        <SelectItem value="pheedungsa">Pheedungsa</SelectItem>
+                        <SelectItem value="pittingye">Pittingye</SelectItem>
+                        <SelectItem value="pua">Pua</SelectItem>
+                        <SelectItem value="pungo">Pungo</SelectItem>
+                        <SelectItem value="rangya">Rangya</SelectItem>
+                        <SelectItem value="sadong">Sadong</SelectItem>
+                        <SelectItem value="sagei">Sagei</SelectItem>
+                        <SelectItem value="teyeh">Teyeh</SelectItem>
+                        <SelectItem value="tonnye">Tonnye</SelectItem>
+                        <SelectItem value="uchchari">Uchchari</SelectItem>
                     </SelectContent>
                 </Select>
             </div>
