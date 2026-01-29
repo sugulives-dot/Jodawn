@@ -193,130 +193,115 @@ const ProfileCreationStep = () => {
     )
 }
 
-const PersonalDetailsStep = () => (
-    <div className="w-full max-w-sm mx-auto flex flex-col flex-1">
-        <div className="text-center w-full">
-             <p className="text-red-500 text-xs mb-8 px-4">
-                *Please fill in all the details accurately. Inaccurate data will lead to the disablement of your account without prior notice.
-            </p>
+const PersonalDetailsStep = ({ community, onCommunityChange }: { community: string; onCommunityChange: (value: string) => void }) => {
+    const chakmaGozas = [
+        "Anghu", "Baburo", "Boga", "Bongsha", "Borbo", "Borcheg", "Bungo", "Chekkaba",
+        "Dhachchye", "Dhammei", "Fema", "Hambey", "Hedoga", "Hengye", "Hoia", "Hudugo",
+        "Hurohuttey", "Lakshar", "Larma", "Lebha", "Mhuleema", "Pedangsiri", "Pedugo",
+        "Phaksa", "Pheedungsa", "Pittingye", "Pua", "Pungo", "Rangya", "Sadong",
+        "Sagei", "Teyeh", "Tonnye", "Uchchari", "Other"
+    ];
+
+    const tongchangyaGozas = [
+        "Angya", "Daingnya", "Karwa", "Langbasa", "Melong", "Mongla", "Mua", "Other"
+    ];
+
+    const clanOptions = community === 'tongchangya' ? tongchangyaGozas : chakmaGozas;
+
+    return (
+        <div className="w-full max-w-sm mx-auto flex flex-col flex-1">
+            <div className="text-center w-full">
+                <p className="text-red-500 text-xs mb-8 px-4">
+                    *Please fill in all the details accurately. Inaccurate data will lead to the disablement of your account without prior notice.
+                </p>
+            </div>
+            <div className="space-y-5 w-full">
+                <div className="flex items-center justify-between gap-4">
+                    <Label>Marital Status</Label>
+                    <Select>
+                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Never Married" /></SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="never-married">Never Married</SelectItem>
+                            <SelectItem value="divorced">Divorced</SelectItem>
+                            <SelectItem value="widowed">Widowed</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                    <Label>Community</Label>
+                    <Select value={community} onValueChange={onCommunityChange}>
+                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Select Community" /></SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="chakma">Chakma</SelectItem>
+                            <SelectItem value="tongchangya">Tongchangya</SelectItem>
+                            <SelectItem value="other">Other</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                    <Label>Clan (Goza)</Label>
+                    <Select disabled={!community || community === 'other'}>
+                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Select your clan" /></SelectTrigger>
+                        <SelectContent>
+                            {clanOptions.map(goza => (
+                               <SelectItem key={goza.toLowerCase()} value={goza.toLowerCase()}>{goza}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                    <Label>Religion</Label>
+                    <Select>
+                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Buddhist" /></SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="buddhist">Buddhist</SelectItem>
+                            <SelectItem value="other">Other</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                    <Label>Height</Label>
+                    <Select>
+                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="165.1 cm/5 ft 5 in" /></SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="150">150cm / 4'11"</SelectItem>
+                            <SelectItem value="155">155cm / 5'1"</SelectItem>
+                            <SelectItem value="160">160cm / 5'3"</SelectItem>
+                            <SelectItem value="165">165cm / 5'5"</SelectItem>
+                            <SelectItem value="170">170cm / 5'7"</SelectItem>
+                            <SelectItem value="175">175cm / 5'9"</SelectItem>
+                            <SelectItem value="180">180cm / 5'11"</SelectItem>
+                            <SelectItem value="185">185cm / 6'1"</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                    <Label>Country</Label>
+                    <Select>
+                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="India" /></SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="india">India</SelectItem>
+                            <SelectItem value="bangladesh">Bangladesh</SelectItem>
+                            <SelectItem value="usa">USA</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                    <Label>Location</Label>
+                    <Select>
+                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="New Delhi" /></SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="delhi">New Delhi</SelectItem>
+                            <SelectItem value="mizoram">Mizoram</SelectItem>
+                            <SelectItem value="tripura">Tripura</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+            </div>
+            <div className="flex-1" />
         </div>
-        <div className="space-y-5 w-full">
-            <div className="flex items-center justify-between gap-4">
-                <Label>Marital Status</Label>
-                <Select>
-                    <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Never Married" /></SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="never-married">Never Married</SelectItem>
-                        <SelectItem value="divorced">Divorced</SelectItem>
-                        <SelectItem value="widowed">Widowed</SelectItem>
-                    </SelectContent>
-                </Select>
-            </div>
-             <div className="flex items-center justify-between gap-4">
-                <Label>Community</Label>
-                <Select>
-                    <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Chakma" /></SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="chakma">Chakma</SelectItem>
-                        <SelectItem value="other">Other</SelectItem>
-                    </SelectContent>
-                </Select>
-            </div>
-             <div className="flex items-center justify-between gap-4">
-                <Label>Clan (Goza)</Label>
-                <Select>
-                    <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Select your clan" /></SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="anghu">Anghu</SelectItem>
-                        <SelectItem value="baburo">Baburo</SelectItem>
-                        <SelectItem value="boga">Boga</SelectItem>
-                        <SelectItem value="bongsha">Bongsha</SelectItem>
-                        <SelectItem value="borbo">Borbo</SelectItem>
-                        <SelectItem value="borcheg">Borcheg</SelectItem>
-                        <SelectItem value="bungo">Bungo</SelectItem>
-                        <SelectItem value="chekkaba">Chekkaba</SelectItem>
-                        <SelectItem value="dhachchye">Dhachchye</SelectItem>
-                        <SelectItem value="dhammei">Dhammei</SelectItem>
-                        <SelectItem value="fema">Fema</SelectItem>
-                        <SelectItem value="hambey">Hambey</SelectItem>
-                        <SelectItem value="hedoga">Hedoga</SelectItem>
-                        <SelectItem value="hengye">Hengye</SelectItem>
-                        <SelectItem value="hoia">Hoia</SelectItem>
-                        <SelectItem value="hudugo">Hudugo</SelectItem>
-                        <SelectItem value="hurohuttey">Hurohuttey</SelectItem>
-                        <SelectItem value="lakshar">Lakshar</SelectItem>
-                        <SelectItem value="larma">Larma</SelectItem>
-                        <SelectItem value="lebha">Lebha</SelectItem>
-                        <SelectItem value="mhuleema">Mhuleema</SelectItem>
-                        <SelectItem value="other">Other</SelectItem>
-                        <SelectItem value="pedangsiri">Pedangsiri</SelectItem>
-                        <SelectItem value="pedugo">Pedugo</SelectItem>
-                        <SelectItem value="phaksa">Phaksa</SelectItem>
-                        <SelectItem value="pheedungsa">Pheedungsa</SelectItem>
-                        <SelectItem value="pittingye">Pittingye</SelectItem>
-                        <SelectItem value="pua">Pua</SelectItem>
-                        <SelectItem value="pungo">Pungo</SelectItem>
-                        <SelectItem value="rangya">Rangya</SelectItem>
-                        <SelectItem value="sadong">Sadong</SelectItem>
-                        <SelectItem value="sagei">Sagei</SelectItem>
-                        <SelectItem value="teyeh">Teyeh</SelectItem>
-                        <SelectItem value="tonnye">Tonnye</SelectItem>
-                        <SelectItem value="uchchari">Uchchari</SelectItem>
-                    </SelectContent>
-                </Select>
-            </div>
-            <div className="flex items-center justify-between gap-4">
-                <Label>Religion</Label>
-                <Select>
-                    <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Buddhist" /></SelectTrigger>
-                    <SelectContent>
-                         <SelectItem value="buddhist">Buddhist</SelectItem>
-                        <SelectItem value="other">Other</SelectItem>
-                    </SelectContent>
-                </Select>
-            </div>
-             <div className="flex items-center justify-between gap-4">
-                <Label>Height</Label>
-                <Select>
-                    <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="165.1 cm/5 ft 5 in" /></SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="150">150cm / 4'11"</SelectItem>
-                        <SelectItem value="155">155cm / 5'1"</SelectItem>
-                        <SelectItem value="160">160cm / 5'3"</SelectItem>
-                        <SelectItem value="165">165cm / 5'5"</SelectItem>
-                        <SelectItem value="170">170cm / 5'7"</SelectItem>
-                        <SelectItem value="175">175cm / 5'9"</SelectItem>
-                        <SelectItem value="180">180cm / 5'11"</SelectItem>
-                        <SelectItem value="185">185cm / 6'1"</SelectItem>
-                    </SelectContent>
-                </Select>
-            </div>
-             <div className="flex items-center justify-between gap-4">
-                <Label>Country</Label>
-                 <Select>
-                    <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="India" /></SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="india">India</SelectItem>
-                        <SelectItem value="bangladesh">Bangladesh</SelectItem>
-                         <SelectItem value="usa">USA</SelectItem>
-                    </SelectContent>
-                </Select>
-            </div>
-             <div className="flex items-center justify-between gap-4">
-                <Label>Location</Label>
-                 <Select>
-                    <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="New Delhi" /></SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="delhi">New Delhi</SelectItem>
-                         <SelectItem value="mizoram">Mizoram</SelectItem>
-                          <SelectItem value="tripura">Tripura</SelectItem>
-                    </SelectContent>
-                </Select>
-            </div>
-        </div>
-        <div className="flex-1" />
-    </div>
-);
+    );
+};
 
 
 export default function OnboardingPage() {
@@ -324,6 +309,7 @@ export default function OnboardingPage() {
   const router = useRouter();
   const [date, setDate] = useState<Date | undefined>();
   const [age, setAge] = useState<number | null>(null);
+  const [community, setCommunity] = useState('chakma');
 
 
   const handleDateSelect = (selectedDate: Date | undefined) => {
@@ -386,7 +372,7 @@ export default function OnboardingPage() {
         <div className="w-full h-full flex flex-col">
             {currentStep === 1 && <AgeValidationStep onDateSelect={handleDateSelect} date={date} age={age} />}
             {currentStep === 2 && <ProfileCreationStep />}
-            {currentStep === 3 && <PersonalDetailsStep />}
+            {currentStep === 3 && <PersonalDetailsStep community={community} onCommunityChange={setCommunity} />}
             
             <div className={cn("space-y-4 max-w-sm mx-auto w-full", currentStep > 3 ? 'block' : 'hidden')}>
                  {currentStep === 4 && (
@@ -444,5 +430,3 @@ export default function OnboardingPage() {
     </div>
   );
 }
-
-    
