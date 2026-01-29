@@ -55,15 +55,27 @@ const FilterIcon = (props: React.SVGProps<SVGSVGElement>) => (
     </svg>
 );
 
+const initialFilters = {
+    ageRange: [18, 60] as [number, number],
+    heightRange: [140, 200] as [number, number],
+    maritalStatus: 'any',
+    religion: 'any',
+    community: 'any',
+    clan: 'any',
+    country: 'any',
+    location: 'any',
+    qualification: 'any',
+    employment: 'any',
+    income: 'any',
+};
+
 
 export default function FindMatchPage() {
-    const [ageRange, setAgeRange] = useState([25, 40]);
-    const [heightRange, setHeightRange] = useState([150, 180]);
-    const [community, setCommunity] = useState('');
-    const [country, setCountry] = useState('');
-    const [location, setLocation] = useState('');
     const [searchQuery, setSearchQuery] = useState("");
     const [visibleProfilesCount, setVisibleProfilesCount] = useState(10);
+    const [appliedFilters, setAppliedFilters] = useState(initialFilters);
+    const [sheetFilters, setSheetFilters] = useState(initialFilters);
+    const [isSheetOpen, setIsSheetOpen] = useState(false);
 
 
     // Data for dropdowns, similar to onboarding
@@ -82,7 +94,6 @@ export default function FindMatchPage() {
         "Sagei", "Teyeh", "Tonnye", "Uchchari", "Other"
     ];
     const tongchangyaGozas = ["Angya", "Daingnya", "Karwa", "Langbasa", "Melong", "Mongla", "Mua", "Other"];
-    const clanOptions = community === 'tongchangya' ? tongchangyaGozas : chakmaGozas;
     
     const countries = [
         {value: "india", label: "India"},
@@ -116,12 +127,33 @@ export default function FindMatchPage() {
         uk: ["London", "Manchester", "Birmingham", "Other"],
     };
     
-    const locationOptions = country ? locationsByCountry[country] : [];
+    const handleSheetOpenChange = (open: boolean) => {
+        if (open) {
+            setSheetFilters(appliedFilters);
+        }
+        setIsSheetOpen(open);
+    }
 
-    const handleCountryChange = (value: string) => {
-        setCountry(value);
-        setLocation(''); // Reset location on country change
+    const handleFilterChange = (filterName: keyof typeof initialFilters, value: any) => {
+        setSheetFilters(prev => ({...prev, [filterName]: value}));
+    }
+
+    const handleCountryChangeInSheet = (value: string) => {
+        setSheetFilters(prev => ({...prev, country: value, location: 'any'}));
     };
+
+    const handleApplyFilters = () => {
+        setAppliedFilters(sheetFilters);
+        setVisibleProfilesCount(10); // Reset visible count on new filter application
+        setIsSheetOpen(false);
+    }
+    
+    const handleResetFilters = () => {
+        setSheetFilters(initialFilters);
+    }
+
+    const clanOptions = sheetFilters.community === 'tongchangya' ? tongchangyaGozas : chakmaGozas;
+    const locationOptions = sheetFilters.country ? locationsByCountry[sheetFilters.country] : [];
 
     const filtersContent = (
         <Accordion type="multiple" defaultValue={['basic']} className="w-full">
@@ -129,16 +161,16 @@ export default function FindMatchPage() {
                 <AccordionTrigger className="hover:no-underline text-lg font-semibold py-4">Basic Details</AccordionTrigger>
                 <AccordionContent className="pt-2 space-y-6">
                     <div>
-                        <Label className="text-base">Age Range: {ageRange[0]} - {ageRange[1]}</Label>
-                        <Slider defaultValue={ageRange} min={18} max={60} step={1} onValueChange={setAgeRange} className="mt-2" />
+                        <Label className="text-base">Age Range: {sheetFilters.ageRange[0]} - {sheetFilters.ageRange[1]}</Label>
+                        <Slider value={sheetFilters.ageRange} min={18} max={60} step={1} onValueChange={(value) => handleFilterChange('ageRange', value)} className="mt-2" />
                     </div>
                     <div>
-                        <Label className="text-base">Height Range (cm): {heightRange[0]} - {heightRange[1]}</Label>
-                        <Slider defaultValue={heightRange} min={140} max={200} step={1} onValueChange={setHeightRange} className="mt-2" />
+                        <Label className="text-base">Height Range (cm): {sheetFilters.heightRange[0]} - {sheetFilters.heightRange[1]}</Label>
+                        <Slider value={sheetFilters.heightRange} min={140} max={200} step={1} onValueChange={(value) => handleFilterChange('heightRange', value)} className="mt-2" />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="marital-status" className="text-base">Marital Status</Label>
-                        <Select>
+                        <Select value={sheetFilters.maritalStatus} onValueChange={(value) => handleFilterChange('maritalStatus', value)}>
                             <SelectTrigger id="marital-status"><SelectValue placeholder="Any" /></SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="any">Any</SelectItem>
@@ -148,7 +180,7 @@ export default function FindMatchPage() {
                     </div>
                      <div className="space-y-2">
                         <Label htmlFor="religion" className="text-base">Religion</Label>
-                        <Select>
+                        <Select value={sheetFilters.religion} onValueChange={(value) => handleFilterChange('religion', value)}>
                             <SelectTrigger id="religion"><SelectValue placeholder="Any" /></SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="any">Any</SelectItem>
@@ -164,7 +196,7 @@ export default function FindMatchPage() {
                 <AccordionContent className="pt-2 space-y-4">
                     <div className="space-y-2">
                         <Label htmlFor="community" className="text-base">Community</Label>
-                        <Select value={community} onValueChange={setCommunity}>
+                        <Select value={sheetFilters.community} onValueChange={(value) => handleFilterChange('community', value)}>
                             <SelectTrigger id="community"><SelectValue placeholder="Any" /></SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="any">Any</SelectItem>
@@ -174,7 +206,7 @@ export default function FindMatchPage() {
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="clan" className="text-base">Clan (Goza)</Label>
-                        <Select disabled={!community || community === 'other'}>
+                        <Select value={sheetFilters.clan} onValueChange={(value) => handleFilterChange('clan', value)} disabled={!sheetFilters.community || sheetFilters.community === 'other' || sheetFilters.community === 'any'}>
                             <SelectTrigger id="clan"><SelectValue placeholder="Any" /></SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="any">Any</SelectItem>
@@ -190,7 +222,7 @@ export default function FindMatchPage() {
                 <AccordionContent className="pt-2 space-y-4">
                     <div className="space-y-2">
                         <Label htmlFor="country" className="text-base">Country</Label>
-                        <Select value={country} onValueChange={handleCountryChange}>
+                        <Select value={sheetFilters.country} onValueChange={handleCountryChangeInSheet}>
                             <SelectTrigger id="country"><SelectValue placeholder="Any" /></SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="any">Any</SelectItem>
@@ -200,12 +232,12 @@ export default function FindMatchPage() {
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="state" className="text-base">State/Location</Label>
-                        <Select value={location} onValueChange={setLocation} disabled={!country || country === 'other'}>
+                        <Select value={sheetFilters.location} onValueChange={(value) => handleFilterChange('location', value)} disabled={!sheetFilters.country || sheetFilters.country === 'other' || sheetFilters.country === 'any'}>
                             <SelectTrigger id="state"><SelectValue placeholder="Any" /></SelectTrigger>
                             <SelectContent>
                                  <SelectItem value="any">Any</SelectItem>
                                 {locationOptions && locationOptions.length > 0 ? locationOptions.map(loc => (
-                                   <SelectItem key={loc.toLowerCase().replace(/\s+/g, '-')} value={loc.toLowerCase()}>{loc}</SelectItem>
+                                   <SelectItem key={loc.toLowerCase().replace(/\s+/g, '-')} value={loc.toLowerCase().replace(/\s+/g, '-')}>{loc}</SelectItem>
                                 )) : <SelectItem value="disabled" disabled>Select a country first</SelectItem>}
                             </SelectContent>
                         </Select>
@@ -218,7 +250,7 @@ export default function FindMatchPage() {
                 <AccordionContent className="pt-2 space-y-4">
                     <div className="space-y-2">
                         <Label htmlFor="qualification" className="text-base">Highest Qualification</Label>
-                        <Select>
+                        <Select value={sheetFilters.qualification} onValueChange={(value) => handleFilterChange('qualification', value)}>
                             <SelectTrigger id="qualification"><SelectValue placeholder="Any" /></SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="any">Any</SelectItem>
@@ -228,7 +260,7 @@ export default function FindMatchPage() {
                     </div>
                      <div className="space-y-2">
                         <Label htmlFor="employment" className="text-base">Employment Status</Label>
-                        <Select>
+                        <Select value={sheetFilters.employment} onValueChange={(value) => handleFilterChange('employment', value)}>
                             <SelectTrigger id="employment"><SelectValue placeholder="Any" /></SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="any">Any</SelectItem>
@@ -238,7 +270,7 @@ export default function FindMatchPage() {
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="income" className="text-base">Annual Income</Label>
-                        <Select>
+                        <Select value={sheetFilters.income} onValueChange={(value) => handleFilterChange('income', value)}>
                             <SelectTrigger id="income"><SelectValue placeholder="Any" /></SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="any">Any</SelectItem>
@@ -251,9 +283,22 @@ export default function FindMatchPage() {
         </Accordion>
     );
 
-    const filteredProfiles = profiles.filter(user =>
-        user.name.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    const filteredProfiles = profiles.filter(user => {
+        const searchMatch = !searchQuery || user.name.toLowerCase().includes(searchQuery.toLowerCase());
+        const ageMatch = user.age >= appliedFilters.ageRange[0] && user.age <= appliedFilters.ageRange[1];
+        const heightMatch = user.heightCm >= appliedFilters.heightRange[0] && user.heightCm <= appliedFilters.heightRange[1];
+        const maritalStatusMatch = appliedFilters.maritalStatus === 'any' || user.maritalStatus.toLowerCase().replace(' ', '-') === appliedFilters.maritalStatus;
+        const religionMatch = appliedFilters.religion === 'any' || user.religion.toLowerCase() === appliedFilters.religion;
+        const communityMatch = appliedFilters.community === 'any' || user.community.toLowerCase() === appliedFilters.community;
+        const clanMatch = appliedFilters.community === 'any' || appliedFilters.community === 'other' || appliedFilters.clan === 'any' || user.clanGoza.toLowerCase() === appliedFilters.clan;
+        const countryMatch = appliedFilters.country === 'any' || user.locationCountry.toLowerCase().replace(/\s+/g, '-') === appliedFilters.country;
+        const locationMatch = appliedFilters.country === 'any' || appliedFilters.country === 'other' || appliedFilters.location === 'any' || user.locationState.toLowerCase().replace(/\s+/g, '-') === appliedFilters.location;
+        const qualificationMatch = appliedFilters.qualification === 'any' || user.highestQualification.toLowerCase().replace(/\s/g, '-') === appliedFilters.qualification;
+        const employmentMatch = appliedFilters.employment === 'any' || user.employmentStatus.toLowerCase().replace(/\s/g, '-') === appliedFilters.employment;
+        const incomeMatch = appliedFilters.income === 'any' || user.annualIncome === incomes[parseInt(appliedFilters.income) - 1];
+
+        return searchMatch && ageMatch && heightMatch && maritalStatusMatch && religionMatch && communityMatch && clanMatch && countryMatch && locationMatch && qualificationMatch && employmentMatch && incomeMatch;
+    });
 
     return (
       <div className="min-h-screen bg-transparent">
@@ -279,7 +324,7 @@ export default function FindMatchPage() {
                                 <X className="h-5 w-5 text-muted-foreground" />
                             </Button>
                         )}
-                        <Sheet>
+                        <Sheet open={isSheetOpen} onOpenChange={handleSheetOpenChange}>
                             <SheetTrigger asChild>
                                 <Button variant="ghost" size="icon" className="h-9 w-9">
                                     <FilterIcon className="h-6 w-6 text-[#EF4444]" />
@@ -293,8 +338,8 @@ export default function FindMatchPage() {
                                     <div className="py-6">{filtersContent}</div>
                                 </ScrollArea>
                                 <SheetFooter className="p-6 border-t bg-card">
-                                    <Button variant="outline" className="w-full">Reset</Button>
-                                    <Button className="w-full">Apply Filters</Button>
+                                    <Button variant="outline" className="w-full" onClick={handleResetFilters}>Reset</Button>
+                                    <Button className="w-full" onClick={handleApplyFilters}>Apply Filters</Button>
                                 </SheetFooter>
                             </SheetContent>
                         </Sheet>
@@ -302,15 +347,23 @@ export default function FindMatchPage() {
                 </div>
 
                 <div className="pt-4">
-                    <h2 className="text-2xl font-semibold mb-4 text-center">Search Results</h2>
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                        {filteredProfiles.slice(0, visibleProfilesCount).map(user => (
-                            <SearchResultCard key={user.uid} user={user} />
-                        ))}
-                    </div>
-                     {visibleProfilesCount < filteredProfiles.length && (
-                        <div className="text-center mt-6">
-                            <Button onClick={() => setVisibleProfilesCount(prev => prev + 10)}>See More</Button>
+                    <h2 className="text-2xl font-semibold mb-4 text-center">Search Results ({filteredProfiles.length})</h2>
+                    {filteredProfiles.length > 0 ? (
+                        <>
+                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                {filteredProfiles.slice(0, visibleProfilesCount).map(user => (
+                                    <SearchResultCard key={user.uid} user={user} />
+                                ))}
+                            </div>
+                             {visibleProfilesCount < filteredProfiles.length && (
+                                <div className="text-center mt-6">
+                                    <Button onClick={() => setVisibleProfilesCount(prev => prev + 10)}>See More</Button>
+                                </div>
+                            )}
+                        </>
+                    ) : (
+                        <div className="text-center py-16">
+                            <p className="text-muted-foreground">No profiles match your criteria.</p>
                         </div>
                     )}
                 </div>
