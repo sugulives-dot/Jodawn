@@ -448,6 +448,11 @@ const ProfessionalDetailsStep = () => {
 };
 
 const FamilyDetailsStep = () => {
+    const occupationOptions = [
+        "Agriculture", "Business", "Government", "Homemaker", "NGO",
+        "Passed Away", "Politics", "Private", "Retired", "Self-Employed"
+    ];
+
     return (
         <div className="w-full max-w-sm mx-auto flex flex-col flex-1">
             <div className="text-center w-full">
@@ -480,11 +485,25 @@ const FamilyDetailsStep = () => {
                 </div>
                 <div className="flex items-center justify-between gap-4">
                     <Label>Father's Occupation</Label>
-                    <Input className="bg-transparent border-gray-500 w-[60%]" placeholder="Select..." />
+                    <Select>
+                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select..." /></SelectTrigger>
+                        <SelectContent>
+                            {occupationOptions.map(option => (
+                                <SelectItem key={option} value={option.toLowerCase().replace(/\s+/g, '-')}>{option}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
                 </div>
                 <div className="flex items-center justify-between gap-4">
                     <Label>Mother's Occupation</Label>
-                    <Input className="bg-transparent border-gray-500 w-[60%]" placeholder="Select..." />
+                    <Select>
+                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select..." /></SelectTrigger>
+                        <SelectContent>
+                            {occupationOptions.map(option => (
+                                <SelectItem key={option} value={option.toLowerCase().replace(/\s+/g, '-')}>{option}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
                 </div>
                 <div className="flex items-center justify-between gap-4">
                     <Label>Number of Siblings</Label>
