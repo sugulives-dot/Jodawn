@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -375,10 +376,13 @@ const ProfessionalDetailsStep = () => {
                     <Select>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select..." /></SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="high-school">High School</SelectItem>
-                            <SelectItem value="graduate">Graduate</SelectItem>
-                            <SelectItem value="post-graduate">Post Graduate</SelectItem>
+                            <SelectItem value="below-class-x">Below Class X</SelectItem>
+                            <SelectItem value="class-x">Class X</SelectItem>
+                            <SelectItem value="class-xii">Class XII</SelectItem>
+                            <SelectItem value="diploma">Diploma</SelectItem>
                             <SelectItem value="doctorate">Doctorate</SelectItem>
+                            <SelectItem value="graduate">Graduate</SelectItem>
+                            <SelectItem value="postgraduate">Postgraduate</SelectItem>
                         </SelectContent>
                     </Select>
                 </div>
