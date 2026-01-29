@@ -193,7 +193,21 @@ const ProfileCreationStep = () => {
     )
 }
 
-const PersonalDetailsStep = ({ community, onCommunityChange }: { community: string; onCommunityChange: (value: string) => void }) => {
+const PersonalDetailsStep = ({
+  community,
+  onCommunityChange,
+  country,
+  onCountryChange,
+  location,
+  onLocationChange,
+}: {
+  community: string;
+  onCommunityChange: (value: string) => void;
+  country: string;
+  onCountryChange: (value: string) => void;
+  location: string;
+  onLocationChange: (value: string) => void;
+}) => {
     const chakmaGozas = [
         "Anghu", "Baburo", "Boga", "Bongsha", "Borbo", "Borcheg", "Bungo", "Chekkaba",
         "Dhachchye", "Dhammei", "Fema", "Hambey", "Hedoga", "Hengye", "Hoia", "Hudugo",
@@ -208,6 +222,38 @@ const PersonalDetailsStep = ({ community, onCommunityChange }: { community: stri
 
     const clanOptions = community === 'tongchangya' ? tongchangyaGozas : chakmaGozas;
 
+    const heightOptions = [
+      { value: '142', label: "4'8\" (142cm)" }, { value: '145', label: "4'9\" (145cm)" },
+      { value: '147', label: "4'10\" (147cm)" }, { value: '150', label: "4'11\" (150cm)" },
+      { value: '152', label: "5'0\" (152cm)" }, { value: '155', label: "5'1\" (155cm)" },
+      { value: '157', label: "5'2\" (157cm)" }, { value: '160', label: "5'3\" (160cm)" },
+      { value: '163', label: "5'4\" (163cm)" }, { value: '165', label: "5'5\" (165cm)" },
+      { value: '168', label: "5'6\" (168cm)" }, { value: '170', label: "5'7\" (170cm)" },
+      { value: '173', label: "5'8\" (173cm)" }, { value: '175', label: "5'9\" (175cm)" },
+      { value: '178', label: "5'10\" (178cm)" }, { value: '180', label: "5'11\" (180cm)" },
+      { value: '183', label: "6'0\" (183cm)" }, { value: '185', label: "6'1\" (185cm)" },
+      { value: '188', label: "6'2\" (188cm)" }, { value: '191', label: "6'3\" (191cm)" },
+    ];
+    
+    const countries = [
+        {value: "india", label: "India"}, {value: "bangladesh", label: "Bangladesh"},
+        {value: "myanmar", label: "Myanmar"}, {value: "usa", label: "USA"},
+        {value: "canada", label: "Canada"}, {value: "australia", label: "Australia"},
+        {value: "uk", label: "United Kingdom"}, {value: "other", label: "Other"}
+    ];
+
+    const locationsByCountry: Record<string, string[]> = {
+        india: ["New Delhi", "Mizoram", "Tripura", "Arunachal Pradesh", "Assam", "West Bengal", "Other"],
+        bangladesh: ["Chittagong Hill Tracts", "Dhaka", "Chittagong City", "Other"],
+        myanmar: ["Rakhine State", "Yangon", "Other"],
+        usa: ["New York", "California", "Texas", "Florida", "Other"],
+        canada: ["Toronto", "Vancouver", "Calgary", "Other"],
+        australia: ["Sydney", "Melbourne", "Perth", "Other"],
+        uk: ["London", "Manchester", "Birmingham", "Other"],
+    };
+    
+    const locationOptions = country ? locationsByCountry[country] : [];
+
     return (
         <div className="w-full max-w-sm mx-auto flex flex-col flex-1">
             <div className="text-center w-full">
@@ -219,7 +265,7 @@ const PersonalDetailsStep = ({ community, onCommunityChange }: { community: stri
                 <div className="flex items-center justify-between gap-4">
                     <Label>Marital Status</Label>
                     <Select>
-                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Never Married" /></SelectTrigger>
+                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Select Status" /></SelectTrigger>
                         <SelectContent>
                             <SelectItem value="never-married">Never Married</SelectItem>
                             <SelectItem value="divorced">Divorced</SelectItem>
@@ -252,9 +298,13 @@ const PersonalDetailsStep = ({ community, onCommunityChange }: { community: stri
                 <div className="flex items-center justify-between gap-4">
                     <Label>Religion</Label>
                     <Select>
-                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Buddhist" /></SelectTrigger>
+                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Select Religion" /></SelectTrigger>
                         <SelectContent>
+                            <SelectItem value="atheist">Atheist</SelectItem>
                             <SelectItem value="buddhist">Buddhist</SelectItem>
+                            <SelectItem value="christian">Christian</SelectItem>
+                            <SelectItem value="hindu">Hindu</SelectItem>
+                            <SelectItem value="muslim">Muslim</SelectItem>
                             <SelectItem value="other">Other</SelectItem>
                         </SelectContent>
                     </Select>
@@ -262,38 +312,31 @@ const PersonalDetailsStep = ({ community, onCommunityChange }: { community: stri
                 <div className="flex items-center justify-between gap-4">
                     <Label>Height</Label>
                     <Select>
-                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="165.1 cm/5 ft 5 in" /></SelectTrigger>
+                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Select Height" /></SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="150">150cm / 4'11"</SelectItem>
-                            <SelectItem value="155">155cm / 5'1"</SelectItem>
-                            <SelectItem value="160">160cm / 5'3"</SelectItem>
-                            <SelectItem value="165">165cm / 5'5"</SelectItem>
-                            <SelectItem value="170">170cm / 5'7"</SelectItem>
-                            <SelectItem value="175">175cm / 5'9"</SelectItem>
-                            <SelectItem value="180">180cm / 5'11"</SelectItem>
-                            <SelectItem value="185">185cm / 6'1"</SelectItem>
+                            {heightOptions.map(option => (
+                                <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                            ))}
                         </SelectContent>
                     </Select>
                 </div>
                 <div className="flex items-center justify-between gap-4">
                     <Label>Country</Label>
-                    <Select>
-                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="India" /></SelectTrigger>
+                     <Select value={country} onValueChange={onCountryChange}>
+                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Select Country" /></SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="india">India</SelectItem>
-                            <SelectItem value="bangladesh">Bangladesh</SelectItem>
-                            <SelectItem value="usa">USA</SelectItem>
+                            {countries.map(c => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
                         </SelectContent>
                     </Select>
                 </div>
                 <div className="flex items-center justify-between gap-4">
                     <Label>Location</Label>
-                    <Select>
-                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="New Delhi" /></SelectTrigger>
+                    <Select value={location} onValueChange={onLocationChange} disabled={!country || country === 'other'}>
+                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Select Location" /></SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="delhi">New Delhi</SelectItem>
-                            <SelectItem value="mizoram">Mizoram</SelectItem>
-                            <SelectItem value="tripura">Tripura</SelectItem>
+                            {locationOptions && locationOptions.length > 0 ? locationOptions.map(loc => (
+                               <SelectItem key={loc.toLowerCase()} value={loc.toLowerCase()}>{loc}</SelectItem>
+                            )) : <SelectItem value="disabled" disabled>Select a country first</SelectItem>}
                         </SelectContent>
                     </Select>
                 </div>
@@ -310,6 +353,8 @@ export default function OnboardingPage() {
   const [date, setDate] = useState<Date | undefined>();
   const [age, setAge] = useState<number | null>(null);
   const [community, setCommunity] = useState('chakma');
+  const [country, setCountry] = useState('');
+  const [location, setLocation] = useState('');
 
 
   const handleDateSelect = (selectedDate: Date | undefined) => {
@@ -321,6 +366,11 @@ export default function OnboardingPage() {
         setDate(undefined);
         setAge(null);
     }
+  };
+  
+  const handleCountryChange = (value: string) => {
+    setCountry(value);
+    setLocation(''); // Reset location on country change
   };
 
   const isUnderage = age !== null && age < 18;
@@ -372,7 +422,7 @@ export default function OnboardingPage() {
         <div className="w-full h-full flex flex-col">
             {currentStep === 1 && <AgeValidationStep onDateSelect={handleDateSelect} date={date} age={age} />}
             {currentStep === 2 && <ProfileCreationStep />}
-            {currentStep === 3 && <PersonalDetailsStep community={community} onCommunityChange={setCommunity} />}
+            {currentStep === 3 && <PersonalDetailsStep community={community} onCommunityChange={setCommunity} country={country} onCountryChange={handleCountryChange} location={location} onLocationChange={setLocation} />}
             
             <div className={cn("space-y-4 max-w-sm mx-auto w-full", currentStep > 3 ? 'block' : 'hidden')}>
                  {currentStep === 4 && (
