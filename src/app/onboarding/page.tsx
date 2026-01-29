@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -17,9 +18,9 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 const steps = [
   { id: 1, title: 'Age Validation' },
   { id: 2, title: 'Profile Creation' },
-  { id: 3, title: 'More Details' },
-  { id: 4, title: 'Family Background' },
-  { id: 5, title: 'About You & Photos' },
+  { id: 3, title: 'Personal Details' },
+  { id: 4, title: 'Professional Details' },
+  { id: 5, title: 'Family & Bio' },
 ];
 
 const AgeValidationStep = ({ onDateSelect, date, age }: { onDateSelect: (date: Date | undefined) => void, date: Date | undefined, age: number | null }) => {
@@ -192,6 +193,100 @@ const ProfileCreationStep = () => {
     )
 }
 
+const PersonalDetailsStep = () => (
+    <div className="w-full max-w-sm mx-auto flex flex-col flex-1">
+        <div className="text-center w-full">
+             <p className="text-red-500 text-xs mb-8 px-4">
+                *Please fill in all the details accurately. Inaccurate data will lead to the disablement of your account without prior notice.
+            </p>
+        </div>
+        <div className="space-y-5 w-full">
+            <div className="flex items-center justify-between gap-4">
+                <Label>Marital Status</Label>
+                <Select>
+                    <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Never Married" /></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="never-married">Never Married</SelectItem>
+                        <SelectItem value="divorced">Divorced</SelectItem>
+                        <SelectItem value="widowed">Widowed</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+             <div className="flex items-center justify-between gap-4">
+                <Label>Community</Label>
+                <Select>
+                    <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Chakma" /></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="chakma">Chakma</SelectItem>
+                        <SelectItem value="other">Other</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+             <div className="flex items-center justify-between gap-4">
+                <Label>Clan (Goza)</Label>
+                <Select>
+                    <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Borbo" /></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="borbo">Borbo</SelectItem>
+                        <SelectItem value="bongsha">Bongsha</SelectItem>
+                        <SelectItem value="larma">Larma</SelectItem>
+                        <SelectItem value="goza">Goza</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+            <div className="flex items-center justify-between gap-4">
+                <Label>Religion</Label>
+                <Select>
+                    <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Buddhist" /></SelectTrigger>
+                    <SelectContent>
+                         <SelectItem value="buddhist">Buddhist</SelectItem>
+                        <SelectItem value="other">Other</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+             <div className="flex items-center justify-between gap-4">
+                <Label>Height</Label>
+                <Select>
+                    <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="165.1 cm/5 ft 5 in" /></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="150">150cm / 4'11"</SelectItem>
+                        <SelectItem value="155">155cm / 5'1"</SelectItem>
+                        <SelectItem value="160">160cm / 5'3"</SelectItem>
+                        <SelectItem value="165">165cm / 5'5"</SelectItem>
+                        <SelectItem value="170">170cm / 5'7"</SelectItem>
+                        <SelectItem value="175">175cm / 5'9"</SelectItem>
+                        <SelectItem value="180">180cm / 5'11"</SelectItem>
+                        <SelectItem value="185">185cm / 6'1"</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+             <div className="flex items-center justify-between gap-4">
+                <Label>Country</Label>
+                 <Select>
+                    <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="India" /></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="india">India</SelectItem>
+                        <SelectItem value="bangladesh">Bangladesh</SelectItem>
+                         <SelectItem value="usa">USA</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+             <div className="flex items-center justify-between gap-4">
+                <Label>Location</Label>
+                 <Select>
+                    <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="New Delhi" /></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="delhi">New Delhi</SelectItem>
+                         <SelectItem value="mizoram">Mizoram</SelectItem>
+                          <SelectItem value="tripura">Tripura</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+        </div>
+        <div className="flex-1" />
+    </div>
+);
+
 
 export default function OnboardingPage() {
   const [currentStep, setCurrentStep] = useState(1);
@@ -260,15 +355,11 @@ export default function OnboardingPage() {
         <div className="w-full h-full flex flex-col">
             {currentStep === 1 && <AgeValidationStep onDateSelect={handleDateSelect} date={date} age={age} />}
             {currentStep === 2 && <ProfileCreationStep />}
+            {currentStep === 3 && <PersonalDetailsStep />}
             
-            <div className={cn("space-y-4 max-w-2xl mx-auto w-full", currentStep > 2 ? 'block' : 'hidden')}>
-                 {currentStep === 3 && (
+            <div className={cn("space-y-4 max-w-sm mx-auto w-full", currentStep > 3 ? 'block' : 'hidden')}>
+                 {currentStep === 4 && (
                     <div className="space-y-4">
-                        <div className="grid gap-2"><Label>Marital Status</Label><Input className="bg-transparent border-gray-600" placeholder="Never Married" /></div>
-                        <div className="grid gap-2"><Label>Clan / Goza</Label><Input className="bg-transparent border-gray-600" placeholder="e.g. Borbo" /></div>
-                        <div className="grid gap-2"><Label>Height (in cm)</Label><Input className="bg-transparent border-gray-600" type="number" placeholder="e.g. 175" /></div>
-                        <div className="grid gap-2"><Label>Country</Label><Input className="bg-transparent border-gray-600" placeholder="India" /></div>
-                        <div className="grid gap-2"><Label>State</Label><Input className="bg-transparent border-gray-600" placeholder="Mizoram" /></div>
                         <div className="grid gap-2"><Label>Highest Qualification</Label><Input className="bg-transparent border-gray-600" placeholder="Graduate" /></div>
                         <div className="grid gap-2"><Label>Employment Status</Label><Input className="bg-transparent border-gray-600" placeholder="Private Sector" /></div>
                         <div className="grid gap-2">
@@ -285,17 +376,13 @@ export default function OnboardingPage() {
                         </div>
                     </div>
                 )}
-                {currentStep === 4 && (
+                {currentStep === 5 && (
                     <div className="space-y-4">
                         <div className="grid gap-2"><Label>Family Type</Label><Input className="bg-transparent border-gray-600" placeholder="Nuclear" /></div>
                         <div className="grid gap-2"><Label>Family Values</Label><Input className="bg-transparent border-gray-600" placeholder="Moderate" /></div>
                         <div className="grid gap-2"><Label>Father's Occupation</Label><Input className="bg-transparent border-gray-600" /></div>
                         <div className="grid gap-2"><Label>Mother's Occupation</Label><Input className="bg-transparent border-gray-600" /></div>
                         <div className="grid gap-2"><Label>Number of Siblings</Label><Input className="bg-transparent border-gray-600" type="number" /></div>
-                    </div>
-                )}
-                {currentStep === 5 && (
-                    <div className="space-y-4">
                         <div className="grid gap-2"><Label>Bio / About Me</Label><Textarea className="bg-transparent border-gray-600" placeholder="Tell us something about yourself..." /></div>
                         <div className="grid gap-2"><Label>Interests</Label><Input className="bg-transparent border-gray-600" placeholder="e.g. Reading, Traveling, Music (comma separated)" /></div>
                         <div className="grid gap-2"><Label>Upload Photos</Label><Input className="bg-transparent border-gray-600 text-gray-400 file:text-gray-400" type="file" multiple /></div>
@@ -326,3 +413,5 @@ export default function OnboardingPage() {
     </div>
   );
 }
+
+    
