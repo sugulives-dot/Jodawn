@@ -32,11 +32,11 @@ export default function AuthPage() {
                     alt="Background"
                     layout="fill"
                     objectFit="cover"
-                    className="opacity-10"
+                    className="opacity-20"
                     data-ai-hint="couple portrait"
                 />
             )}
-            <div className="absolute inset-0 bg-black/50" />
+            <div className="absolute inset-0 bg-black/60" />
 
             <div className="w-full z-10">
                 <header className="flex flex-col items-center justify-center text-center py-8 bg-[#EF4444]">
@@ -44,7 +44,7 @@ export default function AuthPage() {
                     <h1 className="text-4xl font-bold text-white mt-2 tracking-wider">JODAWN</h1>
                 </header>
 
-                <main className="bg-[#262626] p-6 text-white">
+                <main className="bg-transparent p-6 text-white">
                     <div className="max-w-sm w-full mx-auto">
                         <p className="text-center text-gray-400 mb-6 text-sm">
                             The First Ever Matrimonial App
