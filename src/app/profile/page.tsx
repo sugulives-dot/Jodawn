@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Edit, LogOut, BadgeCheck, Menu } from 'lucide-react';
+import { Edit, LogOut, BadgeCheck, Menu, Plus, Trash2 } from 'lucide-react';
 import { currentUser } from '@/lib/data';
 import Link from 'next/link';
 import { format } from 'date-fns';
@@ -18,6 +18,7 @@ import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
 import * as React from 'react';
 import type { User } from '@/lib/types';
+import Image from 'next/image';
 
 
 const DetailItem = ({ label, value }: { label: string, value: string | number | undefined }) => (
@@ -198,6 +199,29 @@ export default function ProfilePage() {
           </CardContent>
         </Card>
         
+        <Card className="shadow-sm">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle>Photos</CardTitle>
+          </CardHeader>
+          <CardContent className="grid grid-cols-3 gap-2">
+            {user.photos.map((photo, index) => (
+              <div key={index} className="relative aspect-square rounded-lg overflow-hidden group">
+                <Image src={photo} alt={`${user.name} photo ${index + 1}`} fill className="object-cover" data-ai-hint="person photo" />
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                    <Button variant="destructive" size="icon" className="h-8 w-8"><Trash2 className="h-4 w-4" /></Button>
+                </div>
+              </div>
+            ))}
+            <label htmlFor="add-photo-input" className="aspect-square rounded-lg border-2 border-dashed border-muted-foreground/50 flex items-center justify-center cursor-pointer hover:bg-accent">
+                <div className="text-center text-muted-foreground">
+                    <Plus className="mx-auto h-8 w-8" />
+                    <span className="text-xs font-semibold">Add Photo</span>
+                </div>
+                <input id="add-photo-input" type="file" accept="image/*" className="sr-only" />
+            </label>
+          </CardContent>
+        </Card>
+
         <div className="space-y-2">
             <Button variant="outline" className="w-full">Reset Profile</Button>
             <Button asChild variant="destructive" className="w-full">
