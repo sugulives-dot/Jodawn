@@ -32,7 +32,7 @@ const SearchResultCard = ({ user }: { user: User }) => (
             </div>
             <CardContent className="p-4">
                 <h3 className="font-semibold truncate text-base">{user.name}, {user.age}</h3>
-                <p className="text-sm text-muted-foreground truncate">{user.highestQualification}</p>
+                <p className="text-sm text-muted-foreground truncate">{user.clanGoza}</p>
                 <p className="text-sm text-muted-foreground truncate">{user.locationState}, {user.locationCountry}</p>
             </CardContent>
         </Card>
