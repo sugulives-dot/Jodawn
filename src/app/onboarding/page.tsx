@@ -1,15 +1,13 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Calendar as CalendarIcon, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Calendar } from '@/components/ui/calendar';
 import { format, differenceInYears } from 'date-fns';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
@@ -24,15 +22,47 @@ const steps = [
 ];
 
 const AgeValidationStep = ({ onDateSelect, date, age }: { onDateSelect: (date: Date | undefined) => void, date: Date | undefined, age: number | null }) => {
-    const [open, setOpen] = useState(false);
+    const [day, setDay] = useState<string | undefined>(date ? String(date.getDate()) : undefined);
+    const [month, setMonth] = useState<string | undefined>(date ? String(date.getMonth()) : undefined);
+    const [year, setYear] = useState<string | undefined>(date ? String(date.getFullYear()) : undefined);
+
     const isUnderage = age !== null && age < 18;
 
-    const handleSelect = (selectedDate: Date | undefined) => {
-        onDateSelect(selectedDate);
-        if (selectedDate) {
-            setOpen(false);
+    useEffect(() => {
+        if (day && month && year) {
+            const newDate = new Date(parseInt(year), parseInt(month), parseInt(day));
+            if (newDate.getFullYear() === parseInt(year) && newDate.getMonth() === parseInt(month) && newDate.getDate() === parseInt(day)) {
+                if (date?.getTime() !== newDate.getTime()) {
+                    onDateSelect(newDate);
+                }
+            } else {
+                if (date !== undefined) onDateSelect(undefined);
+            }
+        } else if (date !== undefined) {
+            onDateSelect(undefined);
         }
-    }
+    }, [day, month, year, onDateSelect, date]);
+
+    const currentYear = new Date().getFullYear();
+    const startYear = currentYear - 80;
+    const years = Array.from({ length: currentYear - startYear + 1 }, (_, i) => startYear + i).reverse();
+
+    const months = Array.from({ length: 12 }, (_, i) => ({
+        value: String(i),
+        label: new Date(0, i).toLocaleString('default', { month: 'long' }),
+    }));
+
+    const daysInMonth = (year && month) ? new Date(parseInt(year), parseInt(month) + 1, 0).getDate() : 31;
+    const days = Array.from({ length: daysInMonth }, (_, i) => String(i + 1));
+
+    useEffect(() => {
+        if (day && month && year) {
+            const maxDays = new Date(parseInt(year), parseInt(month) + 1, 0).getDate();
+            if (parseInt(day) > maxDays) {
+                setDay(undefined);
+            }
+        }
+    }, [month, year, day]);
 
     return (
         <div className="flex-1 flex flex-col justify-between items-center text-center w-full max-w-sm mx-auto">
@@ -43,44 +73,39 @@ const AgeValidationStep = ({ onDateSelect, date, age }: { onDateSelect: (date: D
                 </div>
             </div>
 
-            <div className="flex flex-col items-center gap-4">
-                <Popover open={open} onOpenChange={setOpen}>
-                    <PopoverTrigger asChild>
-                        <Button
-                            variant={"default"}
-                            className={cn(
-                                "w-64 justify-center text-center text-lg h-14 rounded-lg bg-[#EF4444] hover:bg-red-600 shadow-lg",
-                                !date && "text-gray-200"
-                            )}
-                        >
-                            <CalendarIcon className="mr-2 h-5 w-5" />
-                            {date ? format(date, "dd / MM / yyyy") : <span>Date of Birth</span>}
-                        </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0 bg-card border-border" align="center">
-                        <Calendar
-                            mode="single"
-                            selected={date}
-                            onSelect={handleSelect}
-                            initialFocus
-                            captionLayout="dropdown-buttons"
-                            fromYear={new Date().getFullYear() - 80}
-                            toYear={new Date().getFullYear()}
-                        />
-                    </PopoverContent>
-                </Popover>
+            <div className="flex flex-col items-center gap-4 w-full">
+                <p className="text-lg mb-2">Select Your Date of Birth</p>
+                <div className="flex gap-2 w-full">
+                    <Select value={day} onValueChange={setDay}>
+                        <SelectTrigger className="bg-transparent border-gray-600"><SelectValue placeholder="Day" /></SelectTrigger>
+                        <SelectContent>
+                            {days.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                    <Select value={month} onValueChange={setMonth}>
+                        <SelectTrigger className="bg-transparent border-gray-600"><SelectValue placeholder="Month" /></SelectTrigger>
+                        <SelectContent>
+                            {months.map(m => <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                    <Select value={year} onValueChange={setYear}>
+                        <SelectTrigger className="bg-transparent border-gray-600"><SelectValue placeholder="Year" /></SelectTrigger>
+                        <SelectContent>
+                            {years.map(y => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                </div>
 
                 {age !== null && (
                     <p className="text-lg mt-4">
                         You are <span className={cn("font-bold text-xl", isUnderage ? 'text-red-400' : 'text-blue-400')}>{age}</span> years old
                     </p>
                 )}
-                 {isUnderage && (
+                {isUnderage && (
                     <p className="text-red-400 text-sm mt-2">You must be at least 18 years old to continue.</p>
                 )}
             </div>
-            
-            <div/>
+            <div />
         </div>
     );
 };
