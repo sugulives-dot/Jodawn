@@ -391,10 +391,13 @@ const ProfessionalDetailsStep = () => {
                     <Select>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select..." /></SelectTrigger>
                         <SelectContent>
-                             <SelectItem value="private">Private Sector</SelectItem>
+                             <SelectItem value="agriculture">Agriculture</SelectItem>
+                             <SelectItem value="business">Business</SelectItem>
                              <SelectItem value="government">Government</SelectItem>
-                             <SelectItem value="self-employed">Self-employed</SelectItem>
-                             <SelectItem value="businessman">Businessman</SelectItem>
+                             <SelectItem value="ngo">NGO</SelectItem>
+                             <SelectItem value="private">Private</SelectItem>
+                             <SelectItem value="self-employed">Self-Employed</SelectItem>
+                             <SelectItem value="unemployed">Unemployed</SelectItem>
                         </SelectContent>
                     </Select>
                 </div>
