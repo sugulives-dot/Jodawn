@@ -361,6 +361,92 @@ const PersonalDetailsStep = ({
     );
 };
 
+const ProfessionalDetailsStep = () => {
+    return (
+        <div className="w-full max-w-sm mx-auto flex flex-col flex-1">
+            <div className="text-center w-full">
+                <p className="text-red-500 text-sm mb-8 px-4">
+                    *Please fill in all the details accurately. Inaccurate data will lead to the disablement of your account without prior notice.
+                </p>
+            </div>
+            <div className="space-y-5 w-full">
+                <div className="flex items-center justify-between gap-4">
+                    <Label>Highest Qualification</Label>
+                    <Select>
+                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select..." /></SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="high-school">High School</SelectItem>
+                            <SelectItem value="graduate">Graduate</SelectItem>
+                            <SelectItem value="post-graduate">Post Graduate</SelectItem>
+                            <SelectItem value="doctorate">Doctorate</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                    <Label>Employment Status</Label>
+                    <Select>
+                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select..." /></SelectTrigger>
+                        <SelectContent>
+                             <SelectItem value="private">Private Sector</SelectItem>
+                             <SelectItem value="government">Government</SelectItem>
+                             <SelectItem value="self-employed">Self-employed</SelectItem>
+                             <SelectItem value="businessman">Businessman</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                    <Label>Industry/Sector</Label>
+                    <Select>
+                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select..." /></SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="it">IT/Technology</SelectItem>
+                            <SelectItem value="healthcare">Healthcare</SelectItem>
+                            <SelectItem value="education">Education</SelectItem>
+                            <SelectItem value="finance">Finance</SelectItem>
+                            <SelectItem value="other">Other</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                    <Label>Annual Income</Label>
+                    <Select>
+                        <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select..." /></SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="1">Below 5,00,000</SelectItem>
+                            <SelectItem value="2">5,00,000 - 10,00,000</SelectItem>
+                            <SelectItem value="3">10,00,000 - 25,00,000</SelectItem>
+                            <SelectItem value="4">Above 25,00,000</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+            </div>
+            <div className="flex-1" />
+        </div>
+    );
+};
+
+const FamilyAndBioStep = () => {
+     return (
+        <div className="w-full max-w-sm mx-auto flex flex-col flex-1">
+            <div className="text-center w-full">
+                <p className="text-red-500 text-sm mb-8 px-4">
+                    *Please fill in all the details accurately. Inaccurate data will lead to the disablement of your account without prior notice.
+                </p>
+            </div>
+            <div className="space-y-4 w-full">
+                 <div className="grid gap-2"><Label>Family Type</Label><Input className="bg-transparent border-gray-600 text-base" placeholder="Nuclear" /></div>
+                <div className="grid gap-2"><Label>Family Values</Label><Input className="bg-transparent border-gray-600 text-base" placeholder="Moderate" /></div>
+                <div className="grid gap-2"><Label>Father's Occupation</Label><Input className="bg-transparent border-gray-600 text-base" /></div>
+                <div className="grid gap-2"><Label>Mother's Occupation</Label><Input className="bg-transparent border-gray-600 text-base" /></div>
+                <div className="grid gap-2"><Label>Number of Siblings</Label><Input className="bg-transparent border-gray-600 text-base" type="number" /></div>
+                <div className="grid gap-2"><Label>Bio / About Me</Label><Textarea className="bg-transparent border-gray-600 text-base" placeholder="Tell us something about yourself..." /></div>
+                <div className="grid gap-2"><Label>Interests</Label><Input className="bg-transparent border-gray-600 text-base" placeholder="e.g. Reading, Traveling, Music (comma separated)" /></div>
+                <div className="grid gap-2"><Label>Upload Photos</Label><Input className="bg-transparent border-gray-600 text-gray-400 file:text-gray-400 text-base" type="file" multiple /></div>
+            </div>
+            <div className="flex-1" />
+        </div>
+    )
+}
 
 export default function OnboardingPage() {
   const [currentStep, setCurrentStep] = useState(1);
@@ -438,39 +524,8 @@ export default function OnboardingPage() {
             {currentStep === 1 && <AgeValidationStep onDateSelect={handleDateSelect} date={date} age={age} />}
             {currentStep === 2 && <ProfileCreationStep />}
             {currentStep === 3 && <PersonalDetailsStep community={community} onCommunityChange={setCommunity} country={country} onCountryChange={handleCountryChange} location={location} onLocationChange={setLocation} />}
-            
-            <div className={cn("space-y-4 max-w-sm mx-auto w-full", currentStep > 3 ? 'block' : 'hidden')}>
-                 {currentStep === 4 && (
-                    <div className="space-y-4">
-                        <div className="grid gap-2"><Label>Highest Qualification</Label><Input className="bg-transparent border-gray-600 text-base" placeholder="Graduate" /></div>
-                        <div className="grid gap-2"><Label>Employment Status</Label><Input className="bg-transparent border-gray-600 text-base" placeholder="Private Sector" /></div>
-                        <div className="grid gap-2">
-                            <Label>Annual Income</Label>
-                            <Select>
-                                <SelectTrigger className="bg-transparent border-gray-600 text-base"><SelectValue placeholder="Select income range" /></SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="1">Below 5,00,000</SelectItem>
-                                    <SelectItem value="2">5,00,000 - 10,00,000</SelectItem>
-                                    <SelectItem value="3">10,00,000 - 25,00,000</SelectItem>
-                                    <SelectItem value="4">Above 25,00,000</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-                    </div>
-                )}
-                {currentStep === 5 && (
-                    <div className="space-y-4">
-                        <div className="grid gap-2"><Label>Family Type</Label><Input className="bg-transparent border-gray-600 text-base" placeholder="Nuclear" /></div>
-                        <div className="grid gap-2"><Label>Family Values</Label><Input className="bg-transparent border-gray-600 text-base" placeholder="Moderate" /></div>
-                        <div className="grid gap-2"><Label>Father's Occupation</Label><Input className="bg-transparent border-gray-600 text-base" /></div>
-                        <div className="grid gap-2"><Label>Mother's Occupation</Label><Input className="bg-transparent border-gray-600 text-base" /></div>
-                        <div className="grid gap-2"><Label>Number of Siblings</Label><Input className="bg-transparent border-gray-600 text-base" type="number" /></div>
-                        <div className="grid gap-2"><Label>Bio / About Me</Label><Textarea className="bg-transparent border-gray-600 text-base" placeholder="Tell us something about yourself..." /></div>
-                        <div className="grid gap-2"><Label>Interests</Label><Input className="bg-transparent border-gray-600 text-base" placeholder="e.g. Reading, Traveling, Music (comma separated)" /></div>
-                        <div className="grid gap-2"><Label>Upload Photos</Label><Input className="bg-transparent border-gray-600 text-gray-400 file:text-gray-400 text-base" type="file" multiple /></div>
-                    </div>
-                )}
-            </div>
+            {currentStep === 4 && <ProfessionalDetailsStep />}
+            {currentStep === 5 && <FamilyAndBioStep />}
         </div>
 
         <div className="w-full max-w-sm flex flex-col items-center mt-8 mx-auto z-10 pb-4">
