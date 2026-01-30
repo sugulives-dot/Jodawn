@@ -13,6 +13,7 @@ import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
+import { moderateImage } from '@/ai/flows/image-moderation-flow';
 
 const steps = [
   { id: 1, title: 'Age Validation' },
@@ -157,36 +158,46 @@ const ProfileCreationStep = ({ formData, setFormData, onPhotoUpload, onPhotoRemo
 
     const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-        if (file) {
-            if (file.size > 10 * 1024 * 1024) { // 10MB sanity check
-                toast({
-                    variant: "destructive",
-                    title: "File too large",
-                    description: "Please select an image smaller than 10MB.",
-                });
-                return;
-            }
-             if (formData.photos.length >= 3) {
-                 toast({
-                    variant: "destructive",
-                    title: "Maximum photos reached",
-                    description: "You can upload a maximum of 3 photos.",
-                });
-                return;
-            }
-            try {
-                const optimizedImage = await optimizeImage(file, 1);
-                onPhotoUpload(optimizedImage);
-            } catch (error) {
-                console.error(error);
-                toast({
-                    variant: "destructive",
-                    title: "Image processing failed",
-                    description: "Please try a different image.",
-                });
-            }
+        if (e.target) e.target.value = ""; 
+
+        if (!file) return;
+
+        if (file.size > 10 * 1024 * 1024) { // 10MB sanity check
+            toast({ variant: "destructive", title: "File too large", description: "Please select an image smaller than 10MB." });
+            return;
         }
-        e.target.value = '';
+        if (formData.photos.length >= 3) {
+            toast({ variant: "destructive", title: "Maximum photos reached", description: "You can upload a maximum of 3 photos." });
+            return;
+        }
+
+        try {
+            toast({ title: 'Analyzing image...', description: 'Please wait.' });
+            const imageDataUri = await new Promise<string>((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result as string);
+                reader.onerror = (error) => reject(error);
+            });
+
+            const moderationResult = await moderateImage({ imageDataUri });
+            if (!moderationResult.isSafe) {
+                toast({ variant: "destructive", title: "Image rejected", description: moderationResult.reason });
+                return;
+            }
+            
+            toast({ title: 'Image approved!', description: 'Optimizing and adding your photo...' });
+            const optimizedImage = await optimizeImage(file, 1);
+            onPhotoUpload(optimizedImage);
+            toast({ title: 'Photo added successfully!' });
+        } catch (error) {
+            console.error(error);
+            toast({
+                variant: "destructive",
+                title: "An error occurred",
+                description: "Could not process the image. Please try again.",
+            });
+        }
     };
 
     const handleFieldChange = (field: keyof FormData) => (value: string | string[]) => {

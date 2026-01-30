@@ -29,6 +29,7 @@ import {
   DialogTrigger,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { moderateImage } from '@/ai/flows/image-moderation-flow';
 
 
 const DetailItem = ({ label, value }: { label: string, value: string | number | undefined }) => (
@@ -58,30 +59,43 @@ export default function ProfilePage() {
   };
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (e.target) e.target.value = '';
+
+    if (!file) return;
+
     if (user.photos.length >= 3) {
-      toast({
-        variant: "destructive",
-        title: "Maximum photos reached",
-        description: "You can upload a maximum of 3 photos.",
-      });
+      toast({ variant: "destructive", title: "Maximum photos reached", description: "You can upload a maximum of 3 photos." });
       return;
     }
-    const file = e.target.files?.[0];
-    if (file) {
-      try {
-          const optimizedImage = await optimizeImage(file, 1);
-          setUser(prev => ({...prev, photos: [...prev.photos, optimizedImage]}));
-          toast({title: 'Photo added successfully!'});
-      } catch (error) {
-          console.error(error);
-          toast({
-              variant: "destructive",
-              title: "Image processing failed",
-              description: "Please try a different image.",
-          });
-      }
+    
+    try {
+        toast({ title: 'Analyzing image...', description: 'Please wait.' });
+        const imageDataUri = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = (error) => reject(error);
+        });
+        
+        const moderationResult = await moderateImage({ imageDataUri });
+        if (!moderationResult.isSafe) {
+            toast({ variant: "destructive", title: "Image rejected", description: moderationResult.reason });
+            return;
+        }
+
+        toast({ title: 'Image approved!', description: 'Optimizing and adding your photo...' });
+        const optimizedImage = await optimizeImage(file, 1);
+        setUser(prev => ({...prev, photos: [...prev.photos, optimizedImage]}));
+        toast({title: 'Photo added successfully!'});
+    } catch (error) {
+        console.error(error);
+        toast({
+            variant: "destructive",
+            title: "An error occurred",
+            description: "Could not process image. Please try again.",
+        });
     }
-    e.target.value = '';
   };
 
   const handleRemovePhoto = (indexToRemove: number) => {
@@ -115,24 +129,39 @@ export default function ProfilePage() {
 
   const handleIdUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
-      if (file) {
-          try {
-              await optimizeImage(file, 1);
-              toast({
-                  title: "ID Submitted",
-                  description: "Your ID is being reviewed. This may take up to 24 hours.",
-              });
-              setVerifyDialogOpen(false);
-          } catch (error) {
-              console.error(error);
-              toast({
-                  variant: "destructive",
-                  title: "Image processing failed",
-                  description: "Please try a different image.",
-              });
+      if (e.target) e.target.value = '';
+    
+      if (!file) return;
+
+      try {
+          toast({ title: 'Analyzing ID...', description: 'Please wait.' });
+          const imageDataUri = await new Promise<string>((resolve, reject) => {
+              const reader = new FileReader();
+              reader.readAsDataURL(file);
+              reader.onload = () => resolve(reader.result as string);
+              reader.onerror = (error) => reject(error);
+          });
+
+          const moderationResult = await moderateImage({ imageDataUri });
+          if (!moderationResult.isSafe) {
+              toast({ variant: "destructive", title: "Image rejected", description: moderationResult.reason });
+              return;
           }
+
+          await optimizeImage(file, 1);
+          toast({
+              title: "ID Submitted",
+              description: "Your ID is being reviewed. This may take up to 24 hours.",
+          });
+          setVerifyDialogOpen(false);
+      } catch (error) {
+          console.error(error);
+          toast({
+              variant: "destructive",
+              title: "An error occurred",
+              description: "Could not process ID. Please try again.",
+          });
       }
-      e.target.value = '';
   }
 
   return (
