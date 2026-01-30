@@ -14,9 +14,9 @@
                     "description": "The user's full name."
                 },
                 "email": {
-                  "type": "string",
-                  "format": "email",
-                  "description": "The user's email address."
+                    "type": "string",
+                    "format": "email",
+                    "description": "The user's email address."
                 },
                 "dob": {
                     "type": "string",
@@ -25,11 +25,116 @@
                 },
                 "gender": {
                     "type": "string",
-                    "enum": ["Male", "Female"]
+                    "enum": [
+                        "Male",
+                        "Female"
+                    ]
                 },
                 "interestedIn": {
                     "type": "string",
-                    "enum": ["Male", "Female"]
+                    "enum": [
+                        "Male",
+                        "Female"
+                    ]
+                },
+                "photos": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "format": "uri"
+                    },
+                    "description": "URLs of the user's profile photos."
+                },
+                "isPhotoVerified": {
+                    "type": "boolean",
+                    "description": "Whether the user's photos have been verified."
+                },
+                "maritalStatus": {
+                    "type": "string",
+                    "description": "The user's marital status."
+                },
+                "community": {
+                    "type": "string"
+                },
+                "clanGoza": {
+                    "type": "string"
+                },
+                "religion": {
+                    "type": "string"
+                },
+                "heightCm": {
+                    "type": "number",
+                    "description": "Height in centimeters."
+                },
+                "locationCountry": {
+                    "type": "string"
+                },
+                "locationState": {
+                    "type": "string"
+                },
+                "highestQualification": {
+                    "type": "string"
+                },
+                "employmentStatus": {
+                    "type": "string"
+                },
+                "industry": {
+                    "type": "string"
+                },
+                "annualIncome": {
+                    "type": "string"
+                },
+                "familyType": {
+                    "type": "string"
+                },
+                "familyValues": {
+                    "type": "string"
+                },
+                "fatherOccupation": {
+                    "type": "string"
+                },
+                "motherOccupation": {
+                    "type": "string"
+                },
+                "siblingsCount": {
+                    "type": "number"
+                },
+                "bio": {
+                    "type": "string",
+                    "description": "A short biography of the user."
+                },
+                "interests": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "description": "A list of the user's interests."
+                },
+                "lastActive": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "interestsSent": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "description": "List of user UIDs they sent interest to."
+                },
+                "matches": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "description": "List of user UIDs they have matched with."
+                },
+                "createdAt": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "updatedAt": {
+                    "type": "string",
+                    "format": "date-time"
                 }
             },
             "required": [
@@ -38,7 +143,8 @@
                 "email",
                 "dob",
                 "gender",
-                "interestedIn"
+                "interestedIn",
+                "lastActive"
             ]
         }
     },

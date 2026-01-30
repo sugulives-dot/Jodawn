@@ -4,8 +4,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Edit, LogOut, BadgeCheck, Menu, Plus, Trash2, Upload } from 'lucide-react';
-import { currentUser } from '@/lib/data';
+import { Edit, LogOut, BadgeCheck, Menu, Plus, Trash2, Upload, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { format } from 'date-fns';
 import { CircularProgress } from '@/components/ui/circular-progress';
@@ -30,8 +29,11 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { moderateImage } from '@/ai/flows/image-moderation-flow';
-import { useUser, useFirebaseApp } from '@/firebase';
+import { useUser, useFirebaseApp, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { uploadImage } from '@/firebase/storage';
+import { doc } from 'firebase/firestore';
+import { updateUserProfile } from '@/firebase/firestore/user';
+import { Skeleton } from '@/components/ui/skeleton';
 
 
 const DetailItem = ({ label, value }: { label: string, value: string | number | undefined }) => (
@@ -41,25 +43,77 @@ const DetailItem = ({ label, value }: { label: string, value: string | number | 
   </div>
 );
 
+const ProfileSkeleton = () => (
+    <div className="px-4 space-y-6">
+        <div className="flex flex-col items-center space-y-4">
+            <Skeleton className="h-28 w-28 rounded-full" />
+            <div className="text-center space-y-2">
+                <Skeleton className="h-7 w-40" />
+                <Skeleton className="h-5 w-32" />
+            </div>
+        </div>
+        <Card>
+            <CardHeader><Skeleton className="h-6 w-32" /></CardHeader>
+            <CardContent><Skeleton className="h-10 w-full" /></CardContent>
+        </Card>
+        <Card>
+            <CardHeader><Skeleton className="h-6 w-24" /></CardHeader>
+            <CardContent className="p-0 px-6 pb-4 space-y-2">
+                <Skeleton className="h-5 w-full" />
+                <Skeleton className="h-5 w-full" />
+            </CardContent>
+        </Card>
+         <Card>
+            <CardHeader><Skeleton className="h-6 w-24" /></CardHeader>
+            <CardContent className="p-0 px-6 pb-4 space-y-2">
+                <Skeleton className="h-5 w-full" />
+                <Skeleton className="h-5 w-full" />
+            </CardContent>
+        </Card>
+    </div>
+);
+
+
 export default function ProfilePage() {
-  const [user, setUser] = React.useState<User>(currentUser);
-  const { user: authUser } = useUser();
+  const { user: authUser, loading: authLoading } = useUser();
+  const firestore = useFirestore();
   const app = useFirebaseApp();
+
+  const userDocRef = useMemoFirebase(() => {
+    if (!firestore || !authUser) return null;
+    return doc(firestore, 'users', authUser.uid);
+  }, [firestore, authUser]);
+
+  const { data: userProfile, loading: profileLoading } = useDoc<any>(userDocRef);
+
+  const [user, setUser] = React.useState<User | null>(null);
+  
   const [isEditingBio, setIsEditingBio] = React.useState(false);
   const [isEditingInterests, setIsEditingInterests] = React.useState(false);
-  const [tempBio, setTempBio] = React.useState(currentUser.bio);
-  const [tempInterests, setTempInterests] = React.useState(currentUser.interests.join(', '));
-  const profileCompletion = 80;
+  const [tempBio, setTempBio] = React.useState("");
+  const [tempInterests, setTempInterests] = React.useState("");
   const { toast } = useToast();
   const [isVerifyDialogOpen, setVerifyDialogOpen] = React.useState(false);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { id, value } = e.target;
-    setUser(prev => ({ ...prev, [id]: value }));
-  };
+  React.useEffect(() => {
+    if (userProfile) {
+        const userWithTypeFixes = {
+            ...userProfile,
+            dob: userProfile.dob ? new Date(userProfile.dob) : new Date(),
+            lastActive: userProfile.lastActive ? new Date(userProfile.lastActive) : new Date(),
+        } as User;
+        setUser(userWithTypeFixes);
+        setTempBio(userWithTypeFixes.bio);
+        setTempInterests(userWithTypeFixes.interests.join(', '));
+    }
+  }, [userProfile]);
+
+  const profileCompletion = user ? 80 : 0; // This can be calculated more accurately
 
   const handleSwitchChange = (id: keyof User) => (checked: boolean) => {
-    setUser(prev => ({ ...prev, [id]: checked }));
+    if(user){
+      setUser({ ...user, [id]: checked });
+    }
   };
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -68,7 +122,7 @@ export default function ProfilePage() {
 
     if (!file) return;
 
-    if (!authUser) {
+    if (!authUser || !user) {
         toast({ variant: "destructive", title: "Not authenticated", description: "You must be logged in to upload a photo." });
         return;
     }
@@ -99,8 +153,10 @@ export default function ProfilePage() {
         const filePath = `profile_photos/${authUser.uid}/${file.name}-${Date.now()}`;
         toast({ title: 'Uploading image...'});
         const downloadUrl = await uploadImage(app, filePath, optimizedImage);
-
-        setUser(prev => ({...prev, photos: [...prev.photos, downloadUrl]}));
+        
+        const newPhotos = [...user.photos, downloadUrl];
+        updateUserProfile(firestore, authUser.uid, { photos: newPhotos });
+        setUser(prev => prev ? ({...prev, photos: newPhotos}) : null);
         toast({title: 'Photo added successfully!'});
     } catch (error) {
         console.error(error);
@@ -113,29 +169,29 @@ export default function ProfilePage() {
   };
 
   const handleRemovePhoto = (indexToRemove: number) => {
+    if (!user || !authUser) return;
     if (user.photos.length <= 1) {
         toast({variant: 'destructive', title: 'Cannot remove photo', description: 'You must have at least one profile photo.'});
         return;
     }
-    setUser(prev => ({...prev, photos: prev.photos.filter((_, index) => index !== indexToRemove)}));
+    const newPhotos = user.photos.filter((_, index) => index !== indexToRemove);
+    updateUserProfile(firestore, authUser.uid, { photos: newPhotos });
+    setUser(prev => prev ? ({...prev, photos: newPhotos}) : null);
     toast({title: 'Photo removed.'});
   };
-
-  const handleResetProfile = () => {
-    setUser(currentUser);
-    setTempBio(currentUser.bio);
-    setTempInterests(currentUser.interests.join(', '));
-    toast({title: 'Profile Reset', description: 'Your profile has been reset to its original state.'})
-  }
   
   const handleSaveBio = () => {
+      if (!user || !authUser) return;
+      updateUserProfile(firestore, authUser.uid, { bio: tempBio });
       setUser({...user, bio: tempBio});
       setIsEditingBio(false);
       toast({title: "Bio updated!"});
   }
   
   const handleSaveInterests = () => {
+      if (!user || !authUser) return;
       const interestsArray = tempInterests.split(',').map(item => item.trim()).filter(Boolean);
+      updateUserProfile(firestore, authUser.uid, { interests: interestsArray });
       setUser({...user, interests: interestsArray});
       setIsEditingInterests(false);
       toast({title: "Interests updated!"});
@@ -185,6 +241,8 @@ export default function ProfilePage() {
           });
       }
   }
+  
+  const isLoading = authLoading || profileLoading;
 
   return (
     <div className="min-h-screen bg-transparent">
@@ -201,7 +259,7 @@ export default function ProfilePage() {
                     <SheetHeader>
                         <SheetTitle>Admin Options</SheetTitle>
                     </SheetHeader>
-                    <div className="space-y-4 py-4">
+                    {user && <div className="space-y-4 py-4">
                         <p className="text-sm text-muted-foreground">For debugging purpose only. Changes are not saved.</p>
                         <Separator />
                         <div className="flex items-center justify-between">
@@ -210,42 +268,43 @@ export default function ProfilePage() {
                         </div>
                         <div className="space-y-2">
                           <Label htmlFor="name">Name</Label>
-                          <Input id="name" value={user.name} onChange={handleInputChange}/>
+                          <Input id="name" value={user.name} onChange={(e) => setUser({...user, name: e.target.value})}/>
                         </div>
                          <div className="space-y-2">
                           <Label htmlFor="age">Age</Label>
-                          <Input id="age" type="number" value={user.age} onChange={handleInputChange} />
+                          <Input id="age" type="number" value={user.age} onChange={(e) => setUser({...user, age: parseInt(e.target.value)})} />
                         </div>
                         <div className="space-y-2">
                           <Label htmlFor="locationState">State</Label>
-                          <Input id="locationState" value={user.locationState} onChange={handleInputChange}/>
+                          <Input id="locationState" value={user.locationState} onChange={(e) => setUser({...user, locationState: e.target.value})}/>
                         </div>
                         <div className="space-y-2">
                           <Label htmlFor="locationCountry">Country</Label>
-                          <Input id="locationCountry" value={user.locationCountry} onChange={handleInputChange}/>
+                          <Input id="locationCountry" value={user.locationCountry} onChange={(e) => setUser({...user, locationCountry: e.target.value})}/>
                         </div>
                         <Separator />
                         <div className="space-y-2">
                           <Label htmlFor="employmentStatus">Employment Status</Label>
-                          <Input id="employmentStatus" value={user.employmentStatus} onChange={handleInputChange} />
+                          <Input id="employmentStatus" value={user.employmentStatus} onChange={(e) => setUser({...user, employmentStatus: e.target.value})} />
                         </div>
                         <div className="space-y-2">
                           <Label htmlFor="industry">Industry</Label>
-                          <Input id="industry" value={user.industry} onChange={handleInputChange} />
+                          <Input id="industry" value={user.industry} onChange={(e) => setUser({...user, industry: e.target.value})} />
                         </div>
                         <div className="space-y-2">
                           <Label htmlFor="bio">Bio</Label>
-                           <Input id="bio" value={user.bio} onChange={handleInputChange}/>
+                           <Input id="bio" value={user.bio} onChange={(e) => setUser({...user, bio: e.target.value})}/>
                         </div>
                          <div className="flex items-center justify-between">
                             <Label htmlFor="disabled">Disable User</Label>
                             <Switch id="disabled" checked={!!user.disabled} onCheckedChange={handleSwitchChange('disabled')} />
                         </div>
-                    </div>
+                    </div>}
                 </SheetContent>
             </Sheet>
         </header>
         <main className="pb-16 pt-4">
+            {isLoading ? <ProfileSkeleton /> : !user ? <div className="text-center">User not found.</div> : (
             <div className="px-4 space-y-6">
                 <div className="flex flex-col items-center space-y-4">
                     <CircularProgress
@@ -359,7 +418,7 @@ export default function ProfilePage() {
                 <Card className="shadow-sm">
                   <CardHeader className="flex flex-row items-center justify-between">
                     <CardTitle>About Me</CardTitle>
-                    <Button variant="ghost" size="icon" onClick={() => { setIsEditingBio(!isEditingBio); setTempBio(user.bio); }}>
+                    <Button variant="ghost" size="icon" onClick={() => { setIsEditingBio(!isEditingBio); }}>
                       <Edit className="h-4 w-4" />
                     </Button>
                   </CardHeader>
@@ -381,7 +440,7 @@ export default function ProfilePage() {
                 <Card className="shadow-sm">
                   <CardHeader className="flex flex-row items-center justify-between">
                     <CardTitle>Interests/Hobbies</CardTitle>
-                    <Button variant="ghost" size="icon" onClick={() => { setIsEditingInterests(!isEditingInterests); setTempInterests(user.interests.join(', ')); }}>
+                    <Button variant="ghost" size="icon" onClick={() => { setIsEditingInterests(!isEditingInterests); }}>
                       <Edit className="h-4 w-4" />
                     </Button>
                   </CardHeader>
@@ -431,13 +490,13 @@ export default function ProfilePage() {
                 </Card>
 
                 <div className="space-y-2">
-                    <Button variant="outline" className="w-full" onClick={handleResetProfile}>Reset Profile</Button>
                     <Button asChild variant="destructive" className="w-full">
                         <Link href="/"><LogOut className="mr-2 h-4 w-4"/> Log Out</Link>
                     </Button>
                 </div>
 
             </div>
+            )}
         </main>
         <BottomNav />
     </div>

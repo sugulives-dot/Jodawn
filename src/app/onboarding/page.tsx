@@ -14,8 +14,9 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
 import { moderateImage } from '@/ai/flows/image-moderation-flow';
-import { useUser, useFirebaseApp } from '@/firebase';
+import { useUser, useFirebaseApp, useFirestore } from '@/firebase';
 import { uploadImage } from '@/firebase/storage';
+import { saveUserProfile } from '@/firebase/firestore/user';
 
 const steps = [
   { id: 1, title: 'Age Validation' },
@@ -640,6 +641,8 @@ export default function OnboardingPage() {
   const [currentStep, setCurrentStep] = useState(1);
   const router = useRouter();
   const { toast } = useToast();
+  const { user: authUser } = useUser();
+  const firestore = useFirestore();
 
   const [formData, setFormData] = useState<FormData>(initialFormData);
   const [age, setAge] = useState<number | null>(null);
@@ -715,13 +718,55 @@ export default function OnboardingPage() {
       }
   }
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (!validateStep()) {
         return;
     }
     if (currentStep < steps.length) {
       setCurrentStep(currentStep + 1);
     } else {
+       if (!authUser) {
+          toast({ variant: 'destructive', title: 'Not Authenticated', description: 'You must be logged in to save your profile.' });
+          return;
+      }
+
+      const incomes = ["Below 5,00,000", "5,00,000 - 10,00,000", "10,00,000 - 25,00,000", "Above 25,00,000"];
+      const incomeValue = incomes[parseInt(formData.annualIncome) - 1] || "Below 5,00,000";
+
+      const userProfileData = {
+        uid: authUser.uid,
+        email: authUser.email,
+        name: formData.fullName,
+        age: age,
+        dob: formData.dob!.toISOString(),
+        gender: formData.gender,
+        interestedIn: formData.interestedIn,
+        photos: formData.photos,
+        isPhotoVerified: false,
+        maritalStatus: formData.maritalStatus,
+        community: formData.community,
+        clanGoza: formData.clanGoza,
+        religion: formData.religion,
+        heightCm: parseInt(formData.height),
+        locationCountry: formData.country,
+        locationState: formData.location,
+        highestQualification: formData.highestQualification,
+        employmentStatus: formData.employmentStatus,
+        industry: formData.industry,
+        annualIncome: incomeValue,
+        familyType: formData.familyType,
+        familyValues: formData.familyValues,
+        fatherOccupation: formData.fatherOccupation,
+        motherOccupation: formData.motherOccupation,
+        siblingsCount: parseInt(formData.siblingsCount) || 0,
+        bio: 'Welcome to my profile! Please edit me.',
+        interests: [],
+        lastActive: new Date().toISOString(),
+        interestsSent: [],
+        matches: [],
+      };
+      
+      saveUserProfile(firestore, authUser.uid, userProfileData);
       toast({ title: 'Onboarding Complete!', description: 'Welcome to Jodawn!'});
       router.push('/home');
     }
