@@ -11,6 +11,13 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { 
+    createUserWithEmailAndPassword, 
+    signInWithEmailAndPassword, 
+    GoogleAuthProvider, 
+    signInWithPopup 
+} from 'firebase/auth';
+import { useAuth } from '@/firebase';
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24px" height="24px" {...props}>
@@ -25,6 +32,7 @@ export default function AuthPage() {
     const router = useRouter();
     const { toast } = useToast();
     const searchParams = useSearchParams();
+    const auth = useAuth();
     const defaultTab = searchParams.get('view') || 'signup';
     const bgImage = PlaceHolderImages.find(img => img.id === 'user-3');
 
@@ -37,12 +45,22 @@ export default function AuthPage() {
     const [loginEmail, setLoginEmail] = useState('');
     const [loginPassword, setLoginPassword] = useState('');
 
-    const handleGoogleAuth = () => {
-        // Mock navigation for Google Auth
-        router.push('/home');
+    const handleGoogleAuth = async () => {
+        const provider = new GoogleAuthProvider();
+        try {
+            await signInWithPopup(auth, provider);
+            router.push('/home');
+        } catch (error) {
+            console.error("Google auth error", error);
+            toast({
+                variant: 'destructive',
+                title: 'Google Sign-In Failed',
+                description: 'Could not sign in with Google. Please try again.',
+            });
+        }
     };
 
-    const handleSignupSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const handleSignupSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         if (signupPassword !== signupConfirmPassword) {
             toast({
@@ -60,15 +78,24 @@ export default function AuthPage() {
             });
             return;
         }
-        // Mock successful signup
-        toast({
-            title: 'Account Created!',
-            description: "You're now being redirected to the onboarding.",
-        });
-        router.push('/onboarding');
+        
+        try {
+            await createUserWithEmailAndPassword(auth, signupEmail, signupPassword);
+            toast({
+                title: 'Account Created!',
+                description: "You're now being redirected to the onboarding.",
+            });
+            router.push('/onboarding');
+        } catch (error: any) {
+             toast({
+                variant: 'destructive',
+                title: 'Sign Up Failed',
+                description: error.message,
+            });
+        }
     };
 
-    const handleLoginSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const handleLoginSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         if (!loginEmail || !loginPassword) {
              toast({
@@ -78,12 +105,21 @@ export default function AuthPage() {
             });
             return;
         }
-        // Mock successful login
-        toast({
-            title: 'Logged In!',
-            description: "Welcome back! We're glad to see you.",
-        });
-        router.push('/home');
+        
+        try {
+            await signInWithEmailAndPassword(auth, loginEmail, loginPassword);
+            toast({
+                title: 'Logged In!',
+                description: "Welcome back! We're glad to see you.",
+            });
+            router.push('/home');
+        } catch (error: any) {
+            toast({
+                variant: 'destructive',
+                title: 'Login Failed',
+                description: error.message,
+            });
+        }
     };
 
     return (

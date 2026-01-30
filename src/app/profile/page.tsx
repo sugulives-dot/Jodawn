@@ -30,6 +30,8 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { moderateImage } from '@/ai/flows/image-moderation-flow';
+import { useUser, useFirebaseApp } from '@/firebase';
+import { uploadImage } from '@/firebase/storage';
 
 
 const DetailItem = ({ label, value }: { label: string, value: string | number | undefined }) => (
@@ -41,6 +43,8 @@ const DetailItem = ({ label, value }: { label: string, value: string | number | 
 
 export default function ProfilePage() {
   const [user, setUser] = React.useState<User>(currentUser);
+  const { user: authUser } = useUser();
+  const app = useFirebaseApp();
   const [isEditingBio, setIsEditingBio] = React.useState(false);
   const [isEditingInterests, setIsEditingInterests] = React.useState(false);
   const [tempBio, setTempBio] = React.useState(currentUser.bio);
@@ -64,6 +68,11 @@ export default function ProfilePage() {
 
     if (!file) return;
 
+    if (!authUser) {
+        toast({ variant: "destructive", title: "Not authenticated", description: "You must be logged in to upload a photo." });
+        return;
+    }
+
     if (user.photos.length >= 3) {
       toast({ variant: "destructive", title: "Maximum photos reached", description: "You can upload a maximum of 3 photos." });
       return;
@@ -86,7 +95,12 @@ export default function ProfilePage() {
 
         toast({ title: 'Image approved!', description: 'Optimizing and adding your photo...' });
         const optimizedImage = await optimizeImage(file, 1);
-        setUser(prev => ({...prev, photos: [...prev.photos, optimizedImage]}));
+
+        const filePath = `profile_photos/${authUser.uid}/${file.name}-${Date.now()}`;
+        toast({ title: 'Uploading image...'});
+        const downloadUrl = await uploadImage(app, filePath, optimizedImage);
+
+        setUser(prev => ({...prev, photos: [...prev.photos, downloadUrl]}));
         toast({title: 'Photo added successfully!'});
     } catch (error) {
         console.error(error);
@@ -133,6 +147,11 @@ export default function ProfilePage() {
     
       if (!file) return;
 
+      if (!authUser) {
+        toast({ variant: "destructive", title: "Not authenticated", description: "You must be logged in to upload an ID." });
+        return;
+      }
+
       try {
           toast({ title: 'Analyzing ID...', description: 'Please wait.' });
           const imageDataUri = await new Promise<string>((resolve, reject) => {
@@ -148,7 +167,10 @@ export default function ProfilePage() {
               return;
           }
 
-          await optimizeImage(file, 1);
+          const optimizedImage = await optimizeImage(file, 1);
+          const filePath = `verification_ids/${authUser.uid}/${file.name}-${Date.now()}`;
+          await uploadImage(app, filePath, optimizedImage);
+
           toast({
               title: "ID Submitted",
               description: "Your ID is being reviewed. This may take up to 24 hours.",

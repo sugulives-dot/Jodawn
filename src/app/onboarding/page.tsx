@@ -14,6 +14,8 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
 import { moderateImage } from '@/ai/flows/image-moderation-flow';
+import { useUser, useFirebaseApp } from '@/firebase';
+import { uploadImage } from '@/firebase/storage';
 
 const steps = [
   { id: 1, title: 'Age Validation' },
@@ -155,12 +157,19 @@ const FemaleSymbol = (props: React.SVGProps<SVGSVGElement>) => (
 
 const ProfileCreationStep = ({ formData, setFormData, onPhotoUpload, onPhotoRemove }: { formData: FormData; setFormData: (data: FormData) => void; onPhotoUpload: (url: string) => void; onPhotoRemove: (index: number) => void; }) => {
     const { toast } = useToast();
+    const { user: authUser } = useUser();
+    const app = useFirebaseApp();
 
     const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (e.target) e.target.value = ""; 
 
         if (!file) return;
+
+        if (!authUser) {
+             toast({ variant: "destructive", title: "Not authenticated", description: "You must be logged in to upload a photo." });
+            return;
+        }
 
         if (file.size > 10 * 1024 * 1024) { // 10MB sanity check
             toast({ variant: "destructive", title: "File too large", description: "Please select an image smaller than 10MB." });
@@ -188,7 +197,11 @@ const ProfileCreationStep = ({ formData, setFormData, onPhotoUpload, onPhotoRemo
             
             toast({ title: 'Image approved!', description: 'Optimizing and adding your photo...' });
             const optimizedImage = await optimizeImage(file, 1);
-            onPhotoUpload(optimizedImage);
+            
+            const filePath = `profile_photos/${authUser.uid}/${file.name}-${Date.now()}`;
+            toast({ title: 'Uploading image...'});
+            const downloadUrl = await uploadImage(app, filePath, optimizedImage);
+            onPhotoUpload(downloadUrl);
             toast({ title: 'Photo added successfully!' });
         } catch (error) {
             console.error(error);
