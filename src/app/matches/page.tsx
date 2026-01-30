@@ -1,3 +1,5 @@
+"use client";
+
 import BottomNav from '@/components/shared/BottomNav';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
@@ -9,6 +11,8 @@ import { formatDistanceToNow } from 'date-fns';
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
 import Image from 'next/image';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 
 const MatchListItem = ({ user }: { user: User }) => (
   <Link href={`/chat/${user.uid}`} className="block hover:bg-accent rounded-lg">
@@ -37,7 +41,7 @@ const MatchGridItem = ({ user }: { user: User }) => (
             </div>
             <CardContent className="p-2 text-center">
                 <p className="font-semibold truncate text-sm">{user.name}</p>
-                <p className="text-xs text-muted-foreground truncate">{user.age} yrs</p>
+                <p className="text-xs text-muted-foreground truncate">Active {formatDistanceToNow(user.lastActive, { addSuffix: true })}</p>
             </CardContent>
         </Card>
     </Link>
@@ -46,6 +50,7 @@ const MatchGridItem = ({ user }: { user: User }) => (
 
 export default function MatchesPage() {
   const matchedUsers = profiles.filter(p => currentUser.matches.includes(p.uid));
+  const [visibleMatchesCount, setVisibleMatchesCount] = useState(10);
 
   return (
     <div className="min-h-screen bg-transparent">
@@ -80,9 +85,16 @@ export default function MatchesPage() {
                     <Input placeholder="Search Matches..." className="pl-10 bg-card border-border" />
                 </div>
                 {matchedUsers.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                    {matchedUsers.map(user => <MatchGridItem key={user.uid} user={user} />)}
-                </div>
+                <>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                      {matchedUsers.slice(0, visibleMatchesCount).map(user => <MatchGridItem key={user.uid} user={user} />)}
+                  </div>
+                  {visibleMatchesCount < matchedUsers.length && (
+                    <div className="text-center mt-6">
+                        <Button onClick={() => setVisibleMatchesCount(prev => prev + 10)}>See More</Button>
+                    </div>
+                  )}
+                </>
                 ) : (
                 <div className="text-center py-16">
                     <p className="text-muted-foreground">No new matches yet. Keep swiping!</p>
