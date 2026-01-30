@@ -14,7 +14,7 @@ import Image from 'next/image';
 import { format } from 'date-fns';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
-import { getAgeColor } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 
 const DetailItem = ({ label, value }: { label: string, value: string | number | undefined }) => (
   <div className="flex justify-between py-2 text-sm border-b border-border/20 last:border-b-0">
@@ -118,16 +118,11 @@ export default function UserProfilePage() {
             </Avatar>
             <div className="text-center">
               <h1 className="text-2xl font-bold">{user.name}</h1>
-              <div className="flex items-center justify-center gap-2 mt-1">
-                <span className="font-bold text-lg" style={{ color: getAgeColor(user.age) }}>{user.age}</span>
-                {user.isPhotoVerified && <BadgeCheck className="w-6 h-6 text-blue-500" />}
-              </div>
-              <div className="mt-2">
-                {user.isPhotoVerified ? (
-                  <p className="text-sm font-medium text-blue-500">Profile Verified</p>
-                ) : (
-                  <p className="text-sm text-muted-foreground">Profile Not Verified</p>
-                )}
+              <div className="flex items-center justify-center gap-1.5 mt-2">
+                  <BadgeCheck className={cn("w-5 h-5", user.isPhotoVerified ? "text-green-500" : "text-gray-500")} />
+                  <p className={cn("text-sm font-medium", user.isPhotoVerified ? "text-green-500" : "text-muted-foreground")}>
+                    {user.isPhotoVerified ? "Profile Verified" : "Profile Not Verified"}
+                  </p>
               </div>
             </div>
           </div>

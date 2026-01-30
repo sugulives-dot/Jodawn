@@ -19,7 +19,7 @@ import type { User } from '@/lib/types';
 import Image from 'next/image';
 import BottomNav from '@/components/shared/BottomNav';
 import { useToast } from '@/hooks/use-toast';
-import { getAgeColor, optimizeImage } from '@/lib/utils';
+import { cn, optimizeImage } from '@/lib/utils';
 import { Textarea } from '@/components/ui/textarea';
 
 
@@ -189,19 +189,17 @@ export default function ProfilePage() {
                     </CircularProgress>
                   <div className="text-center">
                     <h1 className="text-2xl font-bold">{user.name}</h1>
-                    <div className="flex items-center justify-center gap-2 mt-1">
-                      <span className="font-bold text-lg" style={{ color: getAgeColor(user.age) }}>{user.age}</span>
-                      {user.isPhotoVerified && <BadgeCheck className="w-6 h-6 text-blue-500" />}
+                    <div className="flex items-center justify-center gap-1.5 mt-2">
+                        <BadgeCheck className={cn("w-5 h-5", user.isPhotoVerified ? "text-green-500" : "text-gray-500")} />
+                        <p className={cn("text-sm font-medium", user.isPhotoVerified ? "text-green-500" : "text-muted-foreground")}>
+                          {user.isPhotoVerified ? "Profile Verified" : "Profile Not Verified"}
+                        </p>
                     </div>
-                    <div className="mt-2">
-                      {user.isPhotoVerified ? (
-                        <p className="text-sm font-medium text-blue-500">Profile Verified</p>
-                      ) : (
-                        <Button variant="outline" size="sm">
-                          Verify Profile
-                        </Button>
-                      )}
-                    </div>
+                    {!user.isPhotoVerified && (
+                      <Button variant="outline" size="sm" className="mt-2">
+                        Verify Profile
+                      </Button>
+                    )}
                   </div>
                 </div>
 
