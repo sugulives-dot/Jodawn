@@ -4,7 +4,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Edit, LogOut, BadgeCheck, Menu, Plus, Trash2 } from 'lucide-react';
+import { Edit, LogOut, BadgeCheck, Menu, Plus, Trash2, Upload } from 'lucide-react';
 import { currentUser } from '@/lib/data';
 import Link from 'next/link';
 import { format } from 'date-fns';
@@ -21,6 +21,14 @@ import BottomNav from '@/components/shared/BottomNav';
 import { useToast } from '@/hooks/use-toast';
 import { cn, optimizeImage } from '@/lib/utils';
 import { Textarea } from '@/components/ui/textarea';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from "@/components/ui/dialog";
 
 
 const DetailItem = ({ label, value }: { label: string, value: string | number | undefined }) => (
@@ -38,6 +46,7 @@ export default function ProfilePage() {
   const [tempInterests, setTempInterests] = React.useState(currentUser.interests.join(', '));
   const profileCompletion = 80;
   const { toast } = useToast();
+  const [isVerifyDialogOpen, setVerifyDialogOpen] = React.useState(false);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
@@ -110,6 +119,17 @@ export default function ProfilePage() {
       setUser({...user, interests: interestsArray});
       setIsEditingInterests(false);
       toast({title: "Interests updated!"});
+  }
+
+  const handleIdUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (file) {
+          toast({
+              title: "ID Submitted",
+              description: "Your ID is being reviewed. This may take up to 24 hours.",
+          });
+          setVerifyDialogOpen(false);
+      }
   }
 
   return (
@@ -196,9 +216,38 @@ export default function ProfilePage() {
                         </p>
                     </div>
                     {!user.isPhotoVerified && (
-                      <Button variant="outline" size="sm" className="mt-2">
-                        Verify Profile
-                      </Button>
+                      <Dialog open={isVerifyDialogOpen} onOpenChange={setVerifyDialogOpen}>
+                        <DialogTrigger asChild>
+                          <Button variant="outline" size="sm" className="mt-2">
+                            Verify Profile
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-md">
+                          <DialogHeader>
+                            <DialogTitle>Verify Your Profile</DialogTitle>
+                          </DialogHeader>
+                          <div className="pt-4 space-y-2 text-sm text-muted-foreground">
+                            <p>To make your profile more trusted and secure, please verify your account using a government-issued photo ID.</p>
+                            <ul className="list-disc list-inside space-y-1 pl-2">
+                                <li>Upload a valid ID (passport, driver’s license, national ID, etc.).</li>
+                                <li>Our team will securely review your document.</li>
+                                <li>Once verified, your profile will display a green verified badge.</li>
+                            </ul>
+                            <p className="text-xs pt-2">
+                                <strong>Note:</strong> This helps other users trust your profile. Your ID will be kept confidential and used only for verification.
+                            </p>
+                          </div>
+                          <DialogFooter className="pt-4">
+                            <Button asChild className="w-full">
+                                <label htmlFor="id-upload" className="cursor-pointer flex items-center justify-center">
+                                    <Upload className="mr-2 h-4 w-4" />
+                                    Upload ID
+                                </label>
+                            </Button>
+                            <input type="file" id="id-upload" className="sr-only" onChange={handleIdUpload} accept="image/*,.pdf"/>
+                          </DialogFooter>
+                        </DialogContent>
+                      </Dialog>
                     )}
                   </div>
                 </div>
