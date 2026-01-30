@@ -1,20 +1,19 @@
-
-
 "use client";
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, AlertTriangle, Plus, User } from 'lucide-react';
+import { ArrowLeft, AlertTriangle, Plus, User, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { format, differenceInYears } from 'date-fns';
-import { cn } from '@/lib/utils';
+import { cn, optimizeImage } from '@/lib/utils';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { useToast } from '@/hooks/use-toast';
 
 const steps = [
   { id: 1, title: 'Age Validation' },
@@ -128,7 +127,36 @@ const FemaleSymbol = (props: React.SVGProps<SVGSVGElement>) => (
     </svg>
 );
 
-const ProfileCreationStep = () => {
+const ProfileCreationStep = ({ photo, setPhoto }: { photo: string | null; setPhoto: (photo: string | null) => void; }) => {
+    const { toast } = useToast();
+
+    const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            if (file.size > 10 * 1024 * 1024) { // 10MB sanity check
+                toast({
+                    variant: "destructive",
+                    title: "File too large",
+                    description: "Please select an image smaller than 10MB.",
+                });
+                return;
+            }
+            try {
+                const optimizedImage = await optimizeImage(file, 1);
+                setPhoto(optimizedImage);
+            } catch (error) {
+                console.error(error);
+                toast({
+                    variant: "destructive",
+                    title: "Image processing failed",
+                    description: "Please try a different image.",
+                });
+            }
+        }
+        // Reset file input to allow re-uploading the same file if needed
+        e.target.value = '';
+    };
+
     return (
          <div className="w-full max-w-sm mx-auto flex flex-col items-center flex-1">
             <div className="text-center w-full">
@@ -137,9 +165,24 @@ const ProfileCreationStep = () => {
                 </p>
                 
                 <div className="mb-8">
-                    <input type="file" id="profile-pic" className="hidden" accept="image/*" />
-                    <label htmlFor="profile-pic" className="w-32 h-32 rounded-full border-2 border-dashed border-gray-600 flex items-center justify-center mx-auto cursor-pointer bg-black/20 hover:bg-black/30 hover:border-gray-500 transition-colors">
-                        <Plus className="w-10 h-10 text-gray-400" />
+                    <input type="file" id="profile-pic" className="hidden" accept="image/*" onChange={handlePhotoUpload} />
+                    <label htmlFor="profile-pic" className="w-32 h-32 rounded-full border-2 border-dashed border-gray-600 flex items-center justify-center mx-auto cursor-pointer bg-black/20 hover:bg-black/30 hover:border-gray-500 transition-colors overflow-hidden">
+                        {photo ? (
+                            <div className="relative w-full h-full">
+                                <Image src={photo} alt="Profile preview" layout="fill" objectFit="cover" />
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    className="absolute top-1 right-1 bg-black/50 text-white hover:bg-black/70 h-6 w-6 rounded-full"
+                                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); setPhoto(null); }}
+                                >
+                                    <X className="h-4 w-4" />
+                                </Button>
+                            </div>
+                        ) : (
+                            <Plus className="w-10 h-10 text-gray-400" />
+                        )}
                     </label>
                 </div>
             </div>
@@ -535,6 +578,7 @@ export default function OnboardingPage() {
   const [community, setCommunity] = useState('chakma');
   const [country, setCountry] = useState('');
   const [location, setLocation] = useState('');
+  const [photo, setPhoto] = useState<string | null>(null);
 
 
   const handleDateSelect = (selectedDate: Date | undefined) => {
@@ -601,7 +645,7 @@ export default function OnboardingPage() {
       <div className="flex-1 flex flex-col justify-between p-6 z-10">
         <div className="w-full h-full flex flex-col">
             {currentStep === 1 && <AgeValidationStep onDateSelect={handleDateSelect} date={date} age={age} />}
-            {currentStep === 2 && <ProfileCreationStep />}
+            {currentStep === 2 && <ProfileCreationStep photo={photo} setPhoto={setPhoto} />}
             {currentStep === 3 && <PersonalDetailsStep community={community} onCommunityChange={setCommunity} country={country} onCountryChange={handleCountryChange} location={location} onLocationChange={setLocation} />}
             {currentStep === 4 && <ProfessionalDetailsStep />}
             {currentStep === 5 && <FamilyDetailsStep />}

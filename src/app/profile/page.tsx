@@ -18,6 +18,8 @@ import * as React from 'react';
 import type { User } from '@/lib/types';
 import Image from 'next/image';
 import BottomNav from '@/components/shared/BottomNav';
+import { useToast } from '@/hooks/use-toast';
+import { optimizeImage } from '@/lib/utils';
 
 
 const DetailItem = ({ label, value }: { label: string, value: string | number | undefined }) => (
@@ -29,7 +31,9 @@ const DetailItem = ({ label, value }: { label: string, value: string | number | 
 
 export default function ProfilePage() {
   const [user, setUser] = React.useState<User>(currentUser);
+  const [photos, setPhotos] = React.useState<string[]>(currentUser.photos);
   const profileCompletion = 80;
+  const { toast } = useToast();
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
@@ -39,6 +43,45 @@ export default function ProfilePage() {
   const handleSwitchChange = (id: keyof User) => (checked: boolean) => {
     setUser(prev => ({ ...prev, [id]: checked }));
   }
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (photos.length >= 3) {
+      toast({
+        variant: "destructive",
+        title: "Maximum photos reached",
+        description: "You can upload a maximum of 3 photos.",
+      });
+      return;
+    }
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 10 * 1024 * 1024) { // 10MB sanity check
+          toast({
+              variant: "destructive",
+              title: "File too large",
+              description: "Please select an image smaller than 10MB.",
+          });
+          return;
+      }
+      try {
+          const optimizedImage = await optimizeImage(file, 1);
+          setPhotos(prev => [...prev, optimizedImage]);
+      } catch (error) {
+          console.error(error);
+          toast({
+              variant: "destructive",
+              title: "Image processing failed",
+              description: "Please try a different image.",
+          });
+      }
+    }
+    e.target.value = '';
+  };
+
+  const handleRemovePhoto = (indexToRemove: number) => {
+    setPhotos(prev => prev.filter((_, index) => index !== indexToRemove));
+  };
+
 
   return (
     <div className="min-h-screen bg-transparent">
@@ -111,7 +154,7 @@ export default function ProfilePage() {
                       className="bg-black/20 rounded-full"
                     >
                       <Avatar className="h-24 w-24 border-4 border-gray-800/50">
-                        <AvatarImage src={user.photos[0]} alt={user.name} data-ai-hint="person photo" />
+                        <AvatarImage src={photos[0] || user.photos[0]} alt={user.name} data-ai-hint="person photo" />
                         <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                       </Avatar>
                     </CircularProgress>
@@ -213,21 +256,23 @@ export default function ProfilePage() {
                     <CardTitle>Photos</CardTitle>
                   </CardHeader>
                   <CardContent className="grid grid-cols-3 gap-2">
-                    {user.photos.map((photo, index) => (
+                    {photos.map((photo, index) => (
                       <div key={index} className="relative aspect-square rounded-lg overflow-hidden group">
                         <Image src={photo} alt={`${user.name} photo ${index + 1}`} fill className="object-cover" data-ai-hint="person photo" />
                         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                            <Button variant="destructive" size="icon" className="h-8 w-8"><Trash2 className="h-4 w-4" /></Button>
+                            <Button variant="destructive" size="icon" className="h-8 w-8" onClick={() => handleRemovePhoto(index)}><Trash2 className="h-4 w-4" /></Button>
                         </div>
                       </div>
                     ))}
-                    <label htmlFor="add-photo-input" className="aspect-square rounded-lg border-2 border-dashed border-muted-foreground/50 flex items-center justify-center cursor-pointer hover:bg-accent">
-                        <div className="text-center text-muted-foreground">
-                            <Plus className="mx-auto h-8 w-8" />
-                            <span className="text-xs font-semibold">Add Photo</span>
-                        </div>
-                        <input id="add-photo-input" type="file" accept="image/*" className="sr-only" />
-                    </label>
+                    {photos.length < 3 && (
+                      <label htmlFor="add-photo-input" className="aspect-square rounded-lg border-2 border-dashed border-muted-foreground/50 flex items-center justify-center cursor-pointer hover:bg-accent">
+                          <div className="text-center text-muted-foreground">
+                              <Plus className="mx-auto h-8 w-8" />
+                              <span className="text-xs font-semibold">Add Photo</span>
+                          </div>
+                          <input id="add-photo-input" type="file" accept="image/*" className="sr-only" onChange={handlePhotoUpload} />
+                      </label>
+                    )}
                   </CardContent>
                 </Card>
 
