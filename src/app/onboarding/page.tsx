@@ -7,8 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Textarea } from '@/components/ui/textarea';
-import { format, differenceInYears } from 'date-fns';
+import { differenceInYears } from 'date-fns';
 import { cn, optimizeImage } from '@/lib/utils';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
@@ -22,6 +21,32 @@ const steps = [
   { id: 4, title: 'Professional Details' },
   { id: 5, title: 'Family Details' },
 ];
+
+const initialFormData = {
+    dob: undefined as Date | undefined,
+    fullName: '',
+    gender: 'female',
+    interestedIn: 'male',
+    photos: [] as string[],
+    maritalStatus: '',
+    community: 'chakma',
+    clanGoza: '',
+    religion: '',
+    height: '',
+    country: '',
+    location: '',
+    highestQualification: '',
+    employmentStatus: '',
+    industry: '',
+    annualIncome: '',
+    familyType: '',
+    familyValues: '',
+    fatherOccupation: '',
+    motherOccupation: '',
+    siblingsCount: '',
+};
+
+type FormData = typeof initialFormData;
 
 const AgeValidationStep = ({ onDateSelect, date, age }: { onDateSelect: (date: Date | undefined) => void, date: Date | undefined, age: number | null }) => {
     const [day, setDay] = useState<string | undefined>(date ? String(date.getDate()) : undefined);
@@ -127,10 +152,10 @@ const FemaleSymbol = (props: React.SVGProps<SVGSVGElement>) => (
     </svg>
 );
 
-const ProfileCreationStep = ({ photo, setPhoto }: { photo: string | null; setPhoto: (photo: string | null) => void; }) => {
+const ProfileCreationStep = ({ formData, setFormData, onPhotoUpload, onPhotoRemove }: { formData: FormData; setFormData: (data: FormData) => void; onPhotoUpload: (url: string) => void; onPhotoRemove: (index: number) => void; }) => {
     const { toast } = useToast();
 
-    const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
             if (file.size > 10 * 1024 * 1024) { // 10MB sanity check
@@ -141,9 +166,17 @@ const ProfileCreationStep = ({ photo, setPhoto }: { photo: string | null; setPho
                 });
                 return;
             }
+             if (formData.photos.length >= 3) {
+                 toast({
+                    variant: "destructive",
+                    title: "Maximum photos reached",
+                    description: "You can upload a maximum of 3 photos.",
+                });
+                return;
+            }
             try {
                 const optimizedImage = await optimizeImage(file, 1);
-                setPhoto(optimizedImage);
+                onPhotoUpload(optimizedImage);
             } catch (error) {
                 console.error(error);
                 toast({
@@ -153,8 +186,11 @@ const ProfileCreationStep = ({ photo, setPhoto }: { photo: string | null; setPho
                 });
             }
         }
-        // Reset file input to allow re-uploading the same file if needed
         e.target.value = '';
+    };
+
+    const handleFieldChange = (field: keyof FormData) => (value: string | string[]) => {
+        setFormData({ ...formData, [field]: value });
     };
 
     return (
@@ -164,37 +200,41 @@ const ProfileCreationStep = ({ photo, setPhoto }: { photo: string | null; setPho
                     *Please fill in all the details accurately. Inaccurate data will lead to the disablement of your account without prior notice.
                 </p>
                 
-                <div className="mb-8">
-                    <input type="file" id="profile-pic" className="hidden" accept="image/*" onChange={handlePhotoUpload} />
-                    <label htmlFor="profile-pic" className="w-32 h-32 rounded-full border-2 border-dashed border-gray-600 flex items-center justify-center mx-auto cursor-pointer bg-black/20 hover:bg-black/30 hover:border-gray-500 transition-colors overflow-hidden">
-                        {photo ? (
-                            <div className="relative w-full h-full">
-                                <Image src={photo} alt="Profile preview" layout="fill" objectFit="cover" />
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon"
-                                    className="absolute top-1 right-1 bg-black/50 text-white hover:bg-black/70 h-6 w-6 rounded-full"
-                                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); setPhoto(null); }}
-                                >
-                                    <X className="h-4 w-4" />
-                                </Button>
-                            </div>
-                        ) : (
-                            <Plus className="w-10 h-10 text-gray-400" />
-                        )}
-                    </label>
+                <div className="mb-8 grid grid-cols-3 gap-2">
+                    {Array.from({length: 3}).map((_, index) => (
+                        <div key={index} className="aspect-square">
+                            <label htmlFor={`profile-pic-${index}`} className="w-full h-full rounded-lg border-2 border-dashed border-gray-600 flex items-center justify-center cursor-pointer bg-black/20 hover:bg-black/30 hover:border-gray-500 transition-colors overflow-hidden">
+                                {formData.photos[index] ? (
+                                    <div className="relative w-full h-full">
+                                        <Image src={formData.photos[index]} alt={`Profile preview ${index+1}`} layout="fill" objectFit="cover" />
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon"
+                                            className="absolute top-1 right-1 bg-black/50 text-white hover:bg-black/70 h-6 w-6 rounded-full"
+                                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); onPhotoRemove(index); }}
+                                        >
+                                            <X className="h-4 w-4" />
+                                        </Button>
+                                    </div>
+                                ) : (
+                                    <Plus className="w-8 h-8 text-gray-400" />
+                                )}
+                            </label>
+                            <input type="file" id={`profile-pic-${index}`} className="hidden" accept="image/*" onChange={handlePhotoChange} />
+                        </div>
+                    ))}
                 </div>
             </div>
 
             <div className="w-full space-y-4">
                 <div className="grid gap-2">
-                    <Input id="full-name" placeholder="Full Name" required className="bg-transparent border-gray-500 h-14 rounded-lg placeholder:text-gray-400 text-center text-base" />
+                    <Input id="full-name" placeholder="Full Name" required className="bg-transparent border-gray-500 h-14 rounded-lg placeholder:text-gray-400 text-center text-base" value={formData.fullName} onChange={(e) => handleFieldChange('fullName')(e.target.value)} />
                 </div>
 
                 <div className="grid gap-2 text-center p-3 rounded-lg border border-gray-500 bg-transparent">
                     <Label className="text-gray-400 text-sm">Gender</Label>
-                    <RadioGroup defaultValue="female" className="grid grid-cols-2 gap-2 mt-2">
+                    <RadioGroup value={formData.gender} onValueChange={handleFieldChange('gender')} className="grid grid-cols-2 gap-2 mt-2">
                         <div>
                             <RadioGroupItem value="male" id="g-male" className="peer sr-only" />
                             <Label htmlFor="g-male" className="flex items-center justify-center gap-2 text-sm bg-black/20 text-white rounded-md p-3 border-2 border-gray-600 peer-data-[state=checked]:border-red-500 peer-data-[state=checked]:bg-red-500/10 transition-colors cursor-pointer">
@@ -214,7 +254,7 @@ const ProfileCreationStep = ({ photo, setPhoto }: { photo: string | null; setPho
 
                  <div className="grid gap-2 text-center p-3 rounded-lg border border-gray-500 bg-transparent">
                     <Label className="text-gray-400 text-sm">Interested in</Label>
-                    <RadioGroup defaultValue="male" className="grid grid-cols-2 gap-2 mt-2">
+                    <RadioGroup value={formData.interestedIn} onValueChange={handleFieldChange('interestedIn')} className="grid grid-cols-2 gap-2 mt-2">
                          <div>
                             <RadioGroupItem value="male" id="i-male" className="peer sr-only" />
                             <Label htmlFor="i-male" className="flex items-center justify-center gap-2 text-sm bg-black/20 text-white rounded-md p-3 border-2 border-gray-600 peer-data-[state=checked]:border-red-500 peer-data-[state=checked]:bg-red-500/10 transition-colors cursor-pointer">
@@ -237,21 +277,7 @@ const ProfileCreationStep = ({ photo, setPhoto }: { photo: string | null; setPho
     )
 }
 
-const PersonalDetailsStep = ({
-  community,
-  onCommunityChange,
-  country,
-  onCountryChange,
-  location,
-  onLocationChange,
-}: {
-  community: string;
-  onCommunityChange: (value: string) => void;
-  country: string;
-  onCountryChange: (value: string) => void;
-  location: string;
-  onLocationChange: (value: string) => void;
-}) => {
+const PersonalDetailsStep = ({ formData, setFormData }: { formData: FormData; setFormData: (data: FormData) => void; }) => {
     const chakmaGozas = [
         "Anghu", "Baburo", "Boga", "Bongsha", "Borbo", "Borcheg", "Bungo", "Chekkaba",
         "Dhachchye", "Dhammei", "Fema", "Hambey", "Hedoga", "Hengye", "Hoia", "Hudugo",
@@ -264,7 +290,7 @@ const PersonalDetailsStep = ({
         "Angya", "Daingnya", "Karwa", "Langbasa", "Melong", "Mongla", "Mua", "Other"
     ];
 
-    const clanOptions = community === 'tongchangya' ? tongchangyaGozas : chakmaGozas;
+    const clanOptions = formData.community === 'tongchangya' ? tongchangyaGozas : chakmaGozas;
 
     const heightOptions = [
       { value: '142', label: "4'8\" (142cm)" }, { value: '145', label: "4'9\" (145cm)" },
@@ -311,7 +337,15 @@ const PersonalDetailsStep = ({
         uk: ["London", "Manchester", "Birmingham", "Other"],
     };
     
-    const locationOptions = country ? locationsByCountry[country] : [];
+    const locationOptions = formData.country ? locationsByCountry[formData.country] : [];
+
+    const handleFieldChange = (field: keyof FormData) => (value: string) => {
+        setFormData({ ...formData, [field]: value });
+    };
+
+    const handleCountryChange = (value: string) => {
+        setFormData({ ...formData, country: value, location: '' });
+    };
 
     return (
         <div className="w-full max-w-sm mx-auto flex flex-col flex-1">
@@ -323,7 +357,7 @@ const PersonalDetailsStep = ({
             <div className="space-y-5 w-full">
                 <div className="flex items-center justify-between gap-4">
                     <Label>Marital Status</Label>
-                    <Select>
+                    <Select value={formData.maritalStatus} onValueChange={handleFieldChange('maritalStatus')}>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select Status" /></SelectTrigger>
                         <SelectContent>
                             <SelectItem value="never-married">Never Married</SelectItem>
@@ -334,7 +368,7 @@ const PersonalDetailsStep = ({
                 </div>
                 <div className="flex items-center justify-between gap-4">
                     <Label>Community</Label>
-                    <Select value={community} onValueChange={onCommunityChange}>
+                    <Select value={formData.community} onValueChange={handleFieldChange('community')}>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select Community" /></SelectTrigger>
                         <SelectContent>
                             <SelectItem value="chakma">Chakma</SelectItem>
@@ -345,7 +379,7 @@ const PersonalDetailsStep = ({
                 </div>
                 <div className="flex items-center justify-between gap-4">
                     <Label>Clan (Goza)</Label>
-                    <Select disabled={!community || community === 'other'}>
+                    <Select value={formData.clanGoza} onValueChange={handleFieldChange('clanGoza')} disabled={!formData.community || formData.community === 'other'}>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select your clan" /></SelectTrigger>
                         <SelectContent>
                             {clanOptions.map(goza => (
@@ -356,7 +390,7 @@ const PersonalDetailsStep = ({
                 </div>
                 <div className="flex items-center justify-between gap-4">
                     <Label>Religion</Label>
-                    <Select>
+                    <Select value={formData.religion} onValueChange={handleFieldChange('religion')}>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select Religion" /></SelectTrigger>
                         <SelectContent>
                             <SelectItem value="atheist">Atheist</SelectItem>
@@ -370,7 +404,7 @@ const PersonalDetailsStep = ({
                 </div>
                 <div className="flex items-center justify-between gap-4">
                     <Label>Height</Label>
-                    <Select>
+                    <Select value={formData.height} onValueChange={handleFieldChange('height')}>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select Height" /></SelectTrigger>
                         <SelectContent>
                             {heightOptions.map(option => (
@@ -381,7 +415,7 @@ const PersonalDetailsStep = ({
                 </div>
                 <div className="flex items-center justify-between gap-4">
                     <Label>Country</Label>
-                     <Select value={country} onValueChange={onCountryChange}>
+                     <Select value={formData.country} onValueChange={handleCountryChange}>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select Country" /></SelectTrigger>
                         <SelectContent>
                             {countries.map(c => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
@@ -390,7 +424,7 @@ const PersonalDetailsStep = ({
                 </div>
                 <div className="flex items-center justify-between gap-4">
                     <Label>Location</Label>
-                    <Select value={location} onValueChange={onLocationChange} disabled={!country || country === 'other'}>
+                    <Select value={formData.location} onValueChange={handleFieldChange('location')} disabled={!formData.country || formData.country === 'other'}>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select Location" /></SelectTrigger>
                         <SelectContent>
                             {locationOptions && locationOptions.length > 0 ? locationOptions.map(loc => (
@@ -405,7 +439,7 @@ const PersonalDetailsStep = ({
     );
 };
 
-const ProfessionalDetailsStep = () => {
+const ProfessionalDetailsStep = ({ formData, setFormData }: { formData: FormData; setFormData: (data: FormData) => void; }) => {
     const industrySectors = [
         "AI", "Advertising", "Agriculture", "Animation", "Architecture", "Automotive", "Aviation",
         "Banking", "Biotech", "Business", "Compliance", "Construction", "Consumer Goods",
@@ -421,6 +455,10 @@ const ProfessionalDetailsStep = () => {
         "Transportation", "Tribal Welfare", "Wellness", "Wholesale", "Others"
     ];
 
+    const handleFieldChange = (field: keyof FormData) => (value: string) => {
+        setFormData({ ...formData, [field]: value });
+    };
+
     return (
         <div className="w-full max-w-sm mx-auto flex flex-col flex-1">
             <div className="text-center w-full">
@@ -431,7 +469,7 @@ const ProfessionalDetailsStep = () => {
             <div className="space-y-5 w-full">
                 <div className="flex items-center justify-between gap-4">
                     <Label>Highest Qualification</Label>
-                    <Select>
+                    <Select value={formData.highestQualification} onValueChange={handleFieldChange('highestQualification')}>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select..." /></SelectTrigger>
                         <SelectContent>
                             <SelectItem value="below-class-x">Below Class X</SelectItem>
@@ -446,7 +484,7 @@ const ProfessionalDetailsStep = () => {
                 </div>
                 <div className="flex items-center justify-between gap-4">
                     <Label>Employment Status</Label>
-                    <Select>
+                    <Select value={formData.employmentStatus} onValueChange={handleFieldChange('employmentStatus')}>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select..." /></SelectTrigger>
                         <SelectContent>
                              <SelectItem value="agriculture">Agriculture</SelectItem>
@@ -461,7 +499,7 @@ const ProfessionalDetailsStep = () => {
                 </div>
                 <div className="flex items-center justify-between gap-4">
                     <Label>Industry/Sector</Label>
-                    <Select>
+                    <Select value={formData.industry} onValueChange={handleFieldChange('industry')}>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select..." /></SelectTrigger>
                         <SelectContent>
                             {industrySectors.map(sector => (
@@ -474,7 +512,7 @@ const ProfessionalDetailsStep = () => {
                 </div>
                 <div className="flex items-center justify-between gap-4">
                     <Label>Annual Income</Label>
-                    <Select>
+                    <Select value={formData.annualIncome} onValueChange={handleFieldChange('annualIncome')}>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select..." /></SelectTrigger>
                         <SelectContent>
                             <SelectItem value="1">Below 5,00,000</SelectItem>
@@ -490,11 +528,15 @@ const ProfessionalDetailsStep = () => {
     );
 };
 
-const FamilyDetailsStep = () => {
+const FamilyDetailsStep = ({ formData, setFormData }: { formData: FormData; setFormData: (data: FormData) => void; }) => {
     const occupationOptions = [
         "Agriculture", "Business", "Government", "Homemaker", "NGO",
         "Passed Away", "Politics", "Private", "Retired", "Self-Employed"
     ];
+
+    const handleFieldChange = (field: keyof FormData) => (value: string) => {
+        setFormData({ ...formData, [field]: value });
+    };
 
     return (
         <div className="w-full max-w-sm mx-auto flex flex-col flex-1">
@@ -506,7 +548,7 @@ const FamilyDetailsStep = () => {
             <div className="space-y-5 w-full">
                 <div className="flex items-center justify-between gap-4">
                     <Label>Family Type</Label>
-                    <Select>
+                    <Select value={formData.familyType} onValueChange={handleFieldChange('familyType')}>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Select..." /></SelectTrigger>
                         <SelectContent>
                             <SelectItem value="extended">Extended</SelectItem>
@@ -519,7 +561,7 @@ const FamilyDetailsStep = () => {
                 </div>
                 <div className="flex items-center justify-between gap-4">
                     <Label>Family Values</Label>
-                    <Select>
+                    <Select value={formData.familyValues} onValueChange={handleFieldChange('familyValues')}>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Select..." /></SelectTrigger>
                         <SelectContent>
                             <SelectItem value="traditional">Traditional</SelectItem>
@@ -530,7 +572,7 @@ const FamilyDetailsStep = () => {
                 </div>
                 <div className="flex items-center justify-between gap-4">
                     <Label>Father's Occupation</Label>
-                    <Select>
+                    <Select value={formData.fatherOccupation} onValueChange={handleFieldChange('fatherOccupation')}>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select..." /></SelectTrigger>
                         <SelectContent>
                             {occupationOptions.map(option => (
@@ -541,7 +583,7 @@ const FamilyDetailsStep = () => {
                 </div>
                 <div className="flex items-center justify-between gap-4">
                     <Label>Mother's Occupation</Label>
-                    <Select>
+                     <Select value={formData.motherOccupation} onValueChange={handleFieldChange('motherOccupation')}>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select..." /></SelectTrigger>
                         <SelectContent>
                             {occupationOptions.map(option => (
@@ -552,7 +594,7 @@ const FamilyDetailsStep = () => {
                 </div>
                 <div className="flex items-center justify-between gap-4">
                     <Label>Number of Siblings</Label>
-                     <Select>
+                     <Select value={formData.siblingsCount} onValueChange={handleFieldChange('siblingsCount')}>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Select..." /></SelectTrigger>
                         <SelectContent>
                             <SelectItem value="0">None</SelectItem>
@@ -573,39 +615,90 @@ const FamilyDetailsStep = () => {
 export default function OnboardingPage() {
   const [currentStep, setCurrentStep] = useState(1);
   const router = useRouter();
-  const [date, setDate] = useState<Date | undefined>();
-  const [age, setAge] = useState<number | null>(null);
-  const [community, setCommunity] = useState('chakma');
-  const [country, setCountry] = useState('');
-  const [location, setLocation] = useState('');
-  const [photo, setPhoto] = useState<string | null>(null);
+  const { toast } = useToast();
 
+  const [formData, setFormData] = useState<FormData>(initialFormData);
+  const [age, setAge] = useState<number | null>(null);
 
   const handleDateSelect = (selectedDate: Date | undefined) => {
     if (selectedDate) {
-      setDate(selectedDate);
+      setFormData({...formData, dob: selectedDate});
       const calculatedAge = differenceInYears(new Date(), selectedDate);
       setAge(calculatedAge);
     } else {
-        setDate(undefined);
+        setFormData({...formData, dob: undefined});
         setAge(null);
     }
   };
-  
-  const handleCountryChange = (value: string) => {
-    setCountry(value);
-    setLocation(''); // Reset location on country change
+
+  const handlePhotoUpload = (url: string) => {
+      setFormData({...formData, photos: [...formData.photos, url]});
   };
 
+  const handlePhotoRemove = (indexToRemove: number) => {
+      setFormData({
+          ...formData,
+          photos: formData.photos.filter((_, index) => index !== indexToRemove),
+      });
+  };
+  
   const isUnderage = age !== null && age < 18;
 
+  const validateStep = () => {
+      switch(currentStep) {
+          case 1:
+              if (!age || isUnderage) {
+                  toast({ variant: 'destructive', title: 'Invalid Age', description: 'You must be at least 18 years old.' });
+                  return false;
+              }
+              return true;
+          case 2:
+              if (formData.photos.length === 0 || !formData.fullName) {
+                   toast({ variant: 'destructive', title: 'Missing Information', description: 'Please upload at least one photo and enter your full name.' });
+                  return false;
+              }
+              return true;
+          case 3:
+              const personalFields = ['maritalStatus', 'community', 'religion', 'height', 'country', 'location'];
+              if (formData.community !== 'other') personalFields.push('clanGoza');
+              for (const field of personalFields) {
+                  if (!formData[field as keyof FormData]) {
+                       toast({ variant: 'destructive', title: 'Missing Information', description: `Please fill out your ${field.replace(/([A-Z])/g, ' $1').toLowerCase()}.` });
+                       return false;
+                  }
+              }
+              return true;
+          case 4:
+              const professionalFields = ['highestQualification', 'employmentStatus', 'industry', 'annualIncome'];
+              for (const field of professionalFields) {
+                   if (!formData[field as keyof FormData]) {
+                       toast({ variant: 'destructive', title: 'Missing Information', description: `Please fill out your ${field.replace(/([A-Z])/g, ' $1').toLowerCase()}.` });
+                       return false;
+                  }
+              }
+              return true;
+          case 5:
+              const familyFields = ['familyType', 'familyValues', 'fatherOccupation', 'motherOccupation', 'siblingsCount'];
+               for (const field of familyFields) {
+                   if (!formData[field as keyof FormData]) {
+                       toast({ variant: 'destructive', title: 'Missing Information', description: `Please fill out your ${field.replace(/([A-Z])/g, ' $1').toLowerCase()}.` });
+                       return false;
+                  }
+              }
+              return true;
+          default:
+              return true;
+      }
+  }
+
   const handleNext = () => {
-    if (currentStep === 1 && (!age || isUnderage)) {
+    if (!validateStep()) {
         return;
     }
     if (currentStep < steps.length) {
       setCurrentStep(currentStep + 1);
     } else {
+      toast({ title: 'Onboarding Complete!', description: 'Welcome to Jodawn!'});
       router.push('/home');
     }
   };
@@ -619,6 +712,7 @@ export default function OnboardingPage() {
   };
 
   const bgImage = PlaceHolderImages.find(img => img.id === 'user-3');
+  const isNextDisabled = currentStep === 1 && (!age || isUnderage);
 
   return (
     <div className="relative flex flex-col min-h-screen bg-[#1A1A1A] text-white font-sans">
@@ -644,18 +738,18 @@ export default function OnboardingPage() {
       
       <div className="flex-1 flex flex-col justify-between p-6 z-10">
         <div className="w-full h-full flex flex-col">
-            {currentStep === 1 && <AgeValidationStep onDateSelect={handleDateSelect} date={date} age={age} />}
-            {currentStep === 2 && <ProfileCreationStep photo={photo} setPhoto={setPhoto} />}
-            {currentStep === 3 && <PersonalDetailsStep community={community} onCommunityChange={setCommunity} country={country} onCountryChange={handleCountryChange} location={location} onLocationChange={setLocation} />}
-            {currentStep === 4 && <ProfessionalDetailsStep />}
-            {currentStep === 5 && <FamilyDetailsStep />}
+            {currentStep === 1 && <AgeValidationStep onDateSelect={handleDateSelect} date={formData.dob} age={age} />}
+            {currentStep === 2 && <ProfileCreationStep formData={formData} setFormData={setFormData} onPhotoUpload={handlePhotoUpload} onPhotoRemove={handlePhotoRemove} />}
+            {currentStep === 3 && <PersonalDetailsStep formData={formData} setFormData={setFormData} />}
+            {currentStep === 4 && <ProfessionalDetailsStep formData={formData} setFormData={setFormData} />}
+            {currentStep === 5 && <FamilyDetailsStep formData={formData} setFormData={setFormData} />}
         </div>
 
         <div className="w-full max-w-sm flex flex-col items-center mt-8 mx-auto z-10 pb-4">
           <Button
             className="w-full h-12 rounded-full bg-[#EF4444] hover:bg-red-600 text-base font-semibold shadow-lg disabled:bg-gray-500 disabled:opacity-70"
             onClick={handleNext}
-            disabled={currentStep === 1 && (!age || isUnderage)}
+            disabled={isNextDisabled}
           >
             {currentStep === steps.length ? 'Finish' : `Next (${currentStep}/${steps.length})`}
           </Button>

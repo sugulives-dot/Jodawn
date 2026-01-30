@@ -8,8 +8,9 @@ import { profiles } from '@/lib/data';
 import { useRouter, useParams } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+import { useState } from 'react';
 
-const messages = [
+const initialMessages = [
     { id: 1, sender: 'other', text: 'Hey, how are you?' },
     { id: 2, sender: 'me', text: 'I am good, thanks! How about you?' },
     { id: 3, sender: 'other', text: 'Doing great. Saw your profile, we have a lot in common.' },
@@ -22,12 +23,38 @@ export default function ChatPage() {
   const userId = params.id as string;
   
   const user = profiles.find(p => p.uid === userId);
+  
+  const [messages, setMessages] = useState(initialMessages);
+  const [newMessage, setNewMessage] = useState('');
 
   if (!user) {
     return (
       <div className="flex items-center justify-center min-h-screen">User not found</div>
     );
   }
+
+  const handleSendMessage = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newMessage.trim() === '') return;
+
+    const messageToSend = {
+      id: messages.length + 1,
+      sender: 'me',
+      text: newMessage.trim(),
+    };
+
+    setMessages([...messages, messageToSend]);
+    setNewMessage('');
+
+    // Simulate a reply
+    setTimeout(() => {
+        setMessages(prev => [...prev, {
+            id: prev.length + 1,
+            sender: 'other',
+            text: 'That sounds interesting! Tell me more.'
+        }]);
+    }, 1000);
+  };
 
   return (
     <div className="flex flex-col h-screen bg-transparent">
@@ -69,8 +96,13 @@ export default function ChatPage() {
       </main>
       
       <footer className="p-4 border-t sticky bottom-0 bg-card">
-        <form className="flex items-center gap-2">
-          <Input placeholder="Type a message..." className="flex-1" />
+        <form className="flex items-center gap-2" onSubmit={handleSendMessage}>
+          <Input 
+            placeholder="Type a message..." 
+            className="flex-1"
+            value={newMessage}
+            onChange={(e) => setNewMessage(e.target.value)}
+          />
           <Button size="icon" type="submit">
             <Send />
           </Button>

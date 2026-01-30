@@ -20,6 +20,7 @@ import Image from 'next/image';
 import BottomNav from '@/components/shared/BottomNav';
 import { useToast } from '@/hooks/use-toast';
 import { optimizeImage } from '@/lib/utils';
+import { Textarea } from '@/components/ui/textarea';
 
 
 const DetailItem = ({ label, value }: { label: string, value: string | number | undefined }) => (
@@ -31,21 +32,24 @@ const DetailItem = ({ label, value }: { label: string, value: string | number | 
 
 export default function ProfilePage() {
   const [user, setUser] = React.useState<User>(currentUser);
-  const [photos, setPhotos] = React.useState<string[]>(currentUser.photos);
+  const [isEditingBio, setIsEditingBio] = React.useState(false);
+  const [isEditingInterests, setIsEditingInterests] = React.useState(false);
+  const [tempBio, setTempBio] = React.useState(currentUser.bio);
+  const [tempInterests, setTempInterests] = React.useState(currentUser.interests.join(', '));
   const profileCompletion = 80;
   const { toast } = useToast();
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
     setUser(prev => ({ ...prev, [id]: value }));
-  }
+  };
 
   const handleSwitchChange = (id: keyof User) => (checked: boolean) => {
     setUser(prev => ({ ...prev, [id]: checked }));
-  }
+  };
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (photos.length >= 3) {
+    if (user.photos.length >= 3) {
       toast({
         variant: "destructive",
         title: "Maximum photos reached",
@@ -65,7 +69,8 @@ export default function ProfilePage() {
       }
       try {
           const optimizedImage = await optimizeImage(file, 1);
-          setPhotos(prev => [...prev, optimizedImage]);
+          setUser(prev => ({...prev, photos: [...prev.photos, optimizedImage]}));
+          toast({title: 'Photo added successfully!'});
       } catch (error) {
           console.error(error);
           toast({
@@ -79,9 +84,33 @@ export default function ProfilePage() {
   };
 
   const handleRemovePhoto = (indexToRemove: number) => {
-    setPhotos(prev => prev.filter((_, index) => index !== indexToRemove));
+    if (user.photos.length <= 1) {
+        toast({variant: 'destructive', title: 'Cannot remove photo', description: 'You must have at least one profile photo.'});
+        return;
+    }
+    setUser(prev => ({...prev, photos: prev.photos.filter((_, index) => index !== indexToRemove)}));
+    toast({title: 'Photo removed.'});
   };
 
+  const handleResetProfile = () => {
+    setUser(currentUser);
+    setTempBio(currentUser.bio);
+    setTempInterests(currentUser.interests.join(', '));
+    toast({title: 'Profile Reset', description: 'Your profile has been reset to its original state.'})
+  }
+  
+  const handleSaveBio = () => {
+      setUser({...user, bio: tempBio});
+      setIsEditingBio(false);
+      toast({title: "Bio updated!"});
+  }
+  
+  const handleSaveInterests = () => {
+      const interestsArray = tempInterests.split(',').map(item => item.trim()).filter(Boolean);
+      setUser({...user, interests: interestsArray});
+      setIsEditingInterests(false);
+      toast({title: "Interests updated!"});
+  }
 
   return (
     <div className="min-h-screen bg-transparent">
@@ -154,7 +183,7 @@ export default function ProfilePage() {
                       className="bg-black/20 rounded-full"
                     >
                       <Avatar className="h-24 w-24 border-4 border-gray-800/50">
-                        <AvatarImage src={photos[0] || user.photos[0]} alt={user.name} data-ai-hint="person photo" />
+                        <AvatarImage src={user.photos[0]} alt={user.name} data-ai-hint="person photo" />
                         <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                       </Avatar>
                     </CircularProgress>
@@ -228,26 +257,49 @@ export default function ProfilePage() {
                 <Card className="shadow-sm">
                   <CardHeader className="flex flex-row items-center justify-between">
                     <CardTitle>About Me</CardTitle>
-                    <Button variant="ghost" size="icon">
+                    <Button variant="ghost" size="icon" onClick={() => { setIsEditingBio(!isEditingBio); setTempBio(user.bio); }}>
                       <Edit className="h-4 w-4" />
                     </Button>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-muted-foreground">{user.bio}</p>
+                    {isEditingBio ? (
+                        <div className="space-y-2">
+                           <Textarea value={tempBio} onChange={(e) => setTempBio(e.target.value)} className="min-h-[100px]" />
+                           <div className="flex justify-end gap-2">
+                               <Button variant="ghost" onClick={() => setIsEditingBio(false)}>Cancel</Button>
+                               <Button onClick={handleSaveBio}>Save</Button>
+                           </div>
+                        </div>
+                    ) : (
+                      <p className="text-muted-foreground">{user.bio}</p>
+                    )}
                   </CardContent>
                 </Card>
 
                 <Card className="shadow-sm">
                   <CardHeader className="flex flex-row items-center justify-between">
                     <CardTitle>Interests/Hobbies</CardTitle>
-                    <Button variant="ghost" size="icon">
+                    <Button variant="ghost" size="icon" onClick={() => { setIsEditingInterests(!isEditingInterests); setTempInterests(user.interests.join(', ')); }}>
                       <Edit className="h-4 w-4" />
                     </Button>
                   </CardHeader>
-                  <CardContent className="flex flex-wrap gap-2">
-                    {user.interests.map(interest => (
-                      <Badge key={interest} variant="secondary">{interest}</Badge>
-                    ))}
+                  <CardContent>
+                    {isEditingInterests ? (
+                         <div className="space-y-2">
+                           <Input value={tempInterests} onChange={(e) => setTempInterests(e.target.value)} placeholder="e.g. Reading, Traveling, Cooking" />
+                           <p className="text-xs text-muted-foreground">Separate interests with a comma.</p>
+                           <div className="flex justify-end gap-2">
+                               <Button variant="ghost" onClick={() => setIsEditingInterests(false)}>Cancel</Button>
+                               <Button onClick={handleSaveInterests}>Save</Button>
+                           </div>
+                        </div>
+                    ) : (
+                      <div className="flex flex-wrap gap-2">
+                        {user.interests.map(interest => (
+                          <Badge key={interest} variant="secondary">{interest}</Badge>
+                        ))}
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
                 
@@ -256,7 +308,7 @@ export default function ProfilePage() {
                     <CardTitle>Photos</CardTitle>
                   </CardHeader>
                   <CardContent className="grid grid-cols-3 gap-2">
-                    {photos.map((photo, index) => (
+                    {user.photos.map((photo, index) => (
                       <div key={index} className="relative aspect-square rounded-lg overflow-hidden group">
                         <Image src={photo} alt={`${user.name} photo ${index + 1}`} fill className="object-cover" data-ai-hint="person photo" />
                         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
@@ -264,7 +316,7 @@ export default function ProfilePage() {
                         </div>
                       </div>
                     ))}
-                    {photos.length < 3 && (
+                    {user.photos.length < 3 && (
                       <label htmlFor="add-photo-input" className="aspect-square rounded-lg border-2 border-dashed border-muted-foreground/50 flex items-center justify-center cursor-pointer hover:bg-accent">
                           <div className="text-center text-muted-foreground">
                               <Plus className="mx-auto h-8 w-8" />
@@ -277,7 +329,7 @@ export default function ProfilePage() {
                 </Card>
 
                 <div className="space-y-2">
-                    <Button variant="outline" className="w-full">Reset Profile</Button>
+                    <Button variant="outline" className="w-full" onClick={handleResetProfile}>Reset Profile</Button>
                     <Button asChild variant="destructive" className="w-full">
                         <Link href="/"><LogOut className="mr-2 h-4 w-4"/> Log Out</Link>
                     </Button>

@@ -44,6 +44,13 @@ export default function UserProfilePage() {
     });
     router.back();
   };
+  
+  const handleLike = () => {
+    toast({
+        title: 'Interest Sent!',
+        description: `You've shown interest in ${user?.name}.`,
+    });
+  };
 
   if (!user) {
     return (
@@ -190,7 +197,7 @@ export default function UserProfilePage() {
           )}
 
           <div className="grid grid-cols-2 gap-4">
-            <Button size="lg" variant="outline" className="w-full text-primary border-primary text-base">
+            <Button size="lg" variant="outline" className="w-full text-primary border-primary text-base" onClick={handleLike}>
                 <Heart className="mr-2 h-5 w-5"/> Like
             </Button>
             <Button size="lg" asChild className="w-full text-base">

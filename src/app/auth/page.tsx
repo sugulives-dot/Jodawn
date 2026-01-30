@@ -7,8 +7,10 @@ import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { JodawnLogo } from '@/components/shared/JodawnLogo';
 import { PasswordInput } from '@/components/ui/password-input';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24px" height="24px" {...props}>
@@ -20,9 +22,69 @@ const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
 )
 
 export default function AuthPage() {
+    const router = useRouter();
+    const { toast } = useToast();
     const searchParams = useSearchParams();
     const defaultTab = searchParams.get('view') || 'signup';
     const bgImage = PlaceHolderImages.find(img => img.id === 'user-3');
+
+    // Sign Up State
+    const [signupEmail, setSignupEmail] = useState('');
+    const [signupPassword, setSignupPassword] = useState('');
+    const [signupConfirmPassword, setSignupConfirmPassword] = useState('');
+
+    // Log In State
+    const [loginEmail, setLoginEmail] = useState('');
+    const [loginPassword, setLoginPassword] = useState('');
+
+    const handleGoogleAuth = () => {
+        // Mock navigation for Google Auth
+        router.push('/home');
+    };
+
+    const handleSignupSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if (signupPassword !== signupConfirmPassword) {
+            toast({
+                variant: 'destructive',
+                title: 'Passwords do not match',
+                description: 'Please re-enter your password.',
+            });
+            return;
+        }
+        if (!signupEmail || !signupPassword) {
+            toast({
+                variant: 'destructive',
+                title: 'Missing fields',
+                description: 'Please fill in all fields to sign up.',
+            });
+            return;
+        }
+        // Mock successful signup
+        toast({
+            title: 'Account Created!',
+            description: "You're now being redirected to the onboarding.",
+        });
+        router.push('/onboarding');
+    };
+
+    const handleLoginSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if (!loginEmail || !loginPassword) {
+             toast({
+                variant: 'destructive',
+                title: 'Missing fields',
+                description: 'Please enter your email and password.',
+            });
+            return;
+        }
+        // Mock successful login
+        toast({
+            title: 'Logged In!',
+            description: "Welcome back! We're glad to see you.",
+        });
+        router.push('/home');
+    };
 
     return (
         <div className="relative flex flex-col min-h-screen bg-transparent font-sans">
@@ -56,24 +118,24 @@ export default function AuthPage() {
                             <TabsTrigger value="login" className="data-[state=active]:border-b-2 data-[state=active]:border-[#EF4444] data-[state=active]:text-white rounded-none bg-transparent text-gray-400 data-[state=active]:shadow-none pb-2 text-base">Log In</TabsTrigger>
                         </TabsList>
                         <TabsContent value="signup">
-                            <form className="grid gap-4">
+                            <form className="grid gap-4" onSubmit={handleSignupSubmit}>
                                 <div className="grid gap-2">
-                                    <Input id="email-signup" type="email" placeholder="Email" required className="bg-[#1A1A1A] border-gray-600 h-12 rounded-lg placeholder:text-gray-400" />
+                                    <Input id="email-signup" type="email" placeholder="Email" required className="bg-[#1A1A1A] border-gray-600 h-12 rounded-lg placeholder:text-gray-400" value={signupEmail} onChange={(e) => setSignupEmail(e.target.value)} />
                                 </div>
                                 <div className="grid gap-2">
-                                    <PasswordInput id="password-signup" placeholder="Password" required className="bg-[#1A1A1A] border-gray-600 h-12 rounded-lg placeholder:text-gray-400" />
+                                    <PasswordInput id="password-signup" placeholder="Password" required className="bg-[#1A1A1A] border-gray-600 h-12 rounded-lg placeholder:text-gray-400" value={signupPassword} onChange={(e) => setSignupPassword(e.target.value)} />
                                 </div>
                                 <div className="grid gap-2">
-                                    <PasswordInput id="confirm-password-signup" placeholder="Confirm Password" required className="bg-[#1A1A1A] border-gray-600 h-12 rounded-lg placeholder:text-gray-400" />
+                                    <PasswordInput id="confirm-password-signup" placeholder="Confirm Password" required className="bg-[#1A1A1A] border-gray-600 h-12 rounded-lg placeholder:text-gray-400" value={signupConfirmPassword} onChange={(e) => setSignupConfirmPassword(e.target.value)} />
                                 </div>
                                 <div className="flex items-center justify-center my-2 text-sm text-gray-400">
                                     or sign up using
-                                    <Button variant="ghost" size="icon" className="ml-2">
+                                    <Button variant="ghost" size="icon" className="ml-2" type="button" onClick={handleGoogleAuth}>
                                         <GoogleIcon />
                                     </Button>
                                 </div>
-                                <Button asChild type="submit" className="w-full bg-[#EF4444] hover:bg-red-600 text-white h-12 rounded-lg text-base">
-                                    <Link href="/onboarding">Create Account</Link>
+                                <Button type="submit" className="w-full bg-[#EF4444] hover:bg-red-600 text-white h-12 rounded-lg text-base">
+                                    Create Account
                                 </Button>
                                 <div className="h-16 flex items-center justify-center">
                                     <p className="text-center text-xs text-gray-400 px-4">
@@ -83,22 +145,22 @@ export default function AuthPage() {
                             </form>
                         </TabsContent>
                         <TabsContent value="login">
-                           <form className="grid gap-4">
+                           <form className="grid gap-4" onSubmit={handleLoginSubmit}>
                                 <div className="grid gap-2">
-                                    <Input id="email-login" type="email" placeholder="Email" required className="bg-[#1A1A1A] border-gray-600 h-12 rounded-lg placeholder:text-gray-400" />
+                                    <Input id="email-login" type="email" placeholder="Email" required className="bg-[#1A1A1A] border-gray-600 h-12 rounded-lg placeholder:text-gray-400" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} />
                                 </div>
                                 <div className="grid gap-2">
-                                    <PasswordInput id="password-login" placeholder="Password" required className="bg-[#1A1A1A] border-gray-600 h-12 rounded-lg placeholder:text-gray-400" />
+                                    <PasswordInput id="password-login" placeholder="Password" required className="bg-[#1A1A1A] border-gray-600 h-12 rounded-lg placeholder:text-gray-400" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} />
                                 </div>
                                 <div className="h-12" />
                                  <div className="flex items-center justify-center my-2 text-sm text-gray-400">
                                     or log in using
-                                    <Button variant="ghost" size="icon" className="ml-2">
+                                    <Button variant="ghost" size="icon" className="ml-2" type="button" onClick={handleGoogleAuth}>
                                         <GoogleIcon />
                                     </Button>
                                 </div>
-                                <Button asChild type="submit" className="w-full bg-[#EF4444] hover:bg-red-600 text-white h-12 rounded-lg text-base">
-                                    <Link href="/home">Log In</Link>
+                                <Button type="submit" className="w-full bg-[#EF4444] hover:bg-red-600 text-white h-12 rounded-lg text-base">
+                                    Log In
                                 </Button>
                                 <div className="h-16 flex items-center justify-center">
                                     <div className="text-center text-sm">
