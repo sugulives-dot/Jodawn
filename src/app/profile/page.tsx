@@ -68,14 +68,6 @@ export default function ProfilePage() {
     }
     const file = e.target.files?.[0];
     if (file) {
-      if (file.size > 10 * 1024 * 1024) { // 10MB sanity check
-          toast({
-              variant: "destructive",
-              title: "File too large",
-              description: "Please select an image smaller than 10MB.",
-          });
-          return;
-      }
       try {
           const optimizedImage = await optimizeImage(file, 1);
           setUser(prev => ({...prev, photos: [...prev.photos, optimizedImage]}));
@@ -121,15 +113,26 @@ export default function ProfilePage() {
       toast({title: "Interests updated!"});
   }
 
-  const handleIdUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleIdUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
       if (file) {
-          toast({
-              title: "ID Submitted",
-              description: "Your ID is being reviewed. This may take up to 24 hours.",
-          });
-          setVerifyDialogOpen(false);
+          try {
+              await optimizeImage(file, 1);
+              toast({
+                  title: "ID Submitted",
+                  description: "Your ID is being reviewed. This may take up to 24 hours.",
+              });
+              setVerifyDialogOpen(false);
+          } catch (error) {
+              console.error(error);
+              toast({
+                  variant: "destructive",
+                  title: "Image processing failed",
+                  description: "Please try a different image.",
+              });
+          }
       }
+      e.target.value = '';
   }
 
   return (
@@ -244,7 +247,7 @@ export default function ProfilePage() {
                                     Upload ID
                                 </label>
                             </Button>
-                            <input type="file" id="id-upload" className="sr-only" onChange={handleIdUpload} accept="image/*,.pdf"/>
+                            <input type="file" id="id-upload" className="sr-only" onChange={handleIdUpload} accept="image/*"/>
                           </DialogFooter>
                         </DialogContent>
                       </Dialog>
