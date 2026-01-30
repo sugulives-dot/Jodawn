@@ -19,7 +19,7 @@ import type { User } from '@/lib/types';
 import Image from 'next/image';
 import BottomNav from '@/components/shared/BottomNav';
 import { useToast } from '@/hooks/use-toast';
-import { optimizeImage } from '@/lib/utils';
+import { getAgeColor, optimizeImage } from '@/lib/utils';
 import { Textarea } from '@/components/ui/textarea';
 
 
@@ -188,8 +188,9 @@ export default function ProfilePage() {
                       </Avatar>
                     </CircularProgress>
                   <div className="text-center">
-                    <div className="flex items-center justify-center gap-2">
-                      <h1 className="text-2xl font-bold">{user.name}, {user.age}</h1>
+                    <h1 className="text-2xl font-bold">{user.name}</h1>
+                    <div className="flex items-center justify-center gap-2 mt-1">
+                      <span className="font-bold text-lg" style={{ color: getAgeColor(user.age) }}>{user.age}</span>
                       {user.isPhotoVerified && <BadgeCheck className="w-6 h-6 text-blue-500" />}
                     </div>
                     <div className="mt-2">

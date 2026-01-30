@@ -18,6 +18,7 @@ import BottomNav from '@/components/shared/BottomNav';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetFooter } from '@/components/ui/sheet';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { getAgeColor } from '@/lib/utils';
 
 const SearchResultCard = ({ user }: { user: User }) => (
     <Link href={`/profile/${user.uid}`}>
@@ -30,9 +31,12 @@ const SearchResultCard = ({ user }: { user: User }) => (
                   </div>
                 }
             </div>
-            <CardContent className="p-4">
-                <h3 className="font-semibold truncate text-base">{user.name}, {user.age}</h3>
-                <p className="text-sm text-muted-foreground truncate">{user.clanGoza}</p>
+            <CardContent className="p-4 space-y-1">
+                <h3 className="font-semibold truncate text-base">{user.name}</h3>
+                <div className="flex items-baseline gap-2 truncate text-sm">
+                    <span style={{ color: getAgeColor(user.age) }} className="font-bold">{user.age}</span>
+                    <span className="text-muted-foreground">{user.clanGoza}</span>
+                </div>
                 <p className="text-sm text-muted-foreground truncate">{user.locationState}, {user.locationCountry}</p>
             </CardContent>
         </Card>

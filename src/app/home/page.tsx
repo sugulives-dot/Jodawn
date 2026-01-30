@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from 'react';
-import { X, Heart, BadgeCheck, MapPin, Briefcase, Clock, MessageSquare, RefreshCw, Users } from 'lucide-react';
+import { X, Heart, BadgeCheck, MapPin, Clock, MessageSquare, RefreshCw, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
 import * as React from 'react';
 import BottomNav from '@/components/shared/BottomNav';
+import { getAgeColor } from '@/lib/utils';
 
 const ActionCard = ({ icon, title, description, onClick }: { icon: React.ElementType, title: string, description: string, onClick?: () => void }) => (
     <div onClick={onClick} className="cursor-pointer">
@@ -78,16 +79,17 @@ export default function HomePage() {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
                 <CardContent className="absolute bottom-0 left-0 right-0 p-6 text-white">
                   <Link href={`/profile/${currentProfile.uid}`} className="block">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <h2 className="text-2xl font-bold truncate">{currentProfile.name}, {currentProfile.age}</h2>
-                    </div>
+                    <h2 className="text-2xl font-bold truncate">{currentProfile.name}</h2>
                   </Link>
                   <div className="mt-2 space-y-1 text-slate-200">
+                    <div className="flex items-baseline gap-2 truncate text-sm">
+                        <span style={{ color: getAgeColor(currentProfile.age) }} className="font-bold text-lg">{currentProfile.age}</span>
+                        <span className="flex items-center gap-1.5">
+                            <Users className="w-4 h-4 shrink-0" /> {currentProfile.clanGoza}
+                        </span>
+                    </div>
                     <p className="flex items-center gap-1.5 truncate text-sm">
                       <MapPin className="w-4 h-4 shrink-0" /> {currentProfile.locationState}, {currentProfile.locationCountry}
-                    </p>
-                    <p className="flex items-center gap-1.5 truncate text-sm">
-                      <Users className="w-4 h-4 shrink-0" /> {currentProfile.clanGoza}
                     </p>
                     <p className="text-xs flex items-center gap-1.5 truncate">
                       <Clock className="w-4 h-4 shrink-0" /> 

@@ -14,6 +14,7 @@ import Image from 'next/image';
 import { format } from 'date-fns';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
+import { getAgeColor } from '@/lib/utils';
 
 const DetailItem = ({ label, value }: { label: string, value: string | number | undefined }) => (
   <div className="flex justify-between py-2 text-sm border-b border-border/20 last:border-b-0">
@@ -116,8 +117,9 @@ export default function UserProfilePage() {
               <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
             </Avatar>
             <div className="text-center">
-              <div className="flex items-center justify-center gap-2">
-                <h1 className="text-2xl font-bold">{user.name}, {user.age}</h1>
+              <h1 className="text-2xl font-bold">{user.name}</h1>
+              <div className="flex items-center justify-center gap-2 mt-1">
+                <span className="font-bold text-lg" style={{ color: getAgeColor(user.age) }}>{user.age}</span>
                 {user.isPhotoVerified && <BadgeCheck className="w-6 h-6 text-blue-500" />}
               </div>
               <div className="mt-2">

@@ -56,3 +56,16 @@ export function optimizeImage(file: File, maxSizeMB: number = 1): Promise<string
         reader.onerror = reject;
     });
 }
+
+export function getAgeColor(age: number): string {
+  const minAge = 18;
+  const maxAge = 60;
+  // Clamp age between min and max
+  const clampedAge = Math.max(minAge, Math.min(age, maxAge));
+
+  // Map age [18, 60] to hue [120 (green), 0 (red)]
+  const hue = 120 - ((clampedAge - minAge) / (maxAge - minAge)) * 120;
+  
+  // Using 90% saturation and 55% lightness for good visibility on dark background
+  return `hsl(${hue}, 90%, 55%)`;
+}
