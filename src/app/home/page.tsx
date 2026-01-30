@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { X, Heart, BadgeCheck, MapPin, Briefcase, Clock, MessageSquare, RefreshCw, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
-import { profiles } from '@/lib/data';
+import { profiles, currentUser } from '@/lib/data';
 import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
 import * as React from 'react';
@@ -30,6 +30,15 @@ const ActionCard = ({ icon, title, description, onClick }: { icon: React.Element
 export default function HomePage() {
   const [currentIndex, setCurrentIndex] = useState(0);
 
+  const discoverableProfiles = useMemo(() => {
+    return profiles.filter(profile => {
+      if (profile.uid === currentUser.uid) return false;
+      const currentUserSeesProfile = currentUser.interestedIn === profile.gender;
+      const profileSeesCurrentUser = profile.interestedIn === currentUser.gender;
+      return currentUserSeesProfile && profileSeesCurrentUser;
+    });
+  }, []);
+
   const handleInteraction = () => {
     setCurrentIndex((prevIndex) => (prevIndex + 1));
   };
@@ -38,7 +47,7 @@ export default function HomePage() {
     setCurrentIndex(0);
   }
   
-  const currentProfile = profiles[currentIndex];
+  const currentProfile = discoverableProfiles[currentIndex];
 
   return (
     <div className="min-h-screen bg-transparent">

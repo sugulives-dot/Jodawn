@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
 import { useState } from 'react';
-import { profiles } from '@/lib/data';
+import { profiles, currentUser } from '@/lib/data';
 import type { User } from '@/lib/types';
 import Image from 'next/image';
 import { BadgeCheck, Search, X } from 'lucide-react';
@@ -284,6 +284,14 @@ export default function FindMatchPage() {
     );
 
     const filteredProfiles = profiles.filter(user => {
+        if (user.uid === currentUser.uid) return false;
+
+        const currentUserSeesProfile = currentUser.interestedIn === user.gender;
+        const profileSeesCurrentUser = user.interestedIn === currentUser.gender;
+        if (!currentUserSeesProfile || !profileSeesCurrentUser) {
+            return false;
+        }
+
         const searchMatch = !searchQuery || user.name.toLowerCase().includes(searchQuery.toLowerCase());
         const ageMatch = user.age >= appliedFilters.ageRange[0] && user.age <= appliedFilters.ageRange[1];
         const heightMatch = user.heightCm >= appliedFilters.heightRange[0] && user.heightCm <= appliedFilters.heightRange[1];
@@ -295,7 +303,8 @@ export default function FindMatchPage() {
         const locationMatch = appliedFilters.country === 'any' || appliedFilters.country === 'other' || appliedFilters.location === 'any' || user.locationState.toLowerCase().replace(/\s+/g, '-') === appliedFilters.location;
         const qualificationMatch = appliedFilters.qualification === 'any' || user.highestQualification.toLowerCase().replace(/\s/g, '-') === appliedFilters.qualification;
         const employmentMatch = appliedFilters.employment === 'any' || user.employmentStatus.toLowerCase().replace(/\s/g, '-') === appliedFilters.employment;
-        const incomeMatch = appliedFilters.income === 'any' || user.annualIncome === incomes[parseInt(appliedFilters.income) - 1];
+        const incomeValue = incomes[parseInt(appliedFilters.income) - 1];
+        const incomeMatch = appliedFilters.income === 'any' || (incomeValue && user.annualIncome === incomeValue);
 
         return searchMatch && ageMatch && heightMatch && maritalStatusMatch && religionMatch && communityMatch && clanMatch && countryMatch && locationMatch && qualificationMatch && employmentMatch && incomeMatch;
     });

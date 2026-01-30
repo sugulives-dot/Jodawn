@@ -1,12 +1,13 @@
 "use client";
 
+import * as React from 'react';
 import BottomNav from '@/components/shared/BottomNav';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, BadgeCheck, MessageCircle, Heart, MoreVertical, Flag, ShieldX } from 'lucide-react';
-import { profiles } from '@/lib/data';
+import { profiles, currentUser } from '@/lib/data';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
@@ -27,6 +28,16 @@ export default function UserProfilePage() {
   const userId = params.id as string;
   const user = profiles.find(p => p.uid === userId);
   const { toast } = useToast();
+
+  const canViewProfile = React.useMemo(() => {
+    if (!user) return false;
+    // A user can't see their own public profile page via this route. They have /profile
+    if (user.uid === currentUser.uid) return false;
+    
+    const currentUserSeesProfile = currentUser.interestedIn === user.gender;
+    const profileSeesCurrentUser = user.interestedIn === currentUser.gender;
+    return currentUserSeesProfile && profileSeesCurrentUser;
+  }, [user]);
 
   const handleReport = () => {
     toast({
@@ -52,7 +63,7 @@ export default function UserProfilePage() {
     });
   };
 
-  if (!user) {
+  if (!user || !canViewProfile) {
     return (
       <div className="min-h-screen bg-transparent">
          <header className="flex justify-between items-center p-4 bg-[#EF4444] text-white sticky top-0 z-10">
@@ -64,7 +75,7 @@ export default function UserProfilePage() {
         </header>
         <main className="pb-16 pt-4">
           <div className="flex flex-col h-full items-center justify-center">
-            <p>User not found.</p>
+            <p>User not found or you do not have permission to view this profile.</p>
           </div>
         </main>
         <BottomNav />
