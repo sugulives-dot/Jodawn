@@ -49,7 +49,12 @@ const MatchGridItem = ({ user }: { user: User }) => (
 
 
 export default function MatchesPage() {
-  const matchedUsers = profiles.filter(p => currentUser.matches.includes(p.uid));
+  const matchedUsers = currentUser.matches
+    .slice()
+    .reverse()
+    .map(uid => profiles.find(p => p.uid === uid))
+    .filter((p): p is User => Boolean(p));
+    
   const [visibleMatchesCount, setVisibleMatchesCount] = useState(10);
 
   return (
