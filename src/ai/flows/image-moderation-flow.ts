@@ -3,14 +3,14 @@
  * @fileOverview An image moderation AI flow.
  *
  * - moderateImage - A function that handles the image moderation process.
- * - ImageModerationInputSchema - The input type for the moderateImage function.
- * - ImageModerationOutputSchema - The return type for the moderateImage function.
+ * - ImageModerationInput - The input type for the moderateImage function.
+ * - ImageModerationOutput - The return type for the moderateImage function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-export const ImageModerationInputSchema = z.object({
+const ImageModerationInputSchema = z.object({
   imageDataUri: z
     .string()
     .describe(
@@ -19,7 +19,7 @@ export const ImageModerationInputSchema = z.object({
 });
 export type ImageModerationInput = z.infer<typeof ImageModerationInputSchema>;
 
-export const ImageModerationOutputSchema = z.object({
+const ImageModerationOutputSchema = z.object({
   isSafe: z.boolean().describe('Whether the image is considered safe (not AI-generated and not sexually explicit).'),
   isAiGenerated: z.boolean().describe('Whether the image is likely AI-generated.'),
   isSexuallyExplicit: z.boolean().describe('Whether the image contains sexually explicit content.'),
