@@ -29,10 +29,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { moderateImage } from '@/ai/flows/image-moderation-flow';
-import { useUser, useFirebaseApp, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
-import { uploadImage } from '@/firebase/storage';
-import { doc } from 'firebase/firestore';
-import { updateUserProfile } from '@/firebase/firestore/user';
+import { useUser } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 
 
@@ -75,18 +72,10 @@ const ProfileSkeleton = () => (
 
 
 export default function ProfilePage() {
-  const { user: authUser, loading: authLoading } = useUser();
-  const firestore = useFirestore();
-  const app = useFirebaseApp();
-
-  const userDocRef = useMemoFirebase(() => {
-    if (!firestore || !authUser) return null;
-    return doc(firestore, 'users', authUser.uid);
-  }, [firestore, authUser]);
-
-  const { data: userProfile, loading: profileLoading } = useDoc<any>(userDocRef);
-
+  const { user: authUser } = useUser();
+  
   const [user, setUser] = React.useState<User | null>(null);
+  const [loading, setLoading] = React.useState(true);
   
   const [isEditingBio, setIsEditingBio] = React.useState(false);
   const [isEditingInterests, setIsEditingInterests] = React.useState(false);
@@ -96,17 +85,35 @@ export default function ProfilePage() {
   const [isVerifyDialogOpen, setVerifyDialogOpen] = React.useState(false);
 
   React.useEffect(() => {
-    if (userProfile) {
+    const profileJson = localStorage.getItem('jodawn-userProfile');
+    if (profileJson) {
+        const savedProfile = JSON.parse(profileJson);
         const userWithTypeFixes = {
-            ...userProfile,
-            dob: userProfile.dob ? new Date(userProfile.dob) : new Date(),
-            lastActive: userProfile.lastActive ? new Date(userProfile.lastActive) : new Date(),
+            ...savedProfile,
+            dob: savedProfile.dob ? new Date(savedProfile.dob) : new Date(),
+            lastActive: savedProfile.lastActive ? new Date(savedProfile.lastActive) : new Date(),
         } as User;
         setUser(userWithTypeFixes);
         setTempBio(userWithTypeFixes.bio);
         setTempInterests(userWithTypeFixes.interests.join(', '));
     }
-  }, [userProfile]);
+    setLoading(false);
+  }, []);
+
+  const updateProfileInStorage = (updatedData: Partial<User>) => {
+    if (!user) return null;
+    const newProfile = { ...user, ...updatedData };
+    localStorage.setItem('jodawn-userProfile', JSON.stringify(newProfile));
+    
+    // Ensure dates are correctly typed after update
+    const userWithTypeFixes = {
+        ...newProfile,
+        dob: newProfile.dob ? new Date(newProfile.dob) : new Date(),
+        lastActive: newProfile.lastActive ? new Date(newProfile.lastActive) : new Date(),
+    } as User;
+    setUser(userWithTypeFixes);
+    return userWithTypeFixes;
+  };
 
   const profileCompletion = user ? 80 : 0; // This can be calculated more accurately
 
@@ -149,14 +156,10 @@ export default function ProfilePage() {
 
         toast({ title: 'Image approved!', description: 'Optimizing and adding your photo...' });
         const optimizedImage = await optimizeImage(file, 1);
-
-        const filePath = `profile_photos/${authUser.uid}/${file.name}-${Date.now()}`;
-        toast({ title: 'Uploading image...'});
-        const downloadUrl = await uploadImage(app, filePath, optimizedImage);
         
-        const newPhotos = [...user.photos, downloadUrl];
-        updateUserProfile(firestore, authUser.uid, { photos: newPhotos });
-        setUser(prev => prev ? ({...prev, photos: newPhotos}) : null);
+        const newPhotos = [...user.photos, optimizedImage];
+        updateProfileInStorage({ photos: newPhotos });
+        
         toast({title: 'Photo added successfully!'});
     } catch (error) {
         console.error(error);
@@ -175,15 +178,13 @@ export default function ProfilePage() {
         return;
     }
     const newPhotos = user.photos.filter((_, index) => index !== indexToRemove);
-    updateUserProfile(firestore, authUser.uid, { photos: newPhotos });
-    setUser(prev => prev ? ({...prev, photos: newPhotos}) : null);
+    updateProfileInStorage({ photos: newPhotos });
     toast({title: 'Photo removed.'});
   };
   
   const handleSaveBio = () => {
       if (!user || !authUser) return;
-      updateUserProfile(firestore, authUser.uid, { bio: tempBio });
-      setUser({...user, bio: tempBio});
+      updateProfileInStorage({ bio: tempBio });
       setIsEditingBio(false);
       toast({title: "Bio updated!"});
   }
@@ -191,8 +192,7 @@ export default function ProfilePage() {
   const handleSaveInterests = () => {
       if (!user || !authUser) return;
       const interestsArray = tempInterests.split(',').map(item => item.trim()).filter(Boolean);
-      updateUserProfile(firestore, authUser.uid, { interests: interestsArray });
-      setUser({...user, interests: interestsArray});
+      updateProfileInStorage({ interests: interestsArray });
       setIsEditingInterests(false);
       toast({title: "Interests updated!"});
   }
@@ -223,9 +223,7 @@ export default function ProfilePage() {
               return;
           }
 
-          const optimizedImage = await optimizeImage(file, 1);
-          const filePath = `verification_ids/${authUser.uid}/${file.name}-${Date.now()}`;
-          await uploadImage(app, filePath, optimizedImage);
+          await optimizeImage(file, 1);
 
           toast({
               title: "ID Submitted",
@@ -242,8 +240,6 @@ export default function ProfilePage() {
       }
   }
   
-  const isLoading = authLoading || profileLoading;
-
   return (
     <div className="min-h-screen bg-transparent">
         <header className="flex justify-between items-center p-4 bg-[#EF4444] text-white sticky top-0 z-10">
@@ -304,7 +300,7 @@ export default function ProfilePage() {
             </Sheet>
         </header>
         <main className="pb-16 pt-4">
-            {isLoading ? <ProfileSkeleton /> : !user ? <div className="text-center">User not found.</div> : (
+            {loading ? <ProfileSkeleton /> : !user ? <div className="text-center p-8">No profile found. Please complete onboarding. <Button asChild variant="link"><Link href="/onboarding">Go to Onboarding</Link></Button></div> : (
             <div className="px-4 space-y-6">
                 <div className="flex flex-col items-center space-y-4">
                     <CircularProgress

@@ -14,9 +14,7 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
 import { moderateImage } from '@/ai/flows/image-moderation-flow';
-import { useUser, useFirebaseApp, useFirestore } from '@/firebase';
-import { uploadImage } from '@/firebase/storage';
-import { saveUserProfile } from '@/firebase/firestore/user';
+import { useUser } from '@/firebase';
 
 const steps = [
   { id: 1, title: 'Age Validation' },
@@ -159,7 +157,6 @@ const FemaleSymbol = (props: React.SVGProps<SVGSVGElement>) => (
 const ProfileCreationStep = ({ formData, setFormData, onPhotoUpload, onPhotoRemove }: { formData: FormData; setFormData: (data: FormData) => void; onPhotoUpload: (url: string) => void; onPhotoRemove: (index: number) => void; }) => {
     const { toast } = useToast();
     const { user: authUser } = useUser();
-    const app = useFirebaseApp();
 
     const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -199,10 +196,7 @@ const ProfileCreationStep = ({ formData, setFormData, onPhotoUpload, onPhotoRemo
             toast({ title: 'Image approved!', description: 'Optimizing and adding your photo...' });
             const optimizedImage = await optimizeImage(file, 1);
             
-            const filePath = `profile_photos/${authUser.uid}/${file.name}-${Date.now()}`;
-            toast({ title: 'Uploading image...'});
-            const downloadUrl = await uploadImage(app, filePath, optimizedImage);
-            onPhotoUpload(downloadUrl);
+            onPhotoUpload(optimizedImage);
             toast({ title: 'Photo added successfully!' });
         } catch (error) {
             console.error(error);
@@ -642,7 +636,6 @@ export default function OnboardingPage() {
   const router = useRouter();
   const { toast } = useToast();
   const { user: authUser } = useUser();
-  const firestore = useFirestore();
 
   const [formData, setFormData] = useState<FormData>(initialFormData);
   const [age, setAge] = useState<number | null>(null);
@@ -766,7 +759,7 @@ export default function OnboardingPage() {
         matches: [],
       };
       
-      saveUserProfile(firestore, authUser.uid, userProfileData);
+      localStorage.setItem('jodawn-userProfile', JSON.stringify(userProfileData));
       toast({ title: 'Onboarding Complete!', description: 'Welcome to Jodawn!'});
       router.push('/home');
     }
