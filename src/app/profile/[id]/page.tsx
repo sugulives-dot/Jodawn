@@ -14,7 +14,7 @@ import Image from 'next/image';
 import { format } from 'date-fns';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
-import { cn } from '@/lib/utils';
+import { cn, toProperCase } from '@/lib/utils';
 
 const DetailItem = ({ label, value }: { label: string, value: string | number | undefined }) => (
   <div className="flex justify-between py-2 text-sm border-b border-border/20 last:border-b-0">
@@ -84,6 +84,8 @@ export default function UserProfilePage() {
     );
   }
 
+  const isMatch = currentUser.matches.includes(user.uid);
+
   return (
     <div className="min-h-screen bg-transparent">
         <header className="flex justify-between items-center p-4 bg-[#EF4444] text-white sticky top-0 z-10">
@@ -151,29 +153,29 @@ export default function UserProfilePage() {
             <CardHeader><CardTitle>Personal Details</CardTitle></CardHeader>
             <CardContent className="p-0 px-6 pb-4">
               <DetailItem label="Date of Birth" value={format(user.dob, 'MMM dd, yyyy')} />
-              <DetailItem label="Gender" value={user.gender} />
-              <DetailItem label="Interested In" value={user.interestedIn} />
+              <DetailItem label="Gender" value={toProperCase(user.gender)} />
+              <DetailItem label="Interested In" value={toProperCase(user.interestedIn)} />
             </CardContent>
           </Card>
 
           <Card className="shadow-sm">
             <CardHeader><CardTitle>Basic Info</CardTitle></CardHeader>
             <CardContent className="p-0 px-6 pb-4">
-              <DetailItem label="Marital Status" value={user.maritalStatus} />
-              <DetailItem label="Community" value={user.community} />
-              <DetailItem label="Clan (Goza)" value={user.clanGoza} />
-              <DetailItem label="Religion" value={user.religion} />
+              <DetailItem label="Marital Status" value={toProperCase(user.maritalStatus)} />
+              <DetailItem label="Community" value={toProperCase(user.community)} />
+              <DetailItem label="Clan (Goza)" value={toProperCase(user.clanGoza)} />
+              <DetailItem label="Religion" value={toProperCase(user.religion)} />
               <DetailItem label="Height" value={`${user.heightCm} cm`} />
-              <DetailItem label="Location" value={`${user.locationState}, ${user.locationCountry}`} />
+              <DetailItem label="Location" value={`${toProperCase(user.locationState)}, ${toProperCase(user.locationCountry)}`} />
             </CardContent>
           </Card>
 
           <Card className="shadow-sm">
             <CardHeader><CardTitle>Professional Info</CardTitle></CardHeader>
             <CardContent className="p-0 px-6 pb-4">
-              <DetailItem label="Highest Qualification" value={user.highestQualification} />
-              <DetailItem label="Employment Status" value={user.employmentStatus} />
-              <DetailItem label="Industry" value={user.industry} />
+              <DetailItem label="Highest Qualification" value={toProperCase(user.highestQualification)} />
+              <DetailItem label="Employment Status" value={toProperCase(user.employmentStatus)} />
+              <DetailItem label="Industry" value={toProperCase(user.industry)} />
               <DetailItem label="Annual Income" value={user.annualIncome} />
             </CardContent>
           </Card>
@@ -181,10 +183,10 @@ export default function UserProfilePage() {
           <Card className="shadow-sm">
             <CardHeader><CardTitle>Family Info</CardTitle></CardHeader>
             <CardContent className="p-0 px-6 pb-4">
-              <DetailItem label="Family Type" value={user.familyType} />
-              <DetailItem label="Family Values" value={user.familyValues} />
-              <DetailItem label="Father's Occupation" value={user.fatherOccupation} />
-              <DetailItem label="Mother's Occupation" value={user.motherOccupation} />
+              <DetailItem label="Family Type" value={toProperCase(user.familyType)} />
+              <DetailItem label="Family Values" value={toProperCase(user.familyValues)} />
+              <DetailItem label="Father's Occupation" value={toProperCase(user.fatherOccupation)} />
+              <DetailItem label="Mother's Occupation" value={toProperCase(user.motherOccupation)} />
               <DetailItem label="Siblings" value={user.siblingsCount} />
             </CardContent>
           </Card>
@@ -204,15 +206,18 @@ export default function UserProfilePage() {
              </Card>
           )}
 
-          <div className="grid grid-cols-2 gap-4">
-            <Button size="lg" variant="outline" className="w-full text-primary border-primary text-base" onClick={handleLike}>
-                <Heart className="mr-2 h-5 w-5"/> Like
-            </Button>
-            <Button size="lg" asChild className="w-full text-base">
-                <Link href={`/chat/${user.uid}`}>
-                    <MessageCircle className="mr-2 h-5 w-5" /> Message
-                </Link>
-            </Button>
+          <div className="grid grid-cols-1 gap-4">
+            {isMatch ? (
+                <Button size="lg" asChild className="w-full text-base">
+                    <Link href={`/chat/${user.uid}`}>
+                        <MessageCircle className="mr-2 h-5 w-5" /> Message
+                    </Link>
+                </Button>
+            ) : (
+                <Button size="lg" variant="outline" className="w-full text-primary border-primary text-base" onClick={handleLike}>
+                    <Heart className="mr-2 h-5 w-5"/> Like
+                </Button>
+            )}
           </div>
         </div>
       </main>
