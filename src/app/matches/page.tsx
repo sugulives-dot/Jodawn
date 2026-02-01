@@ -11,7 +11,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
 import Image from 'next/image';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 
 const MatchListItem = ({ user }: { user: User }) => (
@@ -49,11 +49,11 @@ const MatchGridItem = ({ user }: { user: User }) => (
 
 
 export default function MatchesPage() {
-  const matchedUsers = currentUser.matches
+  const matchedUsers = useMemo(() => currentUser.matches
     .slice()
     .reverse()
     .map(uid => profiles.find(p => p.uid === uid))
-    .filter((p): p is User => Boolean(p));
+    .filter((p): p is User => Boolean(p)), []);
     
   const [visibleMatchesCount, setVisibleMatchesCount] = useState(10);
 

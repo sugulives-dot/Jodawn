@@ -7,7 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { profiles, currentUser } from '@/lib/data';
 import type { User } from '@/lib/types';
 import Image from 'next/image';
@@ -73,6 +73,54 @@ const initialFilters = {
     income: 'any',
 };
 
+// Data for dropdowns, similar to onboarding
+const maritalStatuses = ["Never Married", "Divorced", "Widowed"];
+const religions = ["Atheist", "Buddhist", "Christian", "Hindu", "Muslim", "Other"];
+const communities = ["Chakma", "Tongchangya", "Other"];
+const qualifications = ["Below Class X", "Class X", "Class XII", "Diploma", "Graduate", "Postgraduate", "Doctorate"];
+const employmentStatuses = ["Private", "Government", "Self-employed", "Businessman", "Agriculture", "NGO", "Unemployed"];
+const incomes = ["Below 5,00,000", "5,00,000 - 10,00,000", "10,00,000 - 25,00,000", "Above 25,00,000"];
+
+const chakmaGozas = [
+    "Anghu", "Baburo", "Boga", "Bongsha", "Borbo", "Borcheg", "Bungo", "Chekkaba",
+    "Dhachchye", "Dhammei", "Fema", "Hambey", "Hedoga", "Hengye", "Hoia", "Hudugo",
+    "Hurohuttey", "Lakshar", "Larma", "Lebha", "Mhuleema", "Pedangsiri", "Pedugo",
+    "Phaksa", "Pheedungsa", "Pittingye", "Pua", "Pungo", "Rangya", "Sadong",
+    "Sagei", "Teyeh", "Tonnye", "Uchchari", "Other"
+];
+const tongchangyaGozas = ["Angya", "Daingnya", "Karwa", "Langbasa", "Melong", "Mongla", "Mua", "Other"];
+
+const countries = [
+    {value: "india", label: "India"},
+    {value: "bangladesh", label: "Bangladesh"},
+    {value: "myanmar", label: "Myanmar"},
+    {value: "japan", label: "Japan"},
+    {value: "south-korea", label: "South Korea"},
+    {value: "malaysia", label: "Malaysia"},
+    {value: "uae", label: "United Arab Emirates"},
+    {value: "usa", label: "USA"},
+    {value: "canada", "label": "Canada"},
+    {value: "australia", label: "Australia"},
+    {value: "uk", label: "United Kingdom"},
+    {value: "other", label: "Other"}
+];
+
+const locationsByCountry: Record<string, string[]> = {
+    india: ["New Delhi", "Mizoram", "Tripura", "Arunachal Pradesh", "Assam", "West Bengal", "Other"],
+    bangladesh: [
+        "Bandarban", "Chittagong", "Cox's Bazar", "Dhaka", "Dighinala", 
+        "Juraichhari", "Kaptai", "Khagrachari", "Rangamati", "Sylhet", "Other"
+    ],
+    myanmar: ["Rakhine State", "Yangon", "Other"],
+    japan: ["Tokyo", "Other"],
+    "south-korea": ["Seoul", "Other"],
+    malaysia: ["Kuala Lumpur", "Other"],
+    uae: ["Dubai", "Abu Dhabi", "Other"],
+    usa: ["New York", "California", "Texas", "Florida", "Other"],
+    canada: ["Toronto", "Vancouver", "Calgary", "Other"],
+    australia: ["Sydney", "Melbourne", "Perth", "Other"],
+    uk: ["London", "Manchester", "Birmingham", "Other"],
+};
 
 export default function FindMatchPage() {
     const [searchQuery, setSearchQuery] = useState("");
@@ -80,56 +128,6 @@ export default function FindMatchPage() {
     const [appliedFilters, setAppliedFilters] = useState(initialFilters);
     const [sheetFilters, setSheetFilters] = useState(initialFilters);
     const [isSheetOpen, setIsSheetOpen] = useState(false);
-
-
-    // Data for dropdowns, similar to onboarding
-    const maritalStatuses = ["Never Married", "Divorced", "Widowed"];
-    const religions = ["Atheist", "Buddhist", "Christian", "Hindu", "Muslim", "Other"];
-    const communities = ["Chakma", "Tongchangya", "Other"];
-    const qualifications = ["Below Class X", "Class X", "Class XII", "Diploma", "Graduate", "Postgraduate", "Doctorate"];
-    const employmentStatuses = ["Private", "Government", "Self-employed", "Businessman", "Agriculture", "NGO", "Unemployed"];
-    const incomes = ["Below 5,00,000", "5,00,000 - 10,00,000", "10,00,000 - 25,00,000", "Above 25,00,000"];
-
-    const chakmaGozas = [
-        "Anghu", "Baburo", "Boga", "Bongsha", "Borbo", "Borcheg", "Bungo", "Chekkaba",
-        "Dhachchye", "Dhammei", "Fema", "Hambey", "Hedoga", "Hengye", "Hoia", "Hudugo",
-        "Hurohuttey", "Lakshar", "Larma", "Lebha", "Mhuleema", "Pedangsiri", "Pedugo",
-        "Phaksa", "Pheedungsa", "Pittingye", "Pua", "Pungo", "Rangya", "Sadong",
-        "Sagei", "Teyeh", "Tonnye", "Uchchari", "Other"
-    ];
-    const tongchangyaGozas = ["Angya", "Daingnya", "Karwa", "Langbasa", "Melong", "Mongla", "Mua", "Other"];
-    
-    const countries = [
-        {value: "india", label: "India"},
-        {value: "bangladesh", label: "Bangladesh"},
-        {value: "myanmar", label: "Myanmar"},
-        {value: "japan", label: "Japan"},
-        {value: "south-korea", label: "South Korea"},
-        {value: "malaysia", label: "Malaysia"},
-        {value: "uae", label: "United Arab Emirates"},
-        {value: "usa", label: "USA"},
-        {value: "canada", "label": "Canada"},
-        {value: "australia", label: "Australia"},
-        {value: "uk", label: "United Kingdom"},
-        {value: "other", label: "Other"}
-    ];
-
-    const locationsByCountry: Record<string, string[]> = {
-        india: ["New Delhi", "Mizoram", "Tripura", "Arunachal Pradesh", "Assam", "West Bengal", "Other"],
-        bangladesh: [
-            "Bandarban", "Chittagong", "Cox's Bazar", "Dhaka", "Dighinala", 
-            "Juraichhari", "Kaptai", "Khagrachari", "Rangamati", "Sylhet", "Other"
-        ],
-        myanmar: ["Rakhine State", "Yangon", "Other"],
-        japan: ["Tokyo", "Other"],
-        "south-korea": ["Seoul", "Other"],
-        malaysia: ["Kuala Lumpur", "Other"],
-        uae: ["Dubai", "Abu Dhabi", "Other"],
-        usa: ["New York", "California", "Texas", "Florida", "Other"],
-        canada: ["Toronto", "Vancouver", "Calgary", "Other"],
-        australia: ["Sydney", "Melbourne", "Perth", "Other"],
-        uk: ["London", "Manchester", "Birmingham", "Other"],
-    };
     
     const handleSheetOpenChange = (open: boolean) => {
         if (open) {
@@ -287,7 +285,7 @@ export default function FindMatchPage() {
         </Accordion>
     );
 
-    const filteredProfiles = profiles.filter(user => {
+    const filteredProfiles = useMemo(() => profiles.filter(user => {
         if (user.uid === currentUser.uid) return false;
 
         const currentUserSeesProfile = currentUser.interestedIn === user.gender;
@@ -311,7 +309,7 @@ export default function FindMatchPage() {
         const incomeMatch = appliedFilters.income === 'any' || (incomeValue && user.annualIncome === incomeValue);
 
         return searchMatch && ageMatch && heightMatch && maritalStatusMatch && religionMatch && communityMatch && clanMatch && countryMatch && locationMatch && qualificationMatch && employmentMatch && incomeMatch;
-    });
+    }), [searchQuery, appliedFilters]);
 
     return (
       <div className="min-h-screen bg-transparent">
