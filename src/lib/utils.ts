@@ -69,3 +69,12 @@ export function getAgeColor(age: number): string {
   // Using 90% saturation and 55% lightness for good visibility on dark background
   return `hsl(${hue}, 90%, 55%)`;
 }
+
+export function toProperCase(str: string | undefined): string {
+    if (!str) return '';
+    return str
+        .replace(/-/g, ' ')
+        .split(' ')
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ');
+}

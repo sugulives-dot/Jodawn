@@ -18,7 +18,7 @@ import type { User } from '@/lib/types';
 import Image from 'next/image';
 import BottomNav from '@/components/shared/BottomNav';
 import { useToast } from '@/hooks/use-toast';
-import { cn, optimizeImage } from '@/lib/utils';
+import { cn, optimizeImage, toProperCase } from '@/lib/utils';
 import { Textarea } from '@/components/ui/textarea';
 import {
   Dialog,
@@ -367,8 +367,8 @@ export default function ProfilePage() {
                   </CardHeader>
                   <CardContent className="p-0 px-6 pb-4">
                     <DetailItem label="Date of Birth" value={format(user.dob, 'MMM dd, yyyy')} />
-                    <DetailItem label="Gender" value={user.gender} />
-                    <DetailItem label="Interested In" value={user.interestedIn} />
+                    <DetailItem label="Gender" value={toProperCase(user.gender)} />
+                    <DetailItem label="Interested In" value={toProperCase(user.interestedIn)} />
                   </CardContent>
                 </Card>
                 
@@ -377,12 +377,12 @@ export default function ProfilePage() {
                     <CardTitle>Basic Info</CardTitle>
                   </CardHeader>
                   <CardContent className="p-0 px-6 pb-4">
-                    <DetailItem label="Marital Status" value={user.maritalStatus} />
-                    <DetailItem label="Community" value={user.community} />
-                    <DetailItem label="Clan (Goza)" value={user.clanGoza} />
-                    <DetailItem label="Religion" value={user.religion} />
+                    <DetailItem label="Marital Status" value={toProperCase(user.maritalStatus)} />
+                    <DetailItem label="Community" value={toProperCase(user.community)} />
+                    <DetailItem label="Clan (Goza)" value={toProperCase(user.clanGoza)} />
+                    <DetailItem label="Religion" value={toProperCase(user.religion)} />
                     <DetailItem label="Height" value={`${user.heightCm} cm`} />
-                    <DetailItem label="Location" value={`${user.locationState}, ${user.locationCountry}`} />
+                    <DetailItem label="Location" value={`${toProperCase(user.locationState)}, ${toProperCase(user.locationCountry)}`} />
                   </CardContent>
                 </Card>
 
@@ -391,9 +391,9 @@ export default function ProfilePage() {
                     <CardTitle>Professional Info</CardTitle>
                   </CardHeader>
                   <CardContent className="p-0 px-6 pb-4">
-                    <DetailItem label="Highest Qualification" value={user.highestQualification} />
-                    <DetailItem label="Employment Status" value={user.employmentStatus} />
-                    <DetailItem label="Industry" value={user.industry} />
+                    <DetailItem label="Highest Qualification" value={toProperCase(user.highestQualification)} />
+                    <DetailItem label="Employment Status" value={toProperCase(user.employmentStatus)} />
+                    <DetailItem label="Industry" value={toProperCase(user.industry)} />
                     <DetailItem label="Annual Income" value={user.annualIncome} />
                   </CardContent>
                 </Card>
@@ -403,10 +403,10 @@ export default function ProfilePage() {
                     <CardTitle>Family Info</CardTitle>
                   </CardHeader>
                   <CardContent className="p-0 px-6 pb-4">
-                    <DetailItem label="Family Type" value={user.familyType} />
-                    <DetailItem label="Family Values" value={user.familyValues} />
-                    <DetailItem label="Father's Occupation" value={user.fatherOccupation} />
-                    <DetailItem label="Mother's Occupation" value={user.motherOccupation} />
+                    <DetailItem label="Family Type" value={toProperCase(user.familyType)} />
+                    <DetailItem label="Family Values" value={toProperCase(user.familyValues)} />
+                    <DetailItem label="Father's Occupation" value={toProperCase(user.fatherOccupation)} />
+                    <DetailItem label="Mother's Occupation" value={toProperCase(user.motherOccupation)} />
                     <DetailItem label="Siblings" value={user.siblingsCount} />
                   </CardContent>
                 </Card>
