@@ -4,15 +4,11 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Edit, LogOut, BadgeCheck, Menu, Plus, Trash2, Upload, Loader2 } from 'lucide-react';
+import { Edit, LogOut, BadgeCheck, Plus, Trash2, Upload } from 'lucide-react';
 import Link from 'next/link';
 import { format } from 'date-fns';
 import { CircularProgress } from '@/components/ui/circular-progress';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
-import { Separator } from '@/components/ui/separator';
 import * as React from 'react';
 import type { User } from '@/lib/types';
 import Image from 'next/image';
@@ -36,7 +32,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 const DetailItem = ({ label, value }: { label: string, value: string | number | undefined }) => (
   <div className="flex justify-between py-2 text-sm border-b border-border/20 last:border-b-0">
     <span className="text-muted-foreground">{label}</span>
-    <span className="font-medium text-right truncate">{value}</span>
+    <span className="font-medium text-right truncate">{value ? toProperCase(String(value)) : ''}</span>
   </div>
 );
 
@@ -116,12 +112,6 @@ export default function ProfilePage() {
   };
 
   const profileCompletion = user ? 80 : 0; // This can be calculated more accurately
-
-  const handleSwitchChange = (id: keyof User) => (checked: boolean) => {
-    if(user){
-      setUser({ ...user, [id]: checked });
-    }
-  };
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -245,59 +235,7 @@ export default function ProfilePage() {
         <header className="flex justify-between items-center p-4 bg-[#EF4444] text-white sticky top-0 z-10">
             <div className="w-10"></div>
             <h1 className="text-xl font-bold text-center flex-1 uppercase tracking-wide">My Profile</h1>
-            <Sheet>
-                <SheetTrigger asChild>
-                    <Button variant="ghost" size="icon" className="hover:bg-white/10">
-                        <Menu />
-                    </Button>
-                </SheetTrigger>
-                <SheetContent>
-                    <SheetHeader>
-                        <SheetTitle>Admin Options</SheetTitle>
-                    </SheetHeader>
-                    {user && <div className="space-y-4 py-4">
-                        <p className="text-sm text-muted-foreground">For debugging purpose only. Changes are not saved.</p>
-                        <Separator />
-                        <div className="flex items-center justify-between">
-                            <Label htmlFor="isPhotoVerified">Verification Status</Label>
-                            <Switch id="isPhotoVerified" checked={user.isPhotoVerified} onCheckedChange={handleSwitchChange('isPhotoVerified')} />
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="name">Name</Label>
-                          <Input id="name" value={user.name} onChange={(e) => setUser({...user, name: e.target.value})}/>
-                        </div>
-                         <div className="space-y-2">
-                          <Label htmlFor="age">Age</Label>
-                          <Input id="age" type="number" value={user.age} onChange={(e) => setUser({...user, age: parseInt(e.target.value)})} />
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="locationState">State</Label>
-                          <Input id="locationState" value={user.locationState} onChange={(e) => setUser({...user, locationState: e.target.value})}/>
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="locationCountry">Country</Label>
-                          <Input id="locationCountry" value={user.locationCountry} onChange={(e) => setUser({...user, locationCountry: e.target.value})}/>
-                        </div>
-                        <Separator />
-                        <div className="space-y-2">
-                          <Label htmlFor="employmentStatus">Employment Status</Label>
-                          <Input id="employmentStatus" value={user.employmentStatus} onChange={(e) => setUser({...user, employmentStatus: e.target.value})} />
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="industry">Industry</Label>
-                          <Input id="industry" value={user.industry} onChange={(e) => setUser({...user, industry: e.target.value})} />
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="bio">Bio</Label>
-                           <Input id="bio" value={user.bio} onChange={(e) => setUser({...user, bio: e.target.value})}/>
-                        </div>
-                         <div className="flex items-center justify-between">
-                            <Label htmlFor="disabled">Disable User</Label>
-                            <Switch id="disabled" checked={!!user.disabled} onCheckedChange={handleSwitchChange('disabled')} />
-                        </div>
-                    </div>}
-                </SheetContent>
-            </Sheet>
+            <div className="w-10"></div>
         </header>
         <main className="pb-16 pt-4">
             {loading ? <ProfileSkeleton /> : !user ? <div className="text-center p-8">No profile found. Please complete onboarding. <Button asChild variant="link"><Link href="/onboarding">Go to Onboarding</Link></Button></div> : (
@@ -367,8 +305,8 @@ export default function ProfilePage() {
                   </CardHeader>
                   <CardContent className="p-0 px-6 pb-4">
                     <DetailItem label="Date of Birth" value={format(user.dob, 'MMM dd, yyyy')} />
-                    <DetailItem label="Gender" value={toProperCase(user.gender)} />
-                    <DetailItem label="Interested In" value={toProperCase(user.interestedIn)} />
+                    <DetailItem label="Gender" value={user.gender} />
+                    <DetailItem label="Interested In" value={user.interestedIn} />
                   </CardContent>
                 </Card>
                 
@@ -377,10 +315,10 @@ export default function ProfilePage() {
                     <CardTitle>Basic Info</CardTitle>
                   </CardHeader>
                   <CardContent className="p-0 px-6 pb-4">
-                    <DetailItem label="Marital Status" value={toProperCase(user.maritalStatus)} />
-                    <DetailItem label="Community" value={toProperCase(user.community)} />
-                    <DetailItem label="Clan (Goza)" value={toProperCase(user.clanGoza)} />
-                    <DetailItem label="Religion" value={toProperCase(user.religion)} />
+                    <DetailItem label="Marital Status" value={user.maritalStatus} />
+                    <DetailItem label="Community" value={user.community} />
+                    <DetailItem label="Clan (Goza)" value={user.clanGoza} />
+                    <DetailItem label="Religion" value={user.religion} />
                     <DetailItem label="Height" value={`${user.heightCm} cm`} />
                     <DetailItem label="Location" value={`${toProperCase(user.locationState)}, ${toProperCase(user.locationCountry)}`} />
                   </CardContent>
@@ -391,9 +329,9 @@ export default function ProfilePage() {
                     <CardTitle>Professional Info</CardTitle>
                   </CardHeader>
                   <CardContent className="p-0 px-6 pb-4">
-                    <DetailItem label="Highest Qualification" value={toProperCase(user.highestQualification)} />
-                    <DetailItem label="Employment Status" value={toProperCase(user.employmentStatus)} />
-                    <DetailItem label="Industry" value={toProperCase(user.industry)} />
+                    <DetailItem label="Highest Qualification" value={user.highestQualification} />
+                    <DetailItem label="Employment Status" value={user.employmentStatus} />
+                    <DetailItem label="Industry" value={user.industry} />
                     <DetailItem label="Annual Income" value={user.annualIncome} />
                   </CardContent>
                 </Card>
@@ -403,10 +341,10 @@ export default function ProfilePage() {
                     <CardTitle>Family Info</CardTitle>
                   </CardHeader>
                   <CardContent className="p-0 px-6 pb-4">
-                    <DetailItem label="Family Type" value={toProperCase(user.familyType)} />
-                    <DetailItem label="Family Values" value={toProperCase(user.familyValues)} />
-                    <DetailItem label="Father's Occupation" value={toProperCase(user.fatherOccupation)} />
-                    <DetailItem label="Mother's Occupation" value={toProperCase(user.motherOccupation)} />
+                    <DetailItem label="Family Type" value={user.familyType} />
+                    <DetailItem label="Family Values" value={user.familyValues} />
+                    <DetailItem label="Father's Occupation" value={user.fatherOccupation} />
+                    <DetailItem label="Mother's Occupation" value={user.motherOccupation} />
                     <DetailItem label="Siblings" value={user.siblingsCount} />
                   </CardContent>
                 </Card>
