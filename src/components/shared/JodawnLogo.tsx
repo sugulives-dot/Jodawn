@@ -30,11 +30,11 @@ export function JodawnLogo({ className, ...props }: React.SVGProps<SVGSVGElement
       <g fill="white">
         {/* Female Figure (left, inverted triangle) */}
         <circle cx="26" cy="35" r="3" />
-        <path d="M 23 38 L 29 38 L 26 45.2 Z" stroke="white" strokeWidth="1.2" strokeLinejoin="round" />
+        <path d="M 23 39 L 29 39 L 26 46.2 Z" stroke="white" strokeWidth="1.2" strokeLinejoin="round" />
         
         {/* Male Figure (right, normal triangle) */}
         <circle cx="38" cy="35" r="3" />
-        <path d="M 35 45.2 L 41 45.2 L 38 38 Z" stroke="white" strokeWidth="1.2" strokeLinejoin="round" />
+        <path d="M 35 46.2 L 41 46.2 L 38 39 Z" stroke="white" strokeWidth="1.2" strokeLinejoin="round" />
       </g>
     </svg>
   );
