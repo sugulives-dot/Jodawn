@@ -7,7 +7,7 @@ export default function LandingPage() {
     <main className="flex flex-col items-center justify-center min-h-screen bg-transparent text-foreground p-4">
       <div className="text-center">
         <JodawnLogo className="w-24 h-24 mx-auto mb-4" />
-        <h1 className="text-5xl font-bold font-headline mb-2 text-primary">Jodawn</h1>
+        <h1 className="text-5xl font-bold font-headline mb-2 text-white">JODAWN</h1>
         <p className="text-lg text-muted-foreground mb-8">
           Find your soulmate in the Chakma community.
         </p>
