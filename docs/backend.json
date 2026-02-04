@@ -146,6 +146,45 @@
                 "interestedIn",
                 "lastActive"
             ]
+        },
+        "Chat": {
+            "title": "Chat",
+            "description": "Represents a conversation between two users.",
+            "type": "object",
+            "properties": {
+                "participants": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "description": "Array of two user UIDs participating in the chat."
+                },
+                "lastMessage": {
+                    "$ref": "#/entities/Message"
+                }
+            },
+            "required": ["participants"]
+        },
+        "Message": {
+            "title": "Message",
+            "description": "A single message within a chat.",
+            "type": "object",
+            "properties": {
+                "senderId": {
+                    "type": "string",
+                    "description": "The UID of the user who sent the message."
+                },
+                "text": {
+                    "type": "string",
+                    "description": "The content of the message."
+                },
+                "timestamp": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "The time the message was sent."
+                }
+            },
+            "required": ["senderId", "text", "timestamp"]
         }
     },
     "auth": {
@@ -160,6 +199,18 @@
                 "$ref": "#/entities/User"
             },
             "description": "Stores user profile information."
+        },
+        "/chats/{chatId}": {
+            "schema": {
+                "$ref": "#/entities/Chat"
+            },
+            "description": "Stores chat sessions between users."
+        },
+        "/chats/{chatId}/messages/{messageId}": {
+            "schema": {
+                "$ref": "#/entities/Message"
+            },
+            "description": "Stores messages for a specific chat."
         }
     }
 }

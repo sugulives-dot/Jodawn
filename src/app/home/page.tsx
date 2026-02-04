@@ -1,16 +1,21 @@
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { X, Heart, BadgeCheck, MapPin, Clock, MessageSquare, RefreshCw, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
-import { profiles, currentUser } from '@/lib/data';
 import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
 import * as React from 'react';
 import BottomNav from '@/components/shared/BottomNav';
 import { getAgeColor } from '@/lib/utils';
+import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
+import { collection, doc, query, where, getDocs, writeBatch } from 'firebase/firestore';
+import type { User } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
+import { sendInterestAndCheckForMatch } from '@/firebase/firestore/user';
+import { useToast } from '@/hooks/use-toast';
 
 const ActionCard = ({ icon, title, description, onClick }: { icon: React.ElementType, title: string, description: string, onClick?: () => void }) => (
     <div onClick={onClick} className="cursor-pointer">
@@ -28,27 +33,85 @@ const ActionCard = ({ icon, title, description, onClick }: { icon: React.Element
     </div>
   );
 
+const ProfileCardSkeleton = () => (
+    <Skeleton className="relative w-full max-w-sm h-[70vh] max-h-[600px] rounded-2xl" />
+);
+
 export default function HomePage() {
+  const { user: authUser } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [discoverableProfiles, setDiscoverableProfiles] = useState<User[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const discoverableProfiles = useMemo(() => {
-    return profiles.filter(profile => {
-      if (profile.uid === currentUser.uid) return false;
-      const currentUserSeesProfile = currentUser.interestedIn === profile.gender;
-      const profileSeesCurrentUser = profile.interestedIn === currentUser.gender;
-      return currentUserSeesProfile && profileSeesCurrentUser;
-    });
-  }, []);
+  const currentUserDocRef = useMemoFirebase(
+      () => (authUser ? doc(firestore, 'users', authUser.uid) : null),
+      [firestore, authUser]
+  );
+  const { data: currentUser, loading: currentUserLoading } = useDoc<User>(currentUserDocRef);
 
-  const handleInteraction = () => {
-    setCurrentIndex((prevIndex) => (prevIndex + 1));
+  const usersCollectionRef = useMemoFirebase(() => (firestore ? collection(firestore, 'users') : null), [firestore]);
+  const { data: allUsers, loading: allUsersLoading } = useCollection<User>(usersCollectionRef);
+
+  useEffect(() => {
+      if (currentUserLoading || allUsersLoading || !currentUser || !allUsers) {
+          setLoading(true);
+          return;
+      };
+
+      const unseenProfiles = allUsers.filter(profile => {
+          if (profile.uid === currentUser.uid) return false;
+          if (!profile.gender || !profile.interestedIn) return false; // Skip profiles with missing data
+          
+          const alreadyInteracted = currentUser.interestsSent?.includes(profile.uid) || currentUser.matches?.includes(profile.uid);
+          if (alreadyInteracted) return false;
+
+          const currentUserSeesProfile = currentUser.interestedIn === profile.gender;
+          const profileSeesCurrentUser = profile.interestedIn === currentUser.gender;
+          return currentUserSeesProfile && profileSeesCurrentUser;
+      });
+      
+      setDiscoverableProfiles(unseenProfiles);
+      setLoading(false);
+      setCurrentIndex(0);
+
+  }, [currentUser, allUsers, currentUserLoading, allUsersLoading]);
+  
+  const handleInteraction = async (liked: boolean) => {
+    if (!currentProfile || !authUser || !firestore || !currentUser) return;
+    
+    if(liked) {
+       try {
+            const { match } = await sendInterestAndCheckForMatch(firestore, currentUser, currentProfile);
+            if (match) {
+                toast({
+                    title: "It's a Match! 🎉",
+                    description: `You and ${currentProfile.name} have matched. You can now message each other.`,
+                });
+            } else {
+                 toast({
+                    title: 'Interest Sent!',
+                    description: `You've shown interest in ${currentProfile.name}.`,
+                });
+            }
+        } catch (error) {
+            console.error("Error sending interest:", error);
+            toast({ variant: 'destructive', title: 'Error', description: 'Could not send interest.' });
+        }
+    }
+
+    setCurrentIndex(prevIndex => prevIndex + 1);
   };
 
   const resetProfiles = () => {
+    // Re-trigger the useEffect to refilter profiles. For now, just reset index.
     setCurrentIndex(0);
   }
   
   const currentProfile = discoverableProfiles[currentIndex];
+  const lastActiveDate = currentProfile?.lastActive ? new Date(currentProfile.lastActive as string) : null;
 
   return (
     <div className="min-h-screen bg-transparent">
@@ -59,7 +122,15 @@ export default function HomePage() {
       </header>
       <main className="pb-16 pt-4">
         <div className="flex flex-col min-h-[calc(100vh-8rem)] justify-center items-center px-4">
-          {currentProfile ? (
+          {loading || currentUserLoading ? (
+            <>
+                <ProfileCardSkeleton />
+                <div className="flex justify-center gap-6 mt-6">
+                    <Skeleton className="w-20 h-20 rounded-full" />
+                    <Skeleton className="w-20 h-20 rounded-full" />
+                </div>
+            </>
+          ) : currentProfile ? (
             <>
               <Card className="relative w-full max-w-sm h-[70vh] max-h-[600px] overflow-hidden rounded-2xl shadow-lg group">
                 <Image
@@ -91,10 +162,12 @@ export default function HomePage() {
                     <p className="flex items-center gap-1.5 truncate text-sm">
                       <MapPin className="w-4 h-4 shrink-0" /> {currentProfile.locationState}, {currentProfile.locationCountry}
                     </p>
+                    {lastActiveDate && (
                     <p className="text-xs flex items-center gap-1.5 truncate">
                       <Clock className="w-4 h-4 shrink-0" /> 
-                      Active {formatDistanceToNow(currentProfile.lastActive, { addSuffix: true })}
+                      Active {formatDistanceToNow(lastActiveDate, { addSuffix: true })}
                     </p>
+                    )}
                   </div>
                 </CardContent>
               </Card>
@@ -103,7 +176,7 @@ export default function HomePage() {
                   variant="outline"
                   size="icon"
                   className="w-20 h-20 rounded-full border-2 bg-card hover:bg-secondary text-secondary-foreground"
-                  onClick={handleInteraction}
+                  onClick={() => handleInteraction(false)}
                 >
                   <X className="w-10 h-10" />
                 </Button>
@@ -111,7 +184,7 @@ export default function HomePage() {
                   variant="outline"
                   size="icon"
                   className="w-20 h-20 rounded-full border-2 border-primary text-primary bg-card hover:bg-primary/10"
-                  onClick={handleInteraction}
+                  onClick={() => handleInteraction(true)}
                 >
                   <Heart className="w-10 h-10" />
                 </Button>
@@ -134,8 +207,7 @@ export default function HomePage() {
                  <ActionCard 
                   icon={RefreshCw}
                   title="Revisit Profiles"
-                  description="Give profiles another chance"
-                  onClick={resetProfiles}
+                  description="This feature is coming soon"
                 />
                 <ActionCard 
                   icon={Users}

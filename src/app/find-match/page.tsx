@@ -1,5 +1,4 @@
 
-
 "use client"
 
 import { Button } from '@/components/ui/button';
@@ -7,8 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
-import { useState, useMemo } from 'react';
-import { profiles, currentUser } from '@/lib/data';
+import { useState, useMemo, useEffect } from 'react';
 import type { User } from '@/lib/types';
 import Image from 'next/image';
 import { BadgeCheck, Search, X } from 'lucide-react';
@@ -19,6 +17,9 @@ import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetFooter } from '@/components/ui/sheet';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { getAgeColor } from '@/lib/utils';
+import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
+import { collection, doc } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const SearchResultCard = ({ user }: { user: User }) => (
     <Link href={`/profile/${user.uid}`}>
@@ -123,11 +124,23 @@ const locationsByCountry: Record<string, string[]> = {
 };
 
 export default function FindMatchPage() {
+    const { user: authUser } = useUser();
+    const firestore = useFirestore();
+    
     const [searchQuery, setSearchQuery] = useState("");
     const [visibleProfilesCount, setVisibleProfilesCount] = useState(10);
     const [appliedFilters, setAppliedFilters] = useState(initialFilters);
     const [sheetFilters, setSheetFilters] = useState(initialFilters);
     const [isSheetOpen, setIsSheetOpen] = useState(false);
+
+    const currentUserDocRef = useMemoFirebase(
+      () => (authUser ? doc(firestore, 'users', authUser.uid) : null),
+      [firestore, authUser]
+    );
+    const { data: currentUser, loading: currentUserLoading } = useDoc<User>(currentUserDocRef);
+
+    const usersCollectionRef = useMemoFirebase(() => (firestore ? collection(firestore, 'users') : null), [firestore]);
+    const { data: allUsers, loading: allUsersLoading } = useCollection<User>(usersCollectionRef);
     
     const handleSheetOpenChange = (open: boolean) => {
         if (open) {
@@ -285,31 +298,37 @@ export default function FindMatchPage() {
         </Accordion>
     );
 
-    const filteredProfiles = useMemo(() => profiles.filter(user => {
-        if (user.uid === currentUser.uid) return false;
+    const filteredProfiles = useMemo(() => {
+        if (!allUsers || !currentUser) return [];
 
-        const currentUserSeesProfile = currentUser.interestedIn === user.gender;
-        const profileSeesCurrentUser = user.interestedIn === currentUser.gender;
-        if (!currentUserSeesProfile || !profileSeesCurrentUser) {
-            return false;
-        }
+        return allUsers.filter(user => {
+            if (user.uid === currentUser.uid) return false;
 
-        const searchMatch = !searchQuery || user.name.toLowerCase().includes(searchQuery.toLowerCase());
-        const ageMatch = user.age >= appliedFilters.ageRange[0] && user.age <= appliedFilters.ageRange[1];
-        const heightMatch = user.heightCm >= appliedFilters.heightRange[0] && user.heightCm <= appliedFilters.heightRange[1];
-        const maritalStatusMatch = appliedFilters.maritalStatus === 'any' || user.maritalStatus.toLowerCase().replace(' ', '-') === appliedFilters.maritalStatus;
-        const religionMatch = appliedFilters.religion === 'any' || user.religion.toLowerCase() === appliedFilters.religion;
-        const communityMatch = appliedFilters.community === 'any' || user.community.toLowerCase() === appliedFilters.community;
-        const clanMatch = appliedFilters.community === 'any' || appliedFilters.community === 'other' || appliedFilters.clan === 'any' || user.clanGoza.toLowerCase() === appliedFilters.clan;
-        const countryMatch = appliedFilters.country === 'any' || user.locationCountry.toLowerCase().replace(/\s+/g, '-') === appliedFilters.country;
-        const locationMatch = appliedFilters.country === 'any' || appliedFilters.country === 'other' || appliedFilters.location === 'any' || user.locationState.toLowerCase().replace(/\s+/g, '-') === appliedFilters.location;
-        const qualificationMatch = appliedFilters.qualification === 'any' || user.highestQualification.toLowerCase().replace(/\s/g, '-') === appliedFilters.qualification;
-        const employmentMatch = appliedFilters.employment === 'any' || user.employmentStatus.toLowerCase().replace(/\s/g, '-') === appliedFilters.employment;
-        const incomeValue = incomes[parseInt(appliedFilters.income) - 1];
-        const incomeMatch = appliedFilters.income === 'any' || (incomeValue && user.annualIncome === incomeValue);
+            const currentUserSeesProfile = currentUser.interestedIn === user.gender;
+            const profileSeesCurrentUser = user.interestedIn === currentUser.gender;
+            if (!currentUserSeesProfile || !profileSeesCurrentUser) {
+                return false;
+            }
 
-        return searchMatch && ageMatch && heightMatch && maritalStatusMatch && religionMatch && communityMatch && clanMatch && countryMatch && locationMatch && qualificationMatch && employmentMatch && incomeMatch;
-    }), [searchQuery, appliedFilters]);
+            const searchMatch = !searchQuery || user.name.toLowerCase().includes(searchQuery.toLowerCase());
+            const ageMatch = user.age >= appliedFilters.ageRange[0] && user.age <= appliedFilters.ageRange[1];
+            const heightMatch = user.heightCm >= appliedFilters.heightRange[0] && user.heightCm <= appliedFilters.heightRange[1];
+            const maritalStatusMatch = appliedFilters.maritalStatus === 'any' || user.maritalStatus.toLowerCase().replace(' ', '-') === appliedFilters.maritalStatus;
+            const religionMatch = appliedFilters.religion === 'any' || user.religion.toLowerCase() === appliedFilters.religion;
+            const communityMatch = appliedFilters.community === 'any' || user.community.toLowerCase() === appliedFilters.community;
+            const clanMatch = appliedFilters.community === 'any' || appliedFilters.community === 'other' || appliedFilters.clan === 'any' || user.clanGoza.toLowerCase() === appliedFilters.clan;
+            const countryMatch = appliedFilters.country === 'any' || user.locationCountry.toLowerCase().replace(/\s+/g, '-') === appliedFilters.country;
+            const locationMatch = appliedFilters.country === 'any' || appliedFilters.country === 'other' || appliedFilters.location === 'any' || user.locationState.toLowerCase().replace(/\s+/g, '-') === appliedFilters.location;
+            const qualificationMatch = appliedFilters.qualification === 'any' || user.highestQualification.toLowerCase().replace(/\s/g, '-') === appliedFilters.qualification;
+            const employmentMatch = appliedFilters.employment === 'any' || user.employmentStatus.toLowerCase().replace(/\s/g, '-') === appliedFilters.employment;
+            const incomeValue = incomes[parseInt(appliedFilters.income) - 1];
+            const incomeMatch = appliedFilters.income === 'any' || (incomeValue && user.annualIncome === incomeValue);
+
+            return searchMatch && ageMatch && heightMatch && maritalStatusMatch && religionMatch && communityMatch && clanMatch && countryMatch && locationMatch && qualificationMatch && employmentMatch && incomeMatch;
+        })
+    }, [searchQuery, appliedFilters, allUsers, currentUser]);
+    
+    const isLoading = allUsersLoading || currentUserLoading;
 
     return (
       <div className="min-h-screen bg-transparent">
@@ -358,8 +377,12 @@ export default function FindMatchPage() {
                 </div>
 
                 <div className="pt-4">
-                    <h2 className="text-2xl font-semibold mb-4 text-center">Search Results ({filteredProfiles.length})</h2>
-                    {filteredProfiles.length > 0 ? (
+                    <h2 className="text-2xl font-semibold mb-4 text-center">Search Results ({isLoading ? '...' : filteredProfiles.length})</h2>
+                    {isLoading ? (
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                            {Array.from({length: 6}).map((_, i) => <Skeleton key={i} className="h-64" />)}
+                        </div>
+                    ) : filteredProfiles.length > 0 ? (
                         <>
                             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                                 {filteredProfiles.slice(0, visibleProfilesCount).map(user => (

@@ -33,3 +33,10 @@ export type User = {
   createdAt?: Date | string;
   updatedAt?: Date | string;
 };
+
+export type ChatMessage = {
+  id?: string;
+  senderId: string;
+  text: string;
+  timestamp: any; // Firestore ServerTimestamp
+};

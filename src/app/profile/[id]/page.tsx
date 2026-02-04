@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, BadgeCheck, MessageCircle, Heart, MoreVertical, Flag, ShieldX } from 'lucide-react';
-import { profiles, currentUser } from '@/lib/data';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
@@ -15,6 +14,11 @@ import { format } from 'date-fns';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
 import { cn, toProperCase } from '@/lib/utils';
+import { useUser, useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import type { User } from '@/lib/types';
+import { doc } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
+import { sendInterestAndCheckForMatch } from '@/firebase/firestore/user';
 
 const DetailItem = ({ label, value }: { label: string, value: string | number | undefined }) => (
   <div className="flex justify-between py-2 text-sm border-b border-border/20 last:border-b-0">
@@ -23,22 +27,44 @@ const DetailItem = ({ label, value }: { label: string, value: string | number | 
   </div>
 );
 
+const ProfilePageSkeleton = () => (
+    <div className="px-4 space-y-6">
+        <div className="flex flex-col items-center space-y-4">
+            <Skeleton className="h-28 w-28 rounded-full" />
+            <div className="text-center space-y-2">
+                <Skeleton className="h-7 w-40" />
+                <Skeleton className="h-5 w-32" />
+            </div>
+        </div>
+        <Card><CardHeader><Skeleton className="h-6 w-24" /></CardHeader><CardContent><Skeleton className="h-12 w-full" /></CardContent></Card>
+        <Card><CardHeader><Skeleton className="h-6 w-32" /></CardHeader><CardContent className="flex flex-wrap gap-2"><Skeleton className="h-6 w-16" /><Skeleton className="h-6 w-20" /><Skeleton className="h-6 w-14" /></CardContent></Card>
+        <Card><CardHeader><Skeleton className="h-6 w-28" /></CardHeader><CardContent className="p-0 px-6 pb-4 space-y-4"><Skeleton className="h-5" /><Skeleton className="h-5" /><Skeleton className="h-5" /></CardContent></Card>
+    </div>
+);
+
 export default function UserProfilePage() {
   const router = useRouter();
   const params = useParams();
-  const userId = params.id as string;
-  const user = profiles.find(p => p.uid === userId);
   const { toast } = useToast();
+  const { user: authUser } = useUser();
+  const firestore = useFirestore();
 
+  const userId = params.id as string;
+
+  const userDocRef = useMemoFirebase(() => (firestore && userId ? doc(firestore, 'users', userId) : null), [firestore, userId]);
+  const { data: user, loading: userLoading } = useDoc<User>(userDocRef);
+
+  const currentUserDocRef = useMemoFirebase(() => (firestore && authUser ? doc(firestore, 'users', authUser.uid) : null), [firestore, authUser]);
+  const { data: currentUser, loading: currentUserLoading } = useDoc<User>(currentUserDocRef);
+  
   const canViewProfile = React.useMemo(() => {
-    if (!user) return false;
-    // A user can't see their own public profile page via this route. They have /profile
+    if (!user || !currentUser) return false;
     if (user.uid === currentUser.uid) return false;
     
     const currentUserSeesProfile = currentUser.interestedIn === user.gender;
     const profileSeesCurrentUser = user.interestedIn === currentUser.gender;
     return currentUserSeesProfile && profileSeesCurrentUser;
-  }, [user]);
+  }, [user, currentUser]);
 
   const handleReport = () => {
     toast({
@@ -57,26 +83,55 @@ export default function UserProfilePage() {
     router.back();
   };
   
-  const handleLike = () => {
-    toast({
-        title: 'Interest Sent!',
-        description: `You've shown interest in ${user?.name}.`,
-    });
+  const handleLike = async () => {
+    if (!user || !currentUser) return;
+    try {
+      const { match } = await sendInterestAndCheckForMatch(firestore, currentUser, user);
+      if (match) {
+        toast({
+          title: "It's a Match! 🎉",
+          description: `You and ${user.name} have matched. You can now message each other.`,
+        });
+      } else {
+        toast({
+          title: 'Interest Sent!',
+          description: `You've shown interest in ${user.name}.`,
+        });
+      }
+    } catch (error) {
+      console.error("Error sending interest:", error);
+      toast({ variant: 'destructive', title: 'Error', description: 'Could not send interest.' });
+    }
   };
+
+  const isLoading = userLoading || currentUserLoading;
+  
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-transparent">
+        <header className="flex justify-between items-center p-4 bg-[#EF4444] text-white sticky top-0 z-10">
+            <Button variant="ghost" size="icon" onClick={() => router.back()} className="hover:bg-white/10"><ArrowLeft /></Button>
+            <h1 className="text-xl font-bold text-center flex-1 uppercase tracking-wide">Profile</h1>
+            <div className="w-10"></div>
+        </header>
+        <main className="pb-16 pt-4"><ProfilePageSkeleton /></main>
+        <BottomNav />
+      </div>
+    );
+  }
 
   if (!user || !canViewProfile) {
     return (
       <div className="min-h-screen bg-transparent">
          <header className="flex justify-between items-center p-4 bg-[#EF4444] text-white sticky top-0 z-10">
-            <Button variant="ghost" size="icon" onClick={() => router.back()} className="hover:bg-white/10">
-                <ArrowLeft />
-            </Button>
+            <Button variant="ghost" size="icon" onClick={() => router.back()} className="hover:bg-white/10"><ArrowLeft /></Button>
             <h1 className="text-xl font-bold text-center flex-1 uppercase tracking-wide">Profile</h1>
             <div className="w-10"></div>
         </header>
         <main className="pb-16 pt-4">
-          <div className="flex flex-col h-full items-center justify-center">
-            <p>User not found or you do not have permission to view this profile.</p>
+          <div className="flex flex-col h-full items-center justify-center p-8 text-center">
+            <p className="text-lg font-semibold">Profile Not Found</p>
+            <p className="text-muted-foreground">This user may not exist, or you may not have permission to view their profile.</p>
           </div>
         </main>
         <BottomNav />
@@ -84,7 +139,10 @@ export default function UserProfilePage() {
     );
   }
 
-  const isMatch = currentUser.matches.includes(user.uid);
+  const isMatch = currentUser?.matches.includes(user.uid) || false;
+  const interestSent = currentUser?.interestsSent.includes(user.uid) || false;
+  const dob = user?.dob ? (typeof user.dob === 'string' ? new Date(user.dob) : (user.dob as any).toDate()) : null;
+
 
   return (
     <div className="min-h-screen bg-transparent">
@@ -152,7 +210,7 @@ export default function UserProfilePage() {
           <Card className="shadow-sm">
             <CardHeader><CardTitle>Personal Details</CardTitle></CardHeader>
             <CardContent className="p-0 px-6 pb-4">
-              <DetailItem label="Date of Birth" value={format(user.dob, 'MMM dd, yyyy')} />
+              {dob && <DetailItem label="Date of Birth" value={format(dob, 'MMM dd, yyyy')} />}
               <DetailItem label="Gender" value={toProperCase(user.gender)} />
               <DetailItem label="Interested In" value={toProperCase(user.interestedIn)} />
             </CardContent>
@@ -212,6 +270,10 @@ export default function UserProfilePage() {
                     <Link href={`/chat/${user.uid}`}>
                         <MessageCircle className="mr-2 h-5 w-5" /> Message
                     </Link>
+                </Button>
+            ) : interestSent ? (
+                <Button size="lg" disabled variant="outline" className="w-full text-base">
+                    <Heart className="mr-2 h-5 w-5"/> Interest Sent
                 </Button>
             ) : (
                 <Button size="lg" variant="outline" className="w-full text-primary border-primary text-base" onClick={handleLike}>
