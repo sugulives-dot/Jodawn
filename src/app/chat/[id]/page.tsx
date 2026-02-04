@@ -79,7 +79,7 @@ export default function ChatPage() {
 
   if (authLoading || otherUserLoading) {
     return (
-      <div className="flex flex-col h-screen bg-transparent">
+      <div className="flex flex-col h-full bg-transparent">
         <header className="flex items-center p-4 border-b border-b-transparent sticky top-0 bg-[#EF4444] text-white z-10">
           <Skeleton className="h-10 w-10" />
           <div className="ml-4 space-y-2">
@@ -125,7 +125,7 @@ export default function ChatPage() {
   const lastActiveDate = safeNewDate(otherUser.lastActive);
 
   return (
-    <div className="flex flex-col h-screen bg-transparent">
+    <div className="flex flex-col h-full bg-transparent">
       <header className="flex items-center p-4 border-b border-b-transparent sticky top-0 bg-[#EF4444] text-white z-10">
         <Button variant="ghost" size="icon" onClick={() => router.back()} className="hover:bg-white/10">
           <ArrowLeft />

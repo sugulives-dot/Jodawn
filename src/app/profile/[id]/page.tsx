@@ -112,7 +112,7 @@ export default function UserProfilePage() {
   
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-transparent">
+      <div className="bg-transparent">
         <header className="flex justify-between items-center p-4 bg-[#EF4444] text-white sticky top-0 z-10">
             <Button variant="ghost" size="icon" onClick={() => router.back()} className="hover:bg-white/10"><ArrowLeft /></Button>
             <h1 className="text-xl font-bold text-center flex-1 uppercase tracking-wide">Profile</h1>
@@ -125,7 +125,7 @@ export default function UserProfilePage() {
 
   if (!user || !canViewProfile) {
     return (
-      <div className="min-h-screen bg-transparent">
+      <div className="bg-transparent">
          <header className="flex justify-between items-center p-4 bg-[#EF4444] text-white sticky top-0 z-10">
             <Button variant="ghost" size="icon" onClick={() => router.back()} className="hover:bg-white/10"><ArrowLeft /></Button>
             <h1 className="text-xl font-bold text-center flex-1 uppercase tracking-wide">Profile</h1>
@@ -147,7 +147,7 @@ export default function UserProfilePage() {
 
 
   return (
-    <div className="min-h-screen bg-transparent">
+    <div className="bg-transparent">
         <header className="flex justify-between items-center p-4 bg-[#EF4444] text-white sticky top-0 z-10">
           <Button variant="ghost" size="icon" onClick={() => router.back()} className="hover:bg-white/10">
               <ArrowLeft />
