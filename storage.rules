@@ -2,49 +2,8 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    function isOwner(userId) {
-      return request.auth.uid == userId;
-    }
-
-    function getIncomingData() {
-      return request.resource.data;
-    }
-
-    function getExistingData() {
-      return resource.data;
-    }
-
-    match /users/{userId} {
-      allow get, list: if isSignedIn();
-      allow create: if isOwner(userId);
-      allow update: if isOwner(userId)
-        && getIncomingData().uid == getExistingData().uid
-        && getIncomingData().email == getExistingData().email
-        && getIncomingData().dob == getExistingData().dob;
-      allow delete: if false;
-    }
-
-    match /chats/{chatId} {
-      function isParticipant() {
-        return request.auth.uid in resource.data.participants;
-      }
-
-      allow get: if isSignedIn() && isParticipant();
-      allow create: if isSignedIn() && request.auth.uid in getIncomingData().participants;
-      allow update: if isSignedIn() && isParticipant();
-
-      match /messages/{messageId} {
-        allow get, list: if isSignedIn() && isParticipant();
-        allow create: if isSignedIn() 
-          && isParticipant()
-          && getIncomingData().senderId == request.auth.uid;
-        allow update, delete: if false;
-      }
+    match /{document=**} {
+      allow read, write: if true;
     }
   }
 }
