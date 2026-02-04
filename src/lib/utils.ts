@@ -91,3 +91,18 @@ export function dataURItoBlob(dataURI: string): Blob {
     }
     return new Blob([ab], { type: mimeString });
 }
+
+export function safeNewDate(dateValue: any): Date | null {
+  if (!dateValue) return null;
+  // If it's a Firestore Timestamp object with a toDate method
+  if (typeof dateValue.toDate === 'function') {
+    return dateValue.toDate();
+  }
+  // If it's already a Date object, a valid date string, or a number (milliseconds)
+  const d = new Date(dateValue);
+  if (isNaN(d.getTime())) {
+    // Return null for invalid dates
+    return null;
+  }
+  return d;
+}

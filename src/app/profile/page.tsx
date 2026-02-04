@@ -14,7 +14,7 @@ import * as React from 'react';
 import type { User } from '@/lib/types';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
-import { cn, optimizeImage, toProperCase, dataURItoBlob } from '@/lib/utils';
+import { cn, optimizeImage, toProperCase, dataURItoBlob, safeNewDate } from '@/lib/utils';
 import { Textarea } from '@/components/ui/textarea';
 import {
   Dialog,
@@ -240,7 +240,7 @@ export default function ProfilePage() {
       }
   }
   
-  const dob = user?.dob ? (typeof user.dob === 'string' ? new Date(user.dob) : user.dob) : null;
+  const dob = safeNewDate(user?.dob);
 
   return (
     <>

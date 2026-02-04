@@ -8,7 +8,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
 import * as React from 'react';
-import { getAgeColor, toProperCase } from '@/lib/utils';
+import { getAgeColor, toProperCase, safeNewDate } from '@/lib/utils';
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
 import { collection, doc, query, where, getDocs, writeBatch } from 'firebase/firestore';
 import type { User } from '@/lib/types';
@@ -116,7 +116,7 @@ export default function HomePage() {
   }
   
   const currentProfile = discoverableProfiles[currentIndex];
-  const lastActiveDate = currentProfile?.lastActive ? new Date(currentProfile.lastActive as string) : null;
+  const lastActiveDate = safeNewDate(currentProfile?.lastActive);
 
   return (
     <div className="flex flex-col flex-1 justify-center items-center px-4">

@@ -12,7 +12,7 @@ import Image from 'next/image';
 import { format } from 'date-fns';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
-import { cn, toProperCase } from '@/lib/utils';
+import { cn, toProperCase, safeNewDate } from '@/lib/utils';
 import { useUser, useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import type { User } from '@/lib/types';
 import { doc } from 'firebase/firestore';
@@ -143,7 +143,7 @@ export default function UserProfilePage() {
 
   const isMatch = currentUser?.matches.includes(user.uid) || false;
   const interestSent = currentUser?.interestsSent.includes(user.uid) || false;
-  const dob = user?.dob ? (typeof user.dob === 'string' ? new Date(user.dob) : (user.dob as any).toDate()) : null;
+  const dob = safeNewDate(user?.dob);
 
 
   return (

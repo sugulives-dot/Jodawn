@@ -5,7 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useRouter, useParams } from 'next/navigation';
-import { cn, toProperCase } from '@/lib/utils';
+import { cn, toProperCase, safeNewDate } from '@/lib/utils';
 import Link from 'next/link';
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
@@ -103,7 +103,7 @@ export default function ChatPage() {
     }
   };
   
-  const lastActiveDate = otherUser.lastActive ? new Date(otherUser.lastActive as string) : null;
+  const lastActiveDate = safeNewDate(otherUser.lastActive);
 
   return (
     <div className="flex flex-col h-screen bg-transparent">

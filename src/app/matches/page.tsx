@@ -14,28 +14,31 @@ import { Button } from '@/components/ui/button';
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
 import { collection, doc, query, where } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
-import { toProperCase } from '@/lib/utils';
+import { toProperCase, safeNewDate } from '@/lib/utils';
 
-const MatchListItem = ({ user }: { user: User }) => (
-  <Link href={`/chat/${user.uid}`} className="block hover:bg-accent rounded-lg">
-    <div className="flex items-center gap-4 p-3">
-      <Avatar className="h-14 w-14 border-2 border-primary/20">
-        <AvatarImage src={user.photos[0]} alt={user.name} data-ai-hint="person photo" />
-        <AvatarFallback>{user.name.charAt(0).toUpperCase()}</AvatarFallback>
-      </Avatar>
-      <div className="flex-1 min-w-0">
-        <h3 className="font-semibold truncate text-base">{toProperCase(user.name)}</h3>
-        <p className="text-sm text-muted-foreground truncate">You matched! Start a conversation.</p>
+const MatchListItem = ({ user }: { user: User }) => {
+  const updatedAtDate = safeNewDate(user.updatedAt);
+  return (
+    <Link href={`/chat/${user.uid}`} className="block hover:bg-accent rounded-lg">
+      <div className="flex items-center gap-4 p-3">
+        <Avatar className="h-14 w-14 border-2 border-primary/20">
+          <AvatarImage src={user.photos[0]} alt={user.name} data-ai-hint="person photo" />
+          <AvatarFallback>{user.name.charAt(0).toUpperCase()}</AvatarFallback>
+        </Avatar>
+        <div className="flex-1 min-w-0">
+          <h3 className="font-semibold truncate text-base">{toProperCase(user.name)}</h3>
+          <p className="text-sm text-muted-foreground truncate">You matched! Start a conversation.</p>
+        </div>
+        <div className="text-xs text-muted-foreground">
+          {updatedAtDate ? formatDistanceToNow(updatedAtDate, { addSuffix: true }) : ''}
+        </div>
       </div>
-      <div className="text-xs text-muted-foreground">
-        {user.updatedAt ? formatDistanceToNow(new Date(user.updatedAt as string), { addSuffix: true }) : ''}
-      </div>
-    </div>
-  </Link>
-);
+    </Link>
+  );
+};
 
 const MatchGridItem = ({ user }: { user: User }) => {
-    const lastActiveDate = user.lastActive ? new Date(user.lastActive as string) : null;
+    const lastActiveDate = safeNewDate(user.lastActive);
     return (
         <Link href={`/profile/${user.uid}`} className="block">
             <Card className="overflow-hidden h-full shadow-md hover:shadow-lg transition-shadow bg-card">
@@ -106,8 +109,8 @@ export default function MatchesPage() {
   
   const sortedMatches = useMemo(() => 
     matchedUsers?.sort((a, b) => {
-        const aDate = a.updatedAt ? new Date(a.updatedAt as string).getTime() : 0;
-        const bDate = b.updatedAt ? new Date(b.updatedAt as string).getTime() : 0;
+        const aDate = safeNewDate(a.updatedAt)?.getTime() || 0;
+        const bDate = safeNewDate(b.updatedAt)?.getTime() || 0;
         return bDate - aDate;
     }) || [], 
   [matchedUsers]);
