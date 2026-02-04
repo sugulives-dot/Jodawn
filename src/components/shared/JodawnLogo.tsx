@@ -10,14 +10,6 @@ export function JodawnLogo({ className, ...props }: React.SVGProps<SVGSVGElement
       className={cn(className)}
       {...props}
     >
-      {/* Background color */}
-      <circle cx="32" cy="32" r="32" fill="#EF4444" />
-      
-      {/* Haadi pattern border */}
-      <circle cx="32" cy="32" r="29" fill="none" stroke="black" strokeWidth="4" />
-      <circle cx="32" cy="32" r="26" fill="none" stroke="white" strokeWidth="1.5" />
-      <circle cx="32" cy="32" r="24" fill="none" stroke="black" strokeWidth="1" />
-
       {/* Alam - stylized star */}
       <path
         d="M32,16 L34,22 L40,24 L34,26 L32,32 L30,26 L24,24 L30,22 Z"
