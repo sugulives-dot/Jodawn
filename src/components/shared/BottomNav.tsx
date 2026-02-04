@@ -25,7 +25,7 @@ export default function BottomNav() {
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-card border-t h-14 z-50">
+    <div className="fixed bottom-0 left-0 right-0 bg-card border-t h-12 z-50">
       <nav className="grid h-full grid-cols-4 items-center max-w-lg mx-auto">
         {navItems.map((item) => {
           const isActive = isNavItemActive(item.href);

@@ -73,7 +73,7 @@ const MobileLayout = ({ children, pathname }: { children: React.ReactNode, pathn
             <h1 className="text-xl font-bold text-center flex-1 uppercase tracking-wide">{getPageTitle(pathname)}</h1>
             <div className="w-10"></div>
         </header>
-      <main className="pb-16 pt-4">{children}</main>
+      <main className="pb-14 pt-4">{children}</main>
       <BottomNav />
     </div>
   );
