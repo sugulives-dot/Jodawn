@@ -127,7 +127,7 @@ export default function ChatPage() {
   return (
     <div className="flex flex-col h-full bg-transparent">
       <header className="flex items-center p-4 border-b border-b-transparent sticky top-0 bg-[#EF4444] text-white z-10">
-        <Button variant="ghost" size="icon" onClick={() => router.back()} className="hover:bg-white/10">
+        <Button variant="ghost" size="icon" onClick={() => router.push('/matches?tab=messages')} className="hover:bg-white/10">
           <ArrowLeft />
         </Button>
         <Link href={`/profile/${otherUser.uid}`} className="flex items-center flex-1 min-w-0 ml-4">

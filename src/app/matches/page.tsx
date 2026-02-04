@@ -16,6 +16,7 @@ import { collection, doc, query, where } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toProperCase, safeNewDate, cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
+import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 
 const MatchListItem = ({ user, lastMessage, unreadCount, currentUserId }: { user: User, lastMessage?: ChatMessage, unreadCount?: number, currentUserId?: string }) => {
   const lastMessageTimestamp = lastMessage?.timestamp ? safeNewDate(lastMessage.timestamp) : null;
@@ -107,6 +108,15 @@ export default function MatchesPage() {
   const firestore = useFirestore();
   const [visibleMatchesCount, setVisibleMatchesCount] = useState(10);
   
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const activeTab = searchParams.get('tab') || 'matches';
+
+  const handleTabChange = (value: string) => {
+      router.replace(`${pathname}?tab=${value}`, { scroll: false });
+  };
+  
   const currentUserDocRef = useMemoFirebase(
     () => (authUser ? doc(firestore, 'users', authUser.uid) : null),
     [firestore, authUser]
@@ -153,7 +163,7 @@ export default function MatchesPage() {
 
   return (
     <div className="px-4">
-      <Tabs defaultValue="matches" className="w-full">
+      <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
         <TabsList className="grid w-full grid-cols-2 bg-muted">
           <TabsTrigger value="matches">Matches</TabsTrigger>
           <TabsTrigger value="messages">Messages</TabsTrigger>
