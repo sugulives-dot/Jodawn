@@ -118,7 +118,7 @@ export default function UserProfilePage() {
             <h1 className="text-xl font-bold text-center flex-1 uppercase tracking-wide">Profile</h1>
             <div className="w-10"></div>
         </header>
-        <main className="pb-16 pt-4"><ProfilePageSkeleton /></main>
+        <div className="pb-16 pt-4"><ProfilePageSkeleton /></div>
       </div>
     );
   }
@@ -131,12 +131,12 @@ export default function UserProfilePage() {
             <h1 className="text-xl font-bold text-center flex-1 uppercase tracking-wide">Profile</h1>
             <div className="w-10"></div>
         </header>
-        <main className="pb-16 pt-4">
+        <div className="pb-16 pt-4">
           <div className="flex flex-col h-full items-center justify-center p-8 text-center">
             <p className="text-lg font-semibold">Profile Not Found</p>
             <p className="text-muted-foreground">This user may not exist, or you may not have permission to view their profile.</p>
           </div>
-        </main>
+        </div>
       </div>
     );
   }
@@ -171,7 +171,7 @@ export default function UserProfilePage() {
             </DropdownMenuContent>
           </DropdownMenu>
         </header>
-      <main className="pb-16 pt-4">
+      <div className="pb-16 pt-4">
         <div className="px-4 space-y-6">
           <div className="flex flex-col items-center space-y-4">
             <Avatar className="h-28 w-28">
@@ -285,7 +285,7 @@ export default function UserProfilePage() {
             )}
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

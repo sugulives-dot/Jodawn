@@ -9,6 +9,7 @@ import { Heart, MessageSquare, Search, User as UserIcon } from 'lucide-react';
 import { JodawnLogo } from './JodawnLogo';
 import { useUser } from '@/firebase';
 import { useTotalUnreadCount } from '@/firebase/hooks/useTotalUnreadCount';
+import { cn } from '@/lib/utils';
 
 const navItems = [
   { href: '/home', icon: Heart, label: 'Home' },
@@ -71,14 +72,17 @@ const DesktopLayout = ({ children, pathname, totalUnreadCount }: { children: Rea
 };
 
 const MobileLayout = ({ children, pathname, totalUnreadCount }: { children: React.ReactNode, pathname: string, totalUnreadCount: number }) => {
+  const showGenericHeader = !pathname.startsWith('/profile/') && !pathname.startsWith('/chat/');
   return (
     <div className="min-h-screen bg-transparent">
+      {showGenericHeader && (
        <header className="flex justify-between items-center p-4 bg-[#EF4444] text-white sticky top-0 z-10">
             <div className="w-10"></div>
             <h1 className="text-xl font-bold text-center flex-1 uppercase tracking-wide">{getPageTitle(pathname)}</h1>
             <div className="w-10"></div>
         </header>
-      <main className="pb-14 pt-4">{children}</main>
+      )}
+      <main className={cn("pb-14", showGenericHeader && "pt-4")}>{children}</main>
       <BottomNav totalUnreadCount={totalUnreadCount} />
     </div>
   );

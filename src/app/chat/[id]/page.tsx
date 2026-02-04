@@ -87,7 +87,7 @@ export default function ChatPage() {
             <Skeleton className="h-3 w-20" />
           </div>
         </header>
-        <main className="flex-1 p-4" />
+        <div className="flex-1 p-4" />
       </div>
     );
   }
@@ -146,7 +146,7 @@ export default function ChatPage() {
         </Link>
       </header>
       
-      <main className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {messagesLoading ? (
             <div className="flex justify-center items-center h-full">
                 <p>Loading messages...</p>
@@ -176,7 +176,7 @@ export default function ChatPage() {
             </div>
         )}
         <div ref={messagesEndRef} />
-      </main>
+      </div>
       
       <footer className="p-4 border-t sticky bottom-0 bg-card">
         <form className="flex items-center gap-2" onSubmit={handleSendMessage}>
