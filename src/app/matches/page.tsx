@@ -1,6 +1,5 @@
 "use client";
 
-import BottomNav from '@/components/shared/BottomNav';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -113,58 +112,48 @@ export default function MatchesPage() {
   [matchedUsers]);
 
   return (
-    <div className="min-h-screen bg-transparent">
-        <header className="flex justify-between items-center p-4 bg-[#EF4444] text-white sticky top-0 z-10">
-            <div className="w-10"></div>
-            <h1 className="text-xl font-bold text-center flex-1 uppercase tracking-wide">Matches</h1>
-            <div className="w-10"></div>
-        </header>
-        <main className="pb-16 pt-4">
-          <div className="px-4">
-            <Tabs defaultValue="matches" className="w-full">
-              <TabsList className="grid w-full grid-cols-2 bg-muted">
-                <TabsTrigger value="matches">Matches</TabsTrigger>
-                <TabsTrigger value="messages">Messages</TabsTrigger>
-              </TabsList>
-              <TabsContent value="messages" className="mt-4">
-                  <div className="relative mb-4">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                      <Input placeholder="Search Messages..." className="pl-10 bg-card border-border" />
-                  </div>
-                  <div className="flex flex-col divide-y divide-border">
-                    {isLoading ? <ListSkeleton /> : sortedMatches.length > 0 ? (
-                      sortedMatches.map(user => <MatchListItem key={user.uid} user={user} />)
-                    ) : (
-                      <p className="p-8 text-center text-muted-foreground">No messages yet.</p>
-                    )}
-                  </div>
-              </TabsContent>
-              <TabsContent value="matches" className="mt-4">
-                <div className="relative mb-4">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                    <Input placeholder="Search Matches..." className="pl-10 bg-card border-border" />
-                </div>
-                {isLoading ? <GridSkeleton /> : sortedMatches.length > 0 ? (
-                <>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                      {sortedMatches.slice(0, visibleMatchesCount).map(user => <MatchGridItem key={user.uid} user={user} />)}
-                  </div>
-                  {visibleMatchesCount < sortedMatches.length && (
-                    <div className="text-center mt-6">
-                        <Button onClick={() => setVisibleMatchesCount(prev => prev + 10)}>See More</Button>
-                    </div>
-                  )}
-                </>
-                ) : (
-                <div className="text-center py-16">
-                    <p className="text-muted-foreground">No new matches yet. Keep swiping!</p>
-                </div>
-                )}
-              </TabsContent>
-            </Tabs>
+    <div className="px-4">
+      <Tabs defaultValue="matches" className="w-full">
+        <TabsList className="grid w-full grid-cols-2 bg-muted">
+          <TabsTrigger value="matches">Matches</TabsTrigger>
+          <TabsTrigger value="messages">Messages</TabsTrigger>
+        </TabsList>
+        <TabsContent value="messages" className="mt-4">
+            <div className="relative mb-4">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Input placeholder="Search Messages..." className="pl-10 bg-card border-border" />
+            </div>
+            <div className="flex flex-col divide-y divide-border">
+              {isLoading ? <ListSkeleton /> : sortedMatches.length > 0 ? (
+                sortedMatches.map(user => <MatchListItem key={user.uid} user={user} />)
+              ) : (
+                <p className="p-8 text-center text-muted-foreground">No messages yet.</p>
+              )}
+            </div>
+        </TabsContent>
+        <TabsContent value="matches" className="mt-4">
+          <div className="relative mb-4">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Input placeholder="Search Matches..." className="pl-10 bg-card border-border" />
           </div>
-        </main>
-        <BottomNav />
+          {isLoading ? <GridSkeleton /> : sortedMatches.length > 0 ? (
+          <>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                {sortedMatches.slice(0, visibleMatchesCount).map(user => <MatchGridItem key={user.uid} user={user} />)}
+            </div>
+            {visibleMatchesCount < sortedMatches.length && (
+              <div className="text-center mt-6">
+                  <Button onClick={() => setVisibleMatchesCount(prev => prev + 10)}>See More</Button>
+              </div>
+            )}
+          </>
+          ) : (
+          <div className="text-center py-16">
+              <p className="text-muted-foreground">No new matches yet. Keep swiping!</p>
+          </div>
+          )}
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

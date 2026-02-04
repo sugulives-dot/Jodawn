@@ -12,7 +12,6 @@ import Image from 'next/image';
 import { BadgeCheck, Search, X } from 'lucide-react';
 import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import BottomNav from '@/components/shared/BottomNav';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetFooter } from '@/components/ui/sheet';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -331,79 +330,68 @@ export default function FindMatchPage() {
     const isLoading = allUsersLoading || currentUserLoading;
 
     return (
-      <div className="min-h-screen bg-transparent">
-        <header className="flex justify-between items-center p-4 bg-[#EF4444] text-white sticky top-0 z-10">
-            <div className="w-10"></div>
-            <h1 className="text-xl font-bold text-center flex-1 uppercase tracking-wide">Find a Match</h1>
-            <div className="w-10"></div>
-        </header>
-        <main className="pb-16 pt-4">
-            <div className="px-4 space-y-6">
-                
-                <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                    <Input 
-                        placeholder="Browse through potential matches"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="bg-card pl-10 pr-20 h-12 rounded-lg"
-                    />
-                    <div className="absolute inset-y-0 right-0 flex items-center pr-2">
-                        {searchQuery && (
-                            <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setSearchQuery('')}>
-                                <X className="h-5 w-5 text-muted-foreground" />
-                            </Button>
-                        )}
-                        <Sheet open={isSheetOpen} onOpenChange={handleSheetOpenChange}>
-                            <SheetTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-9 w-9">
-                                    <FilterIcon className="h-6 w-6 text-[#EF4444]" />
-                                </Button>
-                            </SheetTrigger>
-                            <SheetContent className="p-0 flex flex-col">
-                                <SheetHeader className="p-6 border-b">
-                                    <SheetTitle>Filters</SheetTitle>
-                                </SheetHeader>
-                                <ScrollArea className="flex-1">
-                                    <div className="py-6">{filtersContent}</div>
-                                </ScrollArea>
-                                <SheetFooter className="p-6 border-t bg-card">
-                                    <Button variant="outline" className="w-full" onClick={handleResetFilters}>Reset</Button>
-                                    <Button className="w-full" onClick={handleApplyFilters}>Apply Filters</Button>
-                                </SheetFooter>
-                            </SheetContent>
-                        </Sheet>
-                    </div>
-                </div>
+      <div className="px-4 space-y-6">
+        <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+            <Input 
+                placeholder="Browse through potential matches"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="bg-card pl-10 pr-20 h-12 rounded-lg"
+            />
+            <div className="absolute inset-y-0 right-0 flex items-center pr-2">
+                {searchQuery && (
+                    <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setSearchQuery('')}>
+                        <X className="h-5 w-5 text-muted-foreground" />
+                    </Button>
+                )}
+                <Sheet open={isSheetOpen} onOpenChange={handleSheetOpenChange}>
+                    <SheetTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-9 w-9">
+                            <FilterIcon className="h-6 w-6 text-[#EF4444]" />
+                        </Button>
+                    </SheetTrigger>
+                    <SheetContent className="p-0 flex flex-col">
+                        <SheetHeader className="p-6 border-b">
+                            <SheetTitle>Filters</SheetTitle>
+                        </SheetHeader>
+                        <ScrollArea className="flex-1">
+                            <div className="py-6">{filtersContent}</div>
+                        </ScrollArea>
+                        <SheetFooter className="p-6 border-t bg-card">
+                            <Button variant="outline" className="w-full" onClick={handleResetFilters}>Reset</Button>
+                            <Button className="w-full" onClick={handleApplyFilters}>Apply Filters</Button>
+                        </SheetFooter>
+                    </SheetContent>
+                </Sheet>
+            </div>
+        </div>
 
-                <div className="pt-4">
-                    <h2 className="text-2xl font-semibold mb-4 text-center">Search Results ({isLoading ? '...' : filteredProfiles.length})</h2>
-                    {isLoading ? (
-                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                            {Array.from({length: 6}).map((_, i) => <Skeleton key={i} className="h-64" />)}
-                        </div>
-                    ) : filteredProfiles.length > 0 ? (
-                        <>
-                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                                {filteredProfiles.slice(0, visibleProfilesCount).map(user => (
-                                    <SearchResultCard key={user.uid} user={user} />
-                                ))}
-                            </div>
-                             {visibleProfilesCount < filteredProfiles.length && (
-                                <div className="text-center mt-6">
-                                    <Button onClick={() => setVisibleProfilesCount(prev => prev + 10)}>See More</Button>
-                                </div>
-                            )}
-                        </>
-                    ) : (
-                        <div className="text-center py-16">
-                            <p className="text-muted-foreground">No profiles match your criteria.</p>
+        <div className="pt-4">
+            <h2 className="text-2xl font-semibold mb-4 text-center">Search Results ({isLoading ? '...' : filteredProfiles.length})</h2>
+            {isLoading ? (
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    {Array.from({length: 6}).map((_, i) => <Skeleton key={i} className="h-64" />)}
+                </div>
+            ) : filteredProfiles.length > 0 ? (
+                <>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        {filteredProfiles.slice(0, visibleProfilesCount).map(user => (
+                            <SearchResultCard key={user.uid} user={user} />
+                        ))}
+                    </div>
+                     {visibleProfilesCount < filteredProfiles.length && (
+                        <div className="text-center mt-6">
+                            <Button onClick={() => setVisibleProfilesCount(prev => prev + 10)}>See More</Button>
                         </div>
                     )}
+                </>
+            ) : (
+                <div className="text-center py-16">
+                    <p className="text-muted-foreground">No profiles match your criteria.</p>
                 </div>
-            </div>
-        </main>
-        <BottomNav />
+            )}
+        </div>
     </div>
     )
 }

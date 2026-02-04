@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from 'react';
-import BottomNav from '@/components/shared/BottomNav';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -120,7 +119,6 @@ export default function UserProfilePage() {
             <div className="w-10"></div>
         </header>
         <main className="pb-16 pt-4"><ProfilePageSkeleton /></main>
-        <BottomNav />
       </div>
     );
   }
@@ -139,7 +137,6 @@ export default function UserProfilePage() {
             <p className="text-muted-foreground">This user may not exist, or you may not have permission to view their profile.</p>
           </div>
         </main>
-        <BottomNav />
       </div>
     );
   }
@@ -289,7 +286,6 @@ export default function UserProfilePage() {
           </div>
         </div>
       </main>
-      <BottomNav />
     </div>
   );
 }

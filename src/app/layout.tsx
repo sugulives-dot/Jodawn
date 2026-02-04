@@ -2,6 +2,7 @@ import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { FirebaseClientProvider } from '@/firebase';
+import AppLayout from '@/components/shared/AppLayout';
 
 export const metadata: Metadata = {
   title: 'Jodawn',
@@ -22,7 +23,7 @@ export default function RootLayout({
       </head>
       <body className="font-sans antialiased">
         <FirebaseClientProvider>
-          {children}
+          <AppLayout>{children}</AppLayout>
         </FirebaseClientProvider>
         <Toaster />
       </body>
