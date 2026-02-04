@@ -1,3 +1,4 @@
+
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
 
@@ -17,8 +18,9 @@ export function optimizeImage(file: File, maxSizeMB: number = 1): Promise<string
             const img = new Image();
             img.src = event.target.result as string;
             img.onload = () => {
-                // If image is already small enough, just return it as a data URL
-                if (file.size <= maxSizeMB * 1024 * 1024) {
+                // If image is already small enough to result in a data URI under 1MB, return it.
+                // Base64 encoding adds ~33% to the size, so we check against 0.75MB to be safe.
+                if (file.size <= (maxSizeMB * 1024 * 1024 * 0.75)) {
                     resolve(img.src);
                     return;
                 }
@@ -48,8 +50,8 @@ export function optimizeImage(file: File, maxSizeMB: number = 1): Promise<string
                 canvas.height = height;
                 ctx.drawImage(img, 0, 0, width, height);
 
-                // Use a reasonable quality for JPEG. This often reduces size significantly.
-                resolve(canvas.toDataURL('image/jpeg', 0.8));
+                // Use webp for better compression. 0.8 is a good quality setting.
+                resolve(canvas.toDataURL('image/webp', 0.8));
             };
             img.onerror = reject;
         };

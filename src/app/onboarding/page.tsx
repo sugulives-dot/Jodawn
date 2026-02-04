@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -184,24 +185,19 @@ const ProfileCreationStep = ({ formData, setFormData, onPhotoUpload, onPhotoRemo
 
         setIsUploading(true);
         try {
-            toast({ title: 'Analyzing image...', description: 'Please wait.' });
-            const imageDataUri = await new Promise<string>((resolve, reject) => {
-                const reader = new FileReader();
-                reader.readAsDataURL(file);
-                reader.onload = () => resolve(reader.result as string);
-                reader.onerror = (error) => reject(error);
-            });
+            toast({ title: 'Optimizing image...', description: 'Please wait.' });
+            const optimizedImageDataUri = await optimizeImage(file, 1);
 
-            const moderationResult = await moderateImage({ imageDataUri });
+            toast({ title: 'Analyzing image...', description: 'Please wait.' });
+            const moderationResult = await moderateImage({ imageDataUri: optimizedImageDataUri });
+
             if (!moderationResult.isSafe) {
                 toast({ variant: "destructive", title: "Image rejected", description: moderationResult.reason });
                 return;
             }
             
-            toast({ title: 'Image approved!', description: 'Optimizing and adding your photo...' });
-            const optimizedImage = await optimizeImage(file, 1);
-            
-            onPhotoUpload(optimizedImage);
+            toast({ title: 'Image approved!', description: 'Adding your photo...' });
+            onPhotoUpload(optimizedImageDataUri);
             toast({ title: 'Photo added successfully!' });
         } catch (error) {
             console.error(error);

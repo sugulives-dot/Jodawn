@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -116,22 +117,17 @@ export default function ProfilePage() {
     
     setIsUploading(true);
     try {
+        toast({ title: 'Optimizing image...', description: 'Please wait.' });
+        const optimizedImageString = await optimizeImage(file, 1);
+
         toast({ title: 'Analyzing image...', description: 'Please wait.' });
-        const imageDataUri = await new Promise<string>((resolve, reject) => {
-            const reader = new FileReader();
-            reader.readAsDataURL(file);
-            reader.onload = () => resolve(reader.result as string);
-            reader.onerror = (error) => reject(error);
-        });
-        
-        const moderationResult = await moderateImage({ imageDataUri });
+        const moderationResult = await moderateImage({ imageDataUri: optimizedImageString });
         if (!moderationResult.isSafe) {
             toast({ variant: "destructive", title: "Image rejected", description: moderationResult.reason });
             return;
         }
 
-        toast({ title: 'Image approved!', description: 'Optimizing and adding your photo...' });
-        const optimizedImageString = await optimizeImage(file, 1);
+        toast({ title: 'Image approved!', description: 'Uploading your photo...' });
         const imageBlob = dataURItoBlob(optimizedImageString);
         
         const downloadURL = await uploadProfilePhoto(storage, authUser.uid, imageBlob);
