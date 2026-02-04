@@ -4,7 +4,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Edit, LogOut, BadgeCheck, Plus, Trash2, Upload } from 'lucide-react';
+import { Edit, LogOut, BadgeCheck, Plus, Trash2, Upload, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { format } from 'date-fns';
 import { CircularProgress } from '@/components/ui/circular-progress';
@@ -14,7 +14,7 @@ import type { User } from '@/lib/types';
 import Image from 'next/image';
 import BottomNav from '@/components/shared/BottomNav';
 import { useToast } from '@/hooks/use-toast';
-import { cn, optimizeImage, toProperCase } from '@/lib/utils';
+import { cn, optimizeImage, toProperCase, dataURItoBlob } from '@/lib/utils';
 import { Textarea } from '@/components/ui/textarea';
 import {
   Dialog,
@@ -25,9 +25,11 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { moderateImage } from '@/ai/flows/image-moderation-flow';
-import { useUser } from '@/firebase';
+import { useUser, useDoc, useFirestore, useStorage, useMemoFirebase } from '@/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
-
+import { doc } from 'firebase/firestore';
+import { updateUserProfile } from '@/firebase/firestore/user';
+import { uploadProfilePhoto, deleteProfilePhoto } from '@/firebase/storage';
 
 const DetailItem = ({ label, value }: { label: string, value: string | number | undefined }) => (
   <div className="flex justify-between py-2 text-sm border-b border-border/20 last:border-b-0">
@@ -69,47 +71,29 @@ const ProfileSkeleton = () => (
 
 export default function ProfilePage() {
   const { user: authUser } = useUser();
-  
-  const [user, setUser] = React.useState<User | null>(null);
-  const [loading, setLoading] = React.useState(true);
+  const firestore = useFirestore();
+  const storage = useStorage();
+
+  const userDocRef = useMemoFirebase(
+    () => (authUser ? doc(firestore, 'users', authUser.uid) : null),
+    [firestore, authUser]
+  );
+  const { data: user, loading, error: docError } = useDoc<User>(userDocRef);
   
   const [isEditingBio, setIsEditingBio] = React.useState(false);
   const [isEditingInterests, setIsEditingInterests] = React.useState(false);
   const [tempBio, setTempBio] = React.useState("");
   const [tempInterests, setTempInterests] = React.useState("");
+  const [isUploading, setIsUploading] = React.useState(false);
   const { toast } = useToast();
   const [isVerifyDialogOpen, setVerifyDialogOpen] = React.useState(false);
 
   React.useEffect(() => {
-    const profileJson = localStorage.getItem('jodawn-userProfile');
-    if (profileJson) {
-        const savedProfile = JSON.parse(profileJson);
-        const userWithTypeFixes = {
-            ...savedProfile,
-            dob: savedProfile.dob ? new Date(savedProfile.dob) : new Date(),
-            lastActive: savedProfile.lastActive ? new Date(savedProfile.lastActive) : new Date(),
-        } as User;
-        setUser(userWithTypeFixes);
-        setTempBio(userWithTypeFixes.bio);
-        setTempInterests(userWithTypeFixes.interests.join(', '));
+    if (user) {
+        setTempBio(user.bio);
+        setTempInterests(user.interests.join(', '));
     }
-    setLoading(false);
-  }, []);
-
-  const updateProfileInStorage = (updatedData: Partial<User>) => {
-    if (!user) return null;
-    const newProfile = { ...user, ...updatedData };
-    localStorage.setItem('jodawn-userProfile', JSON.stringify(newProfile));
-    
-    // Ensure dates are correctly typed after update
-    const userWithTypeFixes = {
-        ...newProfile,
-        dob: newProfile.dob ? new Date(newProfile.dob) : new Date(),
-        lastActive: newProfile.lastActive ? new Date(newProfile.lastActive) : new Date(),
-    } as User;
-    setUser(userWithTypeFixes);
-    return userWithTypeFixes;
-  };
+  }, [user]);
 
   const profileCompletion = user ? 80 : 0; // This can be calculated more accurately
 
@@ -129,6 +113,7 @@ export default function ProfilePage() {
       return;
     }
     
+    setIsUploading(true);
     try {
         toast({ title: 'Analyzing image...', description: 'Please wait.' });
         const imageDataUri = await new Promise<string>((resolve, reject) => {
@@ -145,10 +130,13 @@ export default function ProfilePage() {
         }
 
         toast({ title: 'Image approved!', description: 'Optimizing and adding your photo...' });
-        const optimizedImage = await optimizeImage(file, 1);
+        const optimizedImageString = await optimizeImage(file, 1);
+        const imageBlob = dataURItoBlob(optimizedImageString);
         
-        const newPhotos = [...user.photos, optimizedImage];
-        updateProfileInStorage({ photos: newPhotos });
+        const downloadURL = await uploadProfilePhoto(storage, authUser.uid, imageBlob);
+
+        const newPhotos = [...user.photos, downloadURL];
+        updateUserProfile(firestore, authUser.uid, { photos: newPhotos });
         
         toast({title: 'Photo added successfully!'});
     } catch (error) {
@@ -158,23 +146,33 @@ export default function ProfilePage() {
             title: "An error occurred",
             description: "Could not process image. Please try again.",
         });
+    } finally {
+        setIsUploading(false);
     }
   };
 
-  const handleRemovePhoto = (indexToRemove: number) => {
+  const handleRemovePhoto = async (indexToRemove: number) => {
     if (!user || !authUser) return;
     if (user.photos.length <= 1) {
         toast({variant: 'destructive', title: 'Cannot remove photo', description: 'You must have at least one profile photo.'});
         return;
     }
-    const newPhotos = user.photos.filter((_, index) => index !== indexToRemove);
-    updateProfileInStorage({ photos: newPhotos });
-    toast({title: 'Photo removed.'});
+    const photoURL = user.photos[indexToRemove];
+
+    try {
+        await deleteProfilePhoto(storage, photoURL);
+        const newPhotos = user.photos.filter((_, index) => index !== indexToRemove);
+        updateUserProfile(firestore, authUser.uid, { photos: newPhotos });
+        toast({title: 'Photo removed.'});
+    } catch (error) {
+        console.error("Error removing photo:", error);
+        toast({variant: 'destructive', title: 'Error removing photo', description: 'Could not remove photo. Please try again.'});
+    }
   };
   
   const handleSaveBio = () => {
       if (!user || !authUser) return;
-      updateProfileInStorage({ bio: tempBio });
+      updateUserProfile(firestore, authUser.uid, { bio: tempBio });
       setIsEditingBio(false);
       toast({title: "Bio updated!"});
   }
@@ -182,7 +180,7 @@ export default function ProfilePage() {
   const handleSaveInterests = () => {
       if (!user || !authUser) return;
       const interestsArray = tempInterests.split(',').map(item => item.trim()).filter(Boolean);
-      updateProfileInStorage({ interests: interestsArray });
+      updateUserProfile(firestore, authUser.uid, { interests: interestsArray });
       setIsEditingInterests(false);
       toast({title: "Interests updated!"});
   }
@@ -213,6 +211,8 @@ export default function ProfilePage() {
               return;
           }
 
+          // In a real app, you'd upload this to a secure, private location in Storage
+          // and trigger a backend function to verify it. For now, we'll just show a message.
           await optimizeImage(file, 1);
 
           toast({
@@ -230,6 +230,8 @@ export default function ProfilePage() {
       }
   }
   
+  const dob = user?.dob ? (typeof user.dob === 'string' ? new Date(user.dob) : user.dob) : null;
+
   return (
     <div className="min-h-screen bg-transparent">
         <header className="flex justify-between items-center p-4 bg-[#EF4444] text-white sticky top-0 z-10">
@@ -304,7 +306,7 @@ export default function ProfilePage() {
                     <CardTitle>Personal Details</CardTitle>
                   </CardHeader>
                   <CardContent className="p-0 px-6 pb-4">
-                    <DetailItem label="Date of Birth" value={format(user.dob, 'MMM dd, yyyy')} />
+                    {dob && <DetailItem label="Date of Birth" value={format(dob, 'MMM dd, yyyy')} />}
                     <DetailItem label="Gender" value={user.gender} />
                     <DetailItem label="Interested In" value={user.interestedIn} />
                   </CardContent>
@@ -320,7 +322,7 @@ export default function ProfilePage() {
                     <DetailItem label="Clan (Goza)" value={user.clanGoza} />
                     <DetailItem label="Religion" value={user.religion} />
                     <DetailItem label="Height" value={`${user.heightCm} cm`} />
-                    <DetailItem label="Location" value={`${toProperCase(user.locationState)}, ${toProperCase(user.locationCountry)}`} />
+                    <DetailItem label="Location" value={`${user.locationState}, ${user.locationCountry}`} />
                   </CardContent>
                 </Card>
 
@@ -352,7 +354,7 @@ export default function ProfilePage() {
                 <Card className="shadow-sm">
                   <CardHeader className="flex flex-row items-center justify-between">
                     <CardTitle>About Me</CardTitle>
-                    <Button variant="ghost" size="icon" onClick={() => { setIsEditingBio(!isEditingBio); }}>
+                    <Button variant="ghost" size="icon" onClick={() => { setIsEditingBio(!isEditingBio); setTempBio(user.bio) }}>
                       <Edit className="h-4 w-4" />
                     </Button>
                   </CardHeader>
@@ -374,7 +376,7 @@ export default function ProfilePage() {
                 <Card className="shadow-sm">
                   <CardHeader className="flex flex-row items-center justify-between">
                     <CardTitle>Interests/Hobbies</CardTitle>
-                    <Button variant="ghost" size="icon" onClick={() => { setIsEditingInterests(!isEditingInterests); }}>
+                    <Button variant="ghost" size="icon" onClick={() => { setIsEditingInterests(!isEditingInterests); setTempInterests(user.interests.join(', ')) }}>
                       <Edit className="h-4 w-4" />
                     </Button>
                   </CardHeader>
@@ -404,7 +406,7 @@ export default function ProfilePage() {
                   </CardHeader>
                   <CardContent className="grid grid-cols-3 gap-2">
                     {user.photos.map((photo, index) => (
-                      <div key={index} className="relative aspect-square rounded-lg overflow-hidden group">
+                      <div key={photo} className="relative aspect-square rounded-lg overflow-hidden group">
                         <Image src={photo} alt={`${user.name} photo ${index + 1}`} fill className="object-cover" data-ai-hint="person photo" />
                         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                             <Button variant="destructive" size="icon" className="h-8 w-8" onClick={() => handleRemovePhoto(index)}><Trash2 className="h-4 w-4" /></Button>
@@ -412,12 +414,12 @@ export default function ProfilePage() {
                       </div>
                     ))}
                     {user.photos.length < 3 && (
-                      <label htmlFor="add-photo-input" className="aspect-square rounded-lg border-2 border-dashed border-muted-foreground/50 flex items-center justify-center cursor-pointer hover:bg-accent">
+                      <label htmlFor="add-photo-input" className={cn("aspect-square rounded-lg border-2 border-dashed border-muted-foreground/50 flex items-center justify-center hover:bg-accent", isUploading ? "cursor-not-allowed" : "cursor-pointer")}>
                           <div className="text-center text-muted-foreground">
-                              <Plus className="mx-auto h-8 w-8" />
-                              <span className="text-xs font-semibold">Add Photo</span>
+                              {isUploading ? <Loader2 className="mx-auto h-8 w-8 animate-spin" /> : <Plus className="mx-auto h-8 w-8" />}
+                              <span className="text-xs font-semibold">{isUploading ? 'Uploading...' : 'Add Photo'}</span>
                           </div>
-                          <input id="add-photo-input" type="file" accept="image/*" className="sr-only" onChange={handlePhotoUpload} />
+                          <input id="add-photo-input" type="file" accept="image/*" className="sr-only" onChange={handlePhotoUpload} disabled={isUploading} />
                       </label>
                     )}
                   </CardContent>

@@ -2,7 +2,7 @@ export type User = {
   uid: string;
   name: string;
   age: number;
-  dob: Date;
+  dob: Date | string;
   gender: 'Male' | 'Female';
   interestedIn: 'Male' | 'Female';
   photos: string[];
@@ -25,9 +25,11 @@ export type User = {
   siblingsCount: number;
   bio: string;
   interests: string[];
-  lastActive: Date;
+  lastActive: Date | string;
   interestsSent: string[];
   matches: string[];
   reportCount?: number;
   disabled?: boolean;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
 };

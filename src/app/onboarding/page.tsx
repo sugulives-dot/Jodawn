@@ -2,19 +2,22 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, AlertTriangle, Plus, User, X } from 'lucide-react';
+import { ArrowLeft, AlertTriangle, Plus, User, X, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { differenceInYears } from 'date-fns';
-import { cn, optimizeImage } from '@/lib/utils';
+import { cn, optimizeImage, dataURItoBlob } from '@/lib/utils';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
 import { moderateImage } from '@/ai/flows/image-moderation-flow';
-import { useUser } from '@/firebase';
+import { useUser, useFirestore, useStorage } from '@/firebase';
+import { saveUserProfile } from '@/firebase/firestore/user';
+import { uploadBytes, getDownloadURL, ref } from 'firebase/storage';
+
 
 const steps = [
   { id: 1, title: 'Age Validation' },
@@ -157,6 +160,7 @@ const FemaleSymbol = (props: React.SVGProps<SVGSVGElement>) => (
 const ProfileCreationStep = ({ formData, setFormData, onPhotoUpload, onPhotoRemove }: { formData: FormData; setFormData: (data: FormData) => void; onPhotoUpload: (url: string) => void; onPhotoRemove: (index: number) => void; }) => {
     const { toast } = useToast();
     const { user: authUser } = useUser();
+    const [isUploading, setIsUploading] = useState(false);
 
     const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -178,6 +182,7 @@ const ProfileCreationStep = ({ formData, setFormData, onPhotoUpload, onPhotoRemo
             return;
         }
 
+        setIsUploading(true);
         try {
             toast({ title: 'Analyzing image...', description: 'Please wait.' });
             const imageDataUri = await new Promise<string>((resolve, reject) => {
@@ -205,6 +210,8 @@ const ProfileCreationStep = ({ formData, setFormData, onPhotoUpload, onPhotoRemo
                 title: "An error occurred",
                 description: "Could not process the image. Please try again.",
             });
+        } finally {
+            setIsUploading(false);
         }
     };
 
@@ -222,7 +229,7 @@ const ProfileCreationStep = ({ formData, setFormData, onPhotoUpload, onPhotoRemo
                 <div className="mb-8 grid grid-cols-3 gap-2">
                     {Array.from({length: 3}).map((_, index) => (
                         <div key={index} className="aspect-square">
-                            <label htmlFor={`profile-pic-${index}`} className="w-full h-full rounded-lg border-2 border-dashed border-gray-600 flex items-center justify-center cursor-pointer bg-black/20 hover:bg-black/30 hover:border-gray-500 transition-colors overflow-hidden">
+                            <label htmlFor={`profile-pic-${index}`} className={cn("w-full h-full rounded-lg border-2 border-dashed border-gray-600 flex items-center justify-center bg-black/20 hover:bg-black/30 hover:border-gray-500 transition-colors overflow-hidden", isUploading ? "cursor-not-allowed" : "cursor-pointer")}>
                                 {formData.photos[index] ? (
                                     <div className="relative w-full h-full">
                                         <Image src={formData.photos[index]} alt={`Profile preview ${index+1}`} layout="fill" objectFit="cover" />
@@ -232,15 +239,16 @@ const ProfileCreationStep = ({ formData, setFormData, onPhotoUpload, onPhotoRemo
                                             size="icon"
                                             className="absolute top-1 right-1 bg-black/50 text-white hover:bg-black/70 h-6 w-6 rounded-full"
                                             onClick={(e) => { e.preventDefault(); e.stopPropagation(); onPhotoRemove(index); }}
+                                            disabled={isUploading}
                                         >
                                             <X className="h-4 w-4" />
                                         </Button>
                                     </div>
                                 ) : (
-                                    <Plus className="w-8 h-8 text-gray-400" />
+                                    isUploading && !formData.photos[index] ? <Loader2 className="w-8 h-8 text-gray-400 animate-spin" /> : <Plus className="w-8 h-8 text-gray-400" />
                                 )}
                             </label>
-                            <input type="file" id={`profile-pic-${index}`} className="hidden" accept="image/*" onChange={handlePhotoChange} />
+                            <input type="file" id={`profile-pic-${index}`} className="hidden" accept="image/*" onChange={handlePhotoChange} disabled={isUploading} />
                         </div>
                     ))}
                 </div>
@@ -636,9 +644,12 @@ export default function OnboardingPage() {
   const router = useRouter();
   const { toast } = useToast();
   const { user: authUser } = useUser();
+  const firestore = useFirestore();
+  const storage = useStorage();
 
   const [formData, setFormData] = useState<FormData>(initialFormData);
   const [age, setAge] = useState<number | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleDateSelect = (selectedDate: Date | undefined) => {
     if (selectedDate) {
@@ -723,45 +734,67 @@ export default function OnboardingPage() {
           return;
       }
 
-      const incomes = ["Below 5,00,000", "5,00,000 - 10,00,000", "10,00,000 - 25,00,000", "Above 25,00,000"];
-      const incomeValue = incomes[parseInt(formData.annualIncome) - 1] || "Below 5,00,000";
+      setIsSubmitting(true);
+      try {
+        const photoUploadPromises = formData.photos.map(async (photoDataUri) => {
+            const blob = dataURItoBlob(photoDataUri);
+            const photoName = `${Date.now()}-${Math.round(Math.random() * 1E9)}.webp`;
+            const photoRef = ref(storage, `profile_photos/${authUser.uid}/${photoName}`);
+            await uploadBytes(photoRef, blob);
+            return getDownloadURL(photoRef);
+        });
 
-      const userProfileData = {
-        uid: authUser.uid,
-        email: authUser.email,
-        name: formData.fullName,
-        age: age,
-        dob: formData.dob!.toISOString(),
-        gender: formData.gender,
-        interestedIn: formData.interestedIn,
-        photos: formData.photos,
-        isPhotoVerified: false,
-        maritalStatus: formData.maritalStatus,
-        community: formData.community,
-        clanGoza: formData.clanGoza,
-        religion: formData.religion,
-        heightCm: parseInt(formData.height),
-        locationCountry: formData.country,
-        locationState: formData.location,
-        highestQualification: formData.highestQualification,
-        employmentStatus: formData.employmentStatus,
-        industry: formData.industry,
-        annualIncome: incomeValue,
-        familyType: formData.familyType,
-        familyValues: formData.familyValues,
-        fatherOccupation: formData.fatherOccupation,
-        motherOccupation: formData.motherOccupation,
-        siblingsCount: parseInt(formData.siblingsCount) || 0,
-        bio: 'Welcome to my profile! Please edit me.',
-        interests: [],
-        lastActive: new Date().toISOString(),
-        interestsSent: [],
-        matches: [],
-      };
-      
-      localStorage.setItem('jodawn-userProfile', JSON.stringify(userProfileData));
-      toast({ title: 'Onboarding Complete!', description: 'Welcome to Jodawn!'});
-      router.push('/home');
+        const uploadedPhotoUrls = await Promise.all(photoUploadPromises);
+
+        const incomes = ["Below 5,00,000", "5,00,000 - 10,00,000", "10,00,000 - 25,00,000", "Above 25,00,000"];
+        const incomeValue = incomes[parseInt(formData.annualIncome) - 1] || "Below 5,00,000";
+
+        const userProfileData = {
+            uid: authUser.uid,
+            email: authUser.email,
+            name: formData.fullName,
+            age: age!,
+            dob: formData.dob!.toISOString(),
+            gender: formData.gender,
+            interestedIn: formData.interestedIn,
+            photos: uploadedPhotoUrls,
+            isPhotoVerified: false,
+            maritalStatus: formData.maritalStatus,
+            community: formData.community,
+            clanGoza: formData.clanGoza,
+            religion: formData.religion,
+            heightCm: parseInt(formData.height),
+            locationCountry: formData.country,
+            locationState: formData.location,
+            highestQualification: formData.highestQualification,
+            employmentStatus: formData.employmentStatus,
+            industry: formData.industry,
+            annualIncome: incomeValue,
+            familyType: formData.familyType,
+            familyValues: formData.familyValues,
+            fatherOccupation: formData.fatherOccupation,
+            motherOccupation: formData.motherOccupation,
+            siblingsCount: parseInt(formData.siblingsCount) || 0,
+            bio: 'Welcome to my profile! Please edit me.',
+            interests: [],
+            lastActive: new Date().toISOString(),
+            interestsSent: [],
+            matches: [],
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+        };
+        
+        saveUserProfile(firestore, authUser.uid, userProfileData);
+        
+        toast({ title: 'Onboarding Complete!', description: 'Welcome to Jodawn!'});
+        router.push('/home');
+
+      } catch (error) {
+        console.error("Onboarding submission failed:", error);
+        toast({ variant: 'destructive', title: 'Submission Failed', description: 'Could not save your profile. Please try again.'});
+      } finally {
+        setIsSubmitting(false);
+      }
     }
   };
 
@@ -774,7 +807,7 @@ export default function OnboardingPage() {
   };
 
   const bgImage = PlaceHolderImages.find(img => img.id === 'user-3');
-  const isNextDisabled = currentStep === 1 && (!age || isUnderage);
+  const isNextDisabled = (currentStep === 1 && (!age || isUnderage)) || isSubmitting;
 
   return (
     <div className="relative flex flex-col min-h-screen bg-[#1A1A1A] text-white font-sans">
@@ -813,7 +846,7 @@ export default function OnboardingPage() {
             onClick={handleNext}
             disabled={isNextDisabled}
           >
-            {currentStep === steps.length ? 'Finish' : `Next (${currentStep}/${steps.length})`}
+            {isSubmitting ? <Loader2 className="animate-spin" /> : currentStep === steps.length ? 'Finish' : `Next (${currentStep}/${steps.length})`}
           </Button>
           <div className="flex gap-2 mt-4">
             {steps.map(step => (
