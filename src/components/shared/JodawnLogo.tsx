@@ -15,12 +15,10 @@ export function JodawnLogo({ className, ...props }: React.SVGProps<SVGSVGElement
         fill="#EF4444"
       />
       <g fill="white">
-        {/* Female icon */}
-        <circle cx="8.5" cy="10" r="1.5" />
-        <path d="M7 16L8.5 12L10 16" stroke="white" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round" fill="none" />
-        {/* Male icon */}
-        <circle cx="15.5" cy="10" r="1.5" />
-        <rect x="14.5" y="12" width="2" height="4" rx="1" />
+        <circle cx="9.5" cy="10" r="1.5" />
+        <path d="M7.2 12 L 11.8 12 L 9.5 16 Z" />
+        <circle cx="14.5" cy="10" r="1.5" />
+        <path d="M14.5 12 L 12.2 16 L 16.8 16 Z" />
       </g>
     </svg>
   );
