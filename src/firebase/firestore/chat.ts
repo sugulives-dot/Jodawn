@@ -1,10 +1,8 @@
 'use client';
 import {
   collection,
-  addDoc,
   serverTimestamp,
   doc,
-  setDoc,
   Firestore,
   writeBatch,
   increment,
@@ -22,28 +20,35 @@ export async function sendMessage(
 ): Promise<void> {
   const messagesColRef = collection(firestore, 'chats', chatId, 'messages');
   const chatDocRef = doc(firestore, 'chats', chatId);
+  const newMessageRef = doc(messagesColRef); // Generate ID client-side for batch
 
+  const batch = writeBatch(firestore);
+
+  // 1. Create the new message document
   const messageData: Omit<ChatMessage, 'id'> = {
     senderId,
     text,
     timestamp: serverTimestamp(),
   };
+  batch.set(newMessageRef, messageData);
 
-  const chatUpdateData: any = {
+  // 2. Update the parent chat document's core info
+  const chatCoreData = {
     participants: [senderId, receiverId],
     lastMessage: {
       text,
       timestamp: serverTimestamp(),
       senderId,
     },
-    [`unreadCounts.${receiverId}`]: increment(1),
   };
-
-  const batch = writeBatch(firestore);
-  const newMessageRef = doc(messagesColRef);
-
-  batch.set(newMessageRef, messageData);
-  batch.set(chatDocRef, chatUpdateData, { merge: true });
+  // Use set with merge to create the chat doc if it's the first message
+  batch.set(chatDocRef, chatCoreData, { merge: true });
+  
+  // 3. Atomically increment the unread count using a separate update operation.
+  // This ensures dot notation is handled correctly to update the map field.
+  batch.update(chatDocRef, {
+      [`unreadCounts.${receiverId}`]: increment(1)
+  });
 
   try {
     await batch.commit();
