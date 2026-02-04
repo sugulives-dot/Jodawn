@@ -14,10 +14,7 @@ export default function LandingPage() {
       </div>
       <div className="flex flex-col sm:flex-row gap-4 w-full max-w-xs">
         <Button asChild className="w-full" size="lg">
-          <Link href="/auth?view=login">Log In</Link>
-        </Button>
-        <Button asChild variant="outline" className="w-full" size="lg">
-          <Link href="/auth?view=signup">Sign Up</Link>
+          <Link href="/auth?view=signup">Let's Get Started</Link>
         </Button>
       </div>
     </main>
