@@ -10,10 +10,14 @@ export function JodawnLogo({ className, ...props }: React.SVGProps<SVGSVGElement
       className={cn(className)}
       {...props}
     >
-      {/* Alam - stylized star */}
-      <path
-        d="M32,16 L34,22 L40,24 L34,26 L32,32 L30,26 L24,24 L30,22 Z"
-        fill="white"
+      {/* Minimalist couple rings/infinity symbol */}
+      <path 
+        d="M27,25 C27,22 30,22 32,25 C34,28 37,28 37,25 C37,22 34,22 32,25 C30,28 27,28 27,25Z"
+        stroke="white"
+        strokeWidth="1.5"
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
 
       {/* Figures */}
