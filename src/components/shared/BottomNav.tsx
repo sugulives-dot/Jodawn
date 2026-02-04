@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Heart, MessageSquare, Search, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
 
 const navItems = [
   { href: '/home', icon: Heart, label: 'Discover' },
@@ -12,7 +13,7 @@ const navItems = [
   { href: '/profile', icon: User, label: 'Profile' },
 ];
 
-export default function BottomNav() {
+export default function BottomNav({ totalUnreadCount }: { totalUnreadCount: number }) {
   const pathname = usePathname();
 
   const isNavItemActive = (href: string) => {
@@ -33,11 +34,16 @@ export default function BottomNav() {
             <Link
               key={item.href}
               href={item.href}
-              className="flex items-center justify-center h-full text-muted-foreground hover:text-primary transition-colors"
+              className="relative flex items-center justify-center h-full text-muted-foreground hover:text-primary transition-colors"
             >
               <item.icon
                 className={cn('h-6 w-6', isActive ? 'text-primary' : '')}
               />
+              {item.href === '/matches' && totalUnreadCount > 0 && (
+                 <Badge className="absolute top-1.5 right-6 h-5 w-5 p-0 flex items-center justify-center text-xs">
+                    {totalUnreadCount > 9 ? '9+' : totalUnreadCount}
+                 </Badge>
+              )}
             </Link>
           );
         })}

@@ -3,16 +3,18 @@
 import { usePathname } from 'next/navigation';
 import { useIsMobile } from '@/hooks/use-mobile';
 import BottomNav from '@/components/shared/BottomNav';
-import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset } from '@/components/ui/sidebar';
+import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset, SidebarMenuBadge } from '@/components/ui/sidebar';
 import Link from 'next/link';
-import { Heart, MessageSquare, Search, User } from 'lucide-react';
+import { Heart, MessageSquare, Search, User as UserIcon } from 'lucide-react';
 import { JodawnLogo } from './JodawnLogo';
+import { useUser } from '@/firebase';
+import { useTotalUnreadCount } from '@/firebase/hooks/useTotalUnreadCount';
 
 const navItems = [
   { href: '/home', icon: Heart, label: 'Home' },
   { href: '/find-match', icon: Search, label: 'Search' },
   { href: '/matches', icon: MessageSquare, label: 'Matches' },
-  { href: '/profile', icon: User, label: 'Profile' },
+  { href: '/profile', icon: UserIcon, label: 'Profile' },
 ];
 
 const getPageTitle = (pathname: string) => {
@@ -29,7 +31,7 @@ const isNavItemActive = (pathname: string, href: string) => {
     return pathname.startsWith(href);
 };
 
-const DesktopLayout = ({ children, pathname }: { children: React.ReactNode, pathname: string }) => {
+const DesktopLayout = ({ children, pathname, totalUnreadCount }: { children: React.ReactNode, pathname: string, totalUnreadCount: number }) => {
     return (
         <SidebarProvider>
             <Sidebar>
@@ -48,9 +50,12 @@ const DesktopLayout = ({ children, pathname }: { children: React.ReactNode, path
                                     isActive={isNavItemActive(pathname, item.href)}
                                     tooltip={item.label}
                                 >
-                                    <Link href={item.href}>
+                                    <Link href={item.href} className="relative">
                                         <item.icon />
                                         <span>{item.label}</span>
+                                        {item.href === '/matches' && totalUnreadCount > 0 && (
+                                            <SidebarMenuBadge>{totalUnreadCount > 9 ? '9+' : totalUnreadCount}</SidebarMenuBadge>
+                                        )}
                                     </Link>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
@@ -65,7 +70,7 @@ const DesktopLayout = ({ children, pathname }: { children: React.ReactNode, path
     );
 };
 
-const MobileLayout = ({ children, pathname }: { children: React.ReactNode, pathname: string }) => {
+const MobileLayout = ({ children, pathname, totalUnreadCount }: { children: React.ReactNode, pathname: string, totalUnreadCount: number }) => {
   return (
     <div className="min-h-screen bg-transparent">
        <header className="flex justify-between items-center p-4 bg-[#EF4444] text-white sticky top-0 z-10">
@@ -74,7 +79,7 @@ const MobileLayout = ({ children, pathname }: { children: React.ReactNode, pathn
             <div className="w-10"></div>
         </header>
       <main className="pb-14 pt-4">{children}</main>
-      <BottomNav />
+      <BottomNav totalUnreadCount={totalUnreadCount} />
     </div>
   );
 };
@@ -82,9 +87,11 @@ const MobileLayout = ({ children, pathname }: { children: React.ReactNode, pathn
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const isMobile = useIsMobile();
   const pathname = usePathname();
+  const { user: authUser } = useUser();
+  const { totalUnreadCount } = useTotalUnreadCount(authUser?.uid);
 
-  const mainPages = ['/home', '/matches', '/find-match', '/profile'];
-  const isMainPage = mainPages.includes(pathname);
+  const mainPages = ['/home', '/matches', '/find-match', '/profile', '/chat'];
+  const isMainPage = mainPages.some(page => pathname.startsWith(page));
 
   if (!isMainPage) {
       return <>{children}</>;
@@ -95,8 +102,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }
 
   if (isMobile) {
-    return <MobileLayout pathname={pathname}>{children}</MobileLayout>;
+    return <MobileLayout pathname={pathname} totalUnreadCount={totalUnreadCount}>{children}</MobileLayout>;
   }
 
-  return <DesktopLayout pathname={pathname}>{children}</DesktopLayout>;
+  return <DesktopLayout pathname={pathname} totalUnreadCount={totalUnreadCount}>{children}</DesktopLayout>;
 }
