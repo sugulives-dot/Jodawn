@@ -18,6 +18,7 @@ import {
     signInWithPopup 
 } from 'firebase/auth';
 import { useAuth } from '@/firebase';
+import { Loader2 } from 'lucide-react';
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24px" height="24px" {...props}>
@@ -45,8 +46,14 @@ export default function AuthPage() {
     const [loginEmail, setLoginEmail] = useState('');
     const [loginPassword, setLoginPassword] = useState('');
 
+    const [isSigningUp, setIsSigningUp] = useState(false);
+    const [isLoggingIn, setIsLoggingIn] = useState(false);
+    const [isGoogleAuthLoading, setIsGoogleAuthLoading] = useState(false);
+
+
     const handleGoogleAuth = async () => {
         const provider = new GoogleAuthProvider();
+        setIsGoogleAuthLoading(true);
         try {
             await signInWithPopup(auth, provider);
             router.push('/home');
@@ -57,6 +64,8 @@ export default function AuthPage() {
                 title: 'Google Sign-In Failed',
                 description: 'Could not sign in with Google. Please try again.',
             });
+        } finally {
+            setIsGoogleAuthLoading(false);
         }
     };
 
@@ -79,6 +88,7 @@ export default function AuthPage() {
             return;
         }
         
+        setIsSigningUp(true);
         try {
             await createUserWithEmailAndPassword(auth, signupEmail, signupPassword);
             toast({
@@ -92,6 +102,7 @@ export default function AuthPage() {
                 title: 'Sign Up Failed',
                 description: error.message,
             });
+            setIsSigningUp(false);
         }
     };
 
@@ -106,6 +117,7 @@ export default function AuthPage() {
             return;
         }
         
+        setIsLoggingIn(true);
         try {
             await signInWithEmailAndPassword(auth, loginEmail, loginPassword);
             toast({
@@ -119,6 +131,7 @@ export default function AuthPage() {
                 title: 'Login Failed',
                 description: error.message,
             });
+            setIsLoggingIn(false);
         }
     };
 
@@ -166,11 +179,12 @@ export default function AuthPage() {
                                 </div>
                                 <div className="flex items-center justify-center my-2 text-sm text-gray-400">
                                     or sign up using
-                                    <Button variant="ghost" size="icon" className="ml-2" type="button" onClick={handleGoogleAuth}>
-                                        <GoogleIcon />
+                                    <Button variant="ghost" size="icon" className="ml-2" type="button" onClick={handleGoogleAuth} disabled={isGoogleAuthLoading || isSigningUp || isLoggingIn}>
+                                        {isGoogleAuthLoading ? <Loader2 className="animate-spin"/> : <GoogleIcon />}
                                     </Button>
                                 </div>
-                                <Button type="submit" className="w-full bg-[#EF4444] hover:bg-red-600 text-white h-12 rounded-lg text-base">
+                                <Button type="submit" className="w-full bg-[#EF4444] hover:bg-red-600 text-white h-12 rounded-lg text-base" disabled={isSigningUp || isLoggingIn || isGoogleAuthLoading}>
+                                    {isSigningUp && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                                     Create Account
                                 </Button>
                                 <div className="h-16 flex items-center justify-center">
@@ -191,11 +205,12 @@ export default function AuthPage() {
                                 <div className="h-12" />
                                  <div className="flex items-center justify-center my-2 text-sm text-gray-400">
                                     or log in using
-                                    <Button variant="ghost" size="icon" className="ml-2" type="button" onClick={handleGoogleAuth}>
-                                        <GoogleIcon />
+                                    <Button variant="ghost" size="icon" className="ml-2" type="button" onClick={handleGoogleAuth} disabled={isGoogleAuthLoading || isSigningUp || isLoggingIn}>
+                                        {isGoogleAuthLoading ? <Loader2 className="animate-spin"/> : <GoogleIcon />}
                                     </Button>
                                 </div>
-                                <Button type="submit" className="w-full bg-[#EF4444] hover:bg-red-600 text-white h-12 rounded-lg text-base">
+                                <Button type="submit" className="w-full bg-[#EF4444] hover:bg-red-600 text-white h-12 rounded-lg text-base" disabled={isLoggingIn || isSigningUp || isGoogleAuthLoading}>
+                                    {isLoggingIn && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                                     Log In
                                 </Button>
                                 <div className="h-16 flex items-center justify-center">

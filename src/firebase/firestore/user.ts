@@ -19,20 +19,21 @@ export function saveUserProfile(
   firestore: Firestore,
   uid: string,
   profileData: WithFieldValue<DocumentData>
-) {
+): Promise<void> {
   const userRef = doc(firestore, 'users', uid);
   const dataToSave = {
     ...profileData,
     // Timestamps are handled by serverTimestamp, no need to set here
   };
 
-  setDoc(userRef, dataToSave, { merge: true }).catch(async (serverError) => {
+  return setDoc(userRef, dataToSave, { merge: true }).catch(async (serverError) => {
     const permissionError = new FirestorePermissionError({
       path: userRef.path,
       operation: 'write',
       requestResourceData: dataToSave,
     });
     errorEmitter.emit('permission-error', permissionError);
+    throw serverError;
   });
 }
 
@@ -40,20 +41,21 @@ export function updateUserProfile(
   firestore: Firestore,
   uid: string,
   profileData: WithFieldValue<DocumentData>
-) {
+): Promise<void> {
   const userRef = doc(firestore, 'users', uid);
   const dataToSave = {
     ...profileData,
     updatedAt: serverTimestamp(),
   };
 
-  updateDoc(userRef, dataToSave).catch(async (serverError) => {
+  return updateDoc(userRef, dataToSave).catch(async (serverError) => {
     const permissionError = new FirestorePermissionError({
       path: userRef.path,
       operation: 'update',
       requestResourceData: dataToSave,
     });
     errorEmitter.emit('permission-error', permissionError);
+    throw serverError;
   });
 }
 

@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowLeft, Send } from 'lucide-react';
+import { ArrowLeft, Send, Loader2 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -31,6 +31,7 @@ export default function ChatPage() {
   
   const [newMessage, setNewMessage] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [isSending, setIsSending] = useState(false);
 
   const otherUserDocRef = useMemoFirebase(
     () => (firestore && otherUserId ? doc(firestore, 'users', otherUserId) : null),
@@ -80,10 +81,11 @@ export default function ChatPage() {
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (newMessage.trim() === '' || !chatId || !authUser) return;
+    if (newMessage.trim() === '' || !chatId || !authUser || isSending) return;
 
     const textToSend = newMessage.trim();
     setNewMessage('');
+    setIsSending(true);
 
     try {
       await sendMessage(firestore, chatId, authUser.uid, textToSend);
@@ -96,6 +98,8 @@ export default function ChatPage() {
         title: 'Send Error',
         description: 'Could not send your message. Please try again.',
       });
+    } finally {
+        setIsSending(false);
     }
   };
   
@@ -162,10 +166,10 @@ export default function ChatPage() {
             className="flex-1"
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
-            disabled={!authUser}
+            disabled={!authUser || isSending}
           />
-          <Button size="icon" type="submit" disabled={!authUser || !newMessage.trim()}>
-            <Send />
+          <Button size="icon" type="submit" disabled={!authUser || !newMessage.trim() || isSending}>
+            {isSending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send />}
           </Button>
         </form>
       </footer>

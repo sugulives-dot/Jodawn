@@ -87,6 +87,7 @@ export default function ProfilePage() {
   const [isUploading, setIsUploading] = React.useState(false);
   const { toast } = useToast();
   const [isVerifyDialogOpen, setVerifyDialogOpen] = React.useState(false);
+  const [isSaving, setIsSaving] = React.useState<'bio' | 'interests' | null>(null);
 
   React.useEffect(() => {
     if (user) {
@@ -136,7 +137,7 @@ export default function ProfilePage() {
         const downloadURL = await uploadProfilePhoto(storage, authUser.uid, imageBlob);
 
         const newPhotos = [...user.photos, downloadURL];
-        updateUserProfile(firestore, authUser.uid, { photos: newPhotos });
+        await updateUserProfile(firestore, authUser.uid, { photos: newPhotos });
         
         toast({title: 'Photo added successfully!'});
     } catch (error) {
@@ -162,7 +163,7 @@ export default function ProfilePage() {
     try {
         await deleteProfilePhoto(storage, photoURL);
         const newPhotos = user.photos.filter((_, index) => index !== indexToRemove);
-        updateUserProfile(firestore, authUser.uid, { photos: newPhotos });
+        await updateUserProfile(firestore, authUser.uid, { photos: newPhotos });
         toast({title: 'Photo removed.'});
     } catch (error) {
         console.error("Error removing photo:", error);
@@ -170,19 +171,33 @@ export default function ProfilePage() {
     }
   };
   
-  const handleSaveBio = () => {
+  const handleSaveBio = async () => {
       if (!user || !authUser) return;
-      updateUserProfile(firestore, authUser.uid, { bio: tempBio });
-      setIsEditingBio(false);
-      toast({title: "Bio updated!"});
+      setIsSaving('bio');
+      try {
+        await updateUserProfile(firestore, authUser.uid, { bio: tempBio });
+        setIsEditingBio(false);
+        toast({title: "Bio updated!"});
+      } catch(e) {
+          // Error handled by global listener
+      } finally {
+        setIsSaving(null);
+      }
   }
   
-  const handleSaveInterests = () => {
+  const handleSaveInterests = async () => {
       if (!user || !authUser) return;
       const interestsArray = tempInterests.split(',').map(item => item.trim()).filter(Boolean);
-      updateUserProfile(firestore, authUser.uid, { interests: interestsArray });
-      setIsEditingInterests(false);
-      toast({title: "Interests updated!"});
+      setIsSaving('interests');
+      try {
+        await updateUserProfile(firestore, authUser.uid, { interests: interestsArray });
+        setIsEditingInterests(false);
+        toast({title: "Interests updated!"});
+      } catch(e) {
+          // Error handled by global listener
+      } finally {
+        setIsSaving(null);
+      }
   }
 
   const handleIdUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -364,7 +379,10 @@ export default function ProfilePage() {
                            <Textarea value={tempBio} onChange={(e) => setTempBio(e.target.value)} className="min-h-[100px]" />
                            <div className="flex justify-end gap-2">
                                <Button variant="ghost" onClick={() => setIsEditingBio(false)}>Cancel</Button>
-                               <Button onClick={handleSaveBio}>Save</Button>
+                               <Button onClick={handleSaveBio} disabled={isSaving === 'bio'}>
+                                {isSaving === 'bio' && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}
+                                Save
+                               </Button>
                            </div>
                         </div>
                     ) : (
@@ -387,7 +405,10 @@ export default function ProfilePage() {
                            <p className="text-xs text-muted-foreground">Separate interests with a comma.</p>
                            <div className="flex justify-end gap-2">
                                <Button variant="ghost" onClick={() => setIsEditingInterests(false)}>Cancel</Button>
-                               <Button onClick={handleSaveInterests}>Save</Button>
+                               <Button onClick={handleSaveInterests} disabled={isSaving === 'interests'}>
+                                {isSaving === 'interests' && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}
+                                Save
+                               </Button>
                            </div>
                         </div>
                     ) : (

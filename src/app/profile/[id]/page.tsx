@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, BadgeCheck, MessageCircle, Heart, MoreVertical, Flag, ShieldX } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, MessageCircle, Heart, MoreVertical, Flag, ShieldX, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
@@ -50,6 +50,8 @@ export default function UserProfilePage() {
   const firestore = useFirestore();
 
   const userId = params.id as string;
+  const [isLiking, setIsLiking] = React.useState(false);
+
 
   const userDocRef = useMemoFirebase(() => (firestore && userId ? doc(firestore, 'users', userId) : null), [firestore, userId]);
   const { data: user, loading: userLoading } = useDoc<User>(userDocRef);
@@ -84,7 +86,8 @@ export default function UserProfilePage() {
   };
   
   const handleLike = async () => {
-    if (!user || !currentUser) return;
+    if (!user || !currentUser || isLiking) return;
+    setIsLiking(true);
     try {
       const { match } = await sendInterestAndCheckForMatch(firestore, currentUser, user);
       if (match) {
@@ -101,6 +104,8 @@ export default function UserProfilePage() {
     } catch (error) {
       console.error("Error sending interest:", error);
       toast({ variant: 'destructive', title: 'Error', description: 'Could not send interest.' });
+    } finally {
+        setIsLiking(false);
     }
   };
 
@@ -276,8 +281,9 @@ export default function UserProfilePage() {
                     <Heart className="mr-2 h-5 w-5"/> Interest Sent
                 </Button>
             ) : (
-                <Button size="lg" variant="outline" className="w-full text-primary border-primary text-base" onClick={handleLike}>
-                    <Heart className="mr-2 h-5 w-5"/> Like
+                <Button size="lg" variant="outline" className="w-full text-primary border-primary text-base" onClick={handleLike} disabled={isLiking}>
+                    {isLiking ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Heart className="mr-2 h-5 w-5"/>}
+                    {isLiking ? 'Sending...' : 'Like'}
                 </Button>
             )}
           </div>

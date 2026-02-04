@@ -784,7 +784,7 @@ export default function OnboardingPage() {
             updatedAt: new Date().toISOString(),
         };
         
-        saveUserProfile(firestore, authUser.uid, userProfileData);
+        await saveUserProfile(firestore, authUser.uid, userProfileData);
         
         toast({ title: 'Onboarding Complete!', description: 'Welcome to Jodawn!'});
         router.push('/home');
@@ -792,7 +792,6 @@ export default function OnboardingPage() {
       } catch (error) {
         console.error("Onboarding submission failed:", error);
         toast({ variant: 'destructive', title: 'Submission Failed', description: 'Could not save your profile. Please try again.'});
-      } finally {
         setIsSubmitting(false);
       }
     }

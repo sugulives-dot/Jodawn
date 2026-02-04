@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from 'react';
-import { X, Heart, BadgeCheck, MapPin, Clock, MessageSquare, RefreshCw, Users } from 'lucide-react';
+import { X, Heart, BadgeCheck, MapPin, Clock, MessageSquare, RefreshCw, Users, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
@@ -45,6 +45,7 @@ export default function HomePage() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [discoverableProfiles, setDiscoverableProfiles] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isInteracting, setIsInteracting] = useState(false);
 
   const currentUserDocRef = useMemoFirebase(
       () => (authUser ? doc(firestore, 'users', authUser.uid) : null),
@@ -80,7 +81,9 @@ export default function HomePage() {
   }, [currentUser, allUsers, currentUserLoading, allUsersLoading]);
   
   const handleInteraction = async (liked: boolean) => {
-    if (!currentProfile || !authUser || !firestore || !currentUser) return;
+    if (!currentProfile || !authUser || !firestore || !currentUser || isInteracting) return;
+    
+    setIsInteracting(true);
     
     if(liked) {
        try {
@@ -99,10 +102,13 @@ export default function HomePage() {
         } catch (error) {
             console.error("Error sending interest:", error);
             toast({ variant: 'destructive', title: 'Error', description: 'Could not send interest.' });
+            setIsInteracting(false);
+            return;
         }
     }
 
     setCurrentIndex(prevIndex => prevIndex + 1);
+    setIsInteracting(false);
   };
 
   const resetProfiles = () => {
@@ -133,6 +139,11 @@ export default function HomePage() {
           ) : currentProfile ? (
             <>
               <Card className="relative w-full max-w-sm h-[70vh] max-h-[600px] overflow-hidden rounded-2xl shadow-lg group">
+                {isInteracting && (
+                    <div className="absolute inset-0 bg-black/50 z-10 flex items-center justify-center">
+                        <Loader2 className="w-12 h-12 text-white animate-spin" />
+                    </div>
+                )}
                 <Image
                   src={currentProfile.photos[0]}
                   alt={currentProfile.name}
@@ -177,6 +188,7 @@ export default function HomePage() {
                   size="icon"
                   className="w-20 h-20 rounded-full border-2 bg-card hover:bg-secondary text-secondary-foreground"
                   onClick={() => handleInteraction(false)}
+                  disabled={isInteracting}
                 >
                   <X className="w-10 h-10" />
                 </Button>
@@ -185,6 +197,7 @@ export default function HomePage() {
                   size="icon"
                   className="w-20 h-20 rounded-full border-2 border-primary text-primary bg-card hover:bg-primary/10"
                   onClick={() => handleInteraction(true)}
+                  disabled={isInteracting}
                 >
                   <Heart className="w-10 h-10" />
                 </Button>
