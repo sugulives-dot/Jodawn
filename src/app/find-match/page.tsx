@@ -15,7 +15,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetFooter } from '@/components/ui/sheet';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { getAgeColor } from '@/lib/utils';
+import { getAgeColor, toProperCase } from '@/lib/utils';
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -32,12 +32,12 @@ const SearchResultCard = ({ user }: { user: User }) => (
                 }
             </div>
             <CardContent className="p-4 space-y-1">
-                <h3 className="font-semibold truncate text-base">{user.name}</h3>
+                <h3 className="font-semibold truncate text-base">{toProperCase(user.name)}</h3>
                 <div className="flex items-baseline gap-2 truncate text-sm">
                     <span style={{ color: getAgeColor(user.age) }} className="font-bold">{user.age}</span>
-                    <span className="text-muted-foreground">{user.clanGoza}</span>
+                    <span className="text-muted-foreground">{toProperCase(user.clanGoza)}</span>
                 </div>
-                <p className="text-sm text-muted-foreground truncate">{user.locationState}, {user.locationCountry}</p>
+                <p className="text-sm text-muted-foreground truncate">{toProperCase(user.locationState)}, {toProperCase(user.locationCountry)}</p>
             </CardContent>
         </Card>
     </Link>

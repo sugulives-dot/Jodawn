@@ -14,16 +14,17 @@ import { Button } from '@/components/ui/button';
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
 import { collection, doc, query, where } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
+import { toProperCase } from '@/lib/utils';
 
 const MatchListItem = ({ user }: { user: User }) => (
   <Link href={`/chat/${user.uid}`} className="block hover:bg-accent rounded-lg">
     <div className="flex items-center gap-4 p-3">
       <Avatar className="h-14 w-14 border-2 border-primary/20">
         <AvatarImage src={user.photos[0]} alt={user.name} data-ai-hint="person photo" />
-        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+        <AvatarFallback>{user.name.charAt(0).toUpperCase()}</AvatarFallback>
       </Avatar>
       <div className="flex-1 min-w-0">
-        <h3 className="font-semibold truncate text-base">{user.name}</h3>
+        <h3 className="font-semibold truncate text-base">{toProperCase(user.name)}</h3>
         <p className="text-sm text-muted-foreground truncate">You matched! Start a conversation.</p>
       </div>
       <div className="text-xs text-muted-foreground">
@@ -42,7 +43,7 @@ const MatchGridItem = ({ user }: { user: User }) => {
                     <Image src={user.photos[0]} alt={user.name} fill objectFit="cover" data-ai-hint="person portrait"/>
                 </div>
                 <CardContent className="p-2 text-center">
-                    <p className="font-semibold truncate text-sm">{user.name}</p>
+                    <p className="font-semibold truncate text-sm">{toProperCase(user.name)}</p>
                     {lastActiveDate && (
                       <p className="text-xs text-muted-foreground truncate">
                           Active {formatDistanceToNow(lastActiveDate, { addSuffix: true })}

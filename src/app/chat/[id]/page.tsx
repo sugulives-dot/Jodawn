@@ -5,7 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useRouter, useParams } from 'next/navigation';
-import { cn } from '@/lib/utils';
+import { cn, toProperCase } from '@/lib/utils';
 import Link from 'next/link';
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
@@ -114,10 +114,10 @@ export default function ChatPage() {
         <Link href={`/profile/${otherUser.uid}`} className="flex items-center flex-1 min-w-0 ml-4">
           <Avatar className="h-10 w-10">
             <AvatarImage src={otherUser.photos[0]} alt={otherUser.name} data-ai-hint="person photo"/>
-            <AvatarFallback>{otherUser.name.charAt(0)}</AvatarFallback>
+            <AvatarFallback>{otherUser.name.charAt(0).toUpperCase()}</AvatarFallback>
           </Avatar>
           <div className="ml-3 min-w-0">
-            <h2 className="font-semibold truncate">{otherUser.name}</h2>
+            <h2 className="font-semibold truncate">{toProperCase(otherUser.name)}</h2>
             {lastActiveDate && (
                 <p className="text-xs text-gray-200">
                     Active {formatDistanceToNow(lastActiveDate, { addSuffix: true })}
@@ -138,7 +138,7 @@ export default function ChatPage() {
               key={message.id}
               className={cn('flex items-end gap-2', message.senderId === authUser?.uid ? 'justify-end' : 'justify-start')}
             >
-              {message.senderId !== authUser?.uid && <Avatar className="h-8 w-8"><AvatarImage src={otherUser.photos[0]} data-ai-hint="person photo"/><AvatarFallback>{otherUser.name.charAt(0)}</AvatarFallback></Avatar>}
+              {message.senderId !== authUser?.uid && <Avatar className="h-8 w-8"><AvatarImage src={otherUser.photos[0]} data-ai-hint="person photo"/><AvatarFallback>{otherUser.name.charAt(0).toUpperCase()}</AvatarFallback></Avatar>}
               <div
                 className={cn(
                   'max-w-xs md:max-w-md p-3 rounded-2xl',

@@ -8,7 +8,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
 import * as React from 'react';
-import { getAgeColor } from '@/lib/utils';
+import { getAgeColor, toProperCase } from '@/lib/utils';
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
 import { collection, doc, query, where, getDocs, writeBatch } from 'firebase/firestore';
 import type { User } from '@/lib/types';
@@ -153,17 +153,17 @@ export default function HomePage() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
             <CardContent className="absolute bottom-0 left-0 right-0 p-6 text-white">
               <Link href={`/profile/${currentProfile.uid}`} className="block">
-                <h2 className="text-2xl font-bold truncate">{currentProfile.name}</h2>
+                <h2 className="text-2xl font-bold truncate">{toProperCase(currentProfile.name)}</h2>
               </Link>
               <div className="mt-2 space-y-1 text-slate-200">
                 <div className="flex items-baseline gap-2 truncate text-sm">
                     <span style={{ color: getAgeColor(currentProfile.age) }} className="font-bold text-lg">{currentProfile.age}</span>
                     <span className="flex items-center gap-1.5">
-                        <Users className="w-4 h-4 shrink-0" /> {currentProfile.clanGoza}
+                        <Users className="w-4 h-4 shrink-0" /> {toProperCase(currentProfile.clanGoza)}
                     </span>
                 </div>
                 <p className="flex items-center gap-1.5 truncate text-sm">
-                  <MapPin className="w-4 h-4 shrink-0" /> {currentProfile.locationState}, {currentProfile.locationCountry}
+                  <MapPin className="w-4 h-4 shrink-0" /> {toProperCase(currentProfile.locationState)}, {toProperCase(currentProfile.locationCountry)}
                 </p>
                 {lastActiveDate && (
                 <p className="text-xs flex items-center gap-1.5 truncate">
