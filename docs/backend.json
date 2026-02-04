@@ -161,6 +161,10 @@
                 },
                 "lastMessage": {
                     "$ref": "#/entities/Message"
+                },
+                "unreadCounts": {
+                    "type": "object",
+                    "description": "Map of user UIDs to their unread count in this chat."
                 }
             },
             "required": ["participants"]

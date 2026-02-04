@@ -40,3 +40,10 @@ export type ChatMessage = {
   text: string;
   timestamp: any; // Firestore ServerTimestamp
 };
+
+export type Chat = {
+  id: string;
+  participants: string[];
+  lastMessage?: ChatMessage;
+  unreadCounts?: { [key: string]: number };
+};

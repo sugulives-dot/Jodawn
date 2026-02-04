@@ -9,7 +9,7 @@ import { cn, toProperCase, safeNewDate } from '@/lib/utils';
 import Link from 'next/link';
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, doc, query, orderBy } from 'firebase/firestore';
+import { collection, doc, query, orderBy, updateDoc } from 'firebase/firestore';
 import type { User, ChatMessage } from '@/lib/types';
 import { sendMessage } from '@/firebase/firestore/chat';
 import { formatDistanceToNow } from 'date-fns';
@@ -58,6 +58,25 @@ export default function ChatPage() {
     scrollToBottom();
   }, [messages]);
 
+  useEffect(() => {
+    if (!firestore || !chatId || !authUser?.uid) return;
+
+    const resetUnreadCount = async () => {
+        const chatRef = doc(firestore, 'chats', chatId);
+        try {
+            await updateDoc(chatRef, {
+                [`unreadCounts.${authUser.uid}`]: 0
+            });
+        } catch (error: any) {
+            if (error.code !== 'not-found') {
+                console.warn("Could not reset unread count, chat doc likely doesn't exist yet.");
+            }
+        }
+    };
+
+    resetUnreadCount();
+  }, [firestore, chatId, authUser?.uid]);
+
   if (authLoading || otherUserLoading) {
     return (
       <div className="flex flex-col h-screen bg-transparent">
@@ -88,7 +107,7 @@ export default function ChatPage() {
     setIsSending(true);
 
     try {
-      await sendMessage(firestore, chatId, authUser.uid, textToSend);
+      await sendMessage(firestore, chatId, authUser.uid, otherUserId, textToSend);
       scrollToBottom();
     } catch (error) {
       console.error("Error sending message:", error);

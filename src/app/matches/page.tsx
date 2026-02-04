@@ -4,7 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import Link from 'next/link';
-import type { User } from '@/lib/types';
+import type { User, ChatMessage, Chat } from '@/lib/types';
 import { formatDistanceToNow } from 'date-fns';
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
@@ -14,10 +14,18 @@ import { Button } from '@/components/ui/button';
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
 import { collection, doc, query, where } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
-import { toProperCase, safeNewDate } from '@/lib/utils';
+import { toProperCase, safeNewDate, cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
 
-const MatchListItem = ({ user }: { user: User }) => {
-  const updatedAtDate = safeNewDate(user.updatedAt);
+const MatchListItem = ({ user, lastMessage, unreadCount, currentUserId }: { user: User, lastMessage?: ChatMessage, unreadCount?: number, currentUserId?: string }) => {
+  const lastMessageTimestamp = lastMessage?.timestamp ? safeNewDate(lastMessage.timestamp) : null;
+  const displayTimestamp = lastMessageTimestamp || safeNewDate(user.updatedAt);
+  
+  let lastMessageText = "You matched! Start a conversation.";
+  if(lastMessage) {
+      lastMessageText = `${lastMessage.senderId === currentUserId ? 'You: ' : ''}${lastMessage.text}`;
+  }
+
   return (
     <Link href={`/chat/${user.uid}`} className="block hover:bg-accent rounded-lg">
       <div className="flex items-center gap-4 p-3">
@@ -27,10 +35,15 @@ const MatchListItem = ({ user }: { user: User }) => {
         </Avatar>
         <div className="flex-1 min-w-0">
           <h3 className="font-semibold truncate text-base">{toProperCase(user.name)}</h3>
-          <p className="text-sm text-muted-foreground truncate">You matched! Start a conversation.</p>
+          <p className={cn("text-sm truncate", unreadCount && unreadCount > 0 ? "text-foreground font-medium" : "text-muted-foreground")}>{lastMessageText}</p>
         </div>
-        <div className="text-xs text-muted-foreground">
-          {updatedAtDate ? formatDistanceToNow(updatedAtDate, { addSuffix: true }) : ''}
+        <div className="flex flex-col items-end space-y-1 text-right self-start">
+            <div className="text-xs text-muted-foreground whitespace-nowrap">
+            {displayTimestamp ? formatDistanceToNow(displayTimestamp, { addSuffix: true }) : ''}
+            </div>
+            {unreadCount && unreadCount > 0 && (
+                <Badge className="h-5 w-5 p-0 flex items-center justify-center text-xs">{unreadCount}</Badge>
+            )}
         </div>
       </div>
     </Link>
@@ -84,6 +97,10 @@ const GridSkeleton = () => (
     </div>
 )
 
+const createChatId = (uid1: string, uid2: string) => {
+  return uid1 < uid2 ? `${uid1}_${uid2}` : `${uid2}_${uid1}`;
+};
+
 
 export default function MatchesPage() {
   const { user: authUser } = useUser();
@@ -104,16 +121,35 @@ export default function MatchesPage() {
   );
   
   const { data: matchedUsers, loading: matchesLoading } = useCollection<User>(matchesQuery);
-
-  const isLoading = currentUserLoading || matchesLoading;
   
-  const sortedMatches = useMemo(() => 
-    matchedUsers?.sort((a, b) => {
-        const aDate = safeNewDate(a.updatedAt)?.getTime() || 0;
-        const bDate = safeNewDate(b.updatedAt)?.getTime() || 0;
-        return bDate - aDate;
-    }) || [], 
-  [matchedUsers]);
+  const chatsQuery = useMemoFirebase(
+    () => (authUser ? query(collection(firestore, 'chats'), where('participants', 'array-contains', authUser.uid)) : null),
+    [firestore, authUser]
+  );
+  const { data: chats, loading: chatsLoading } = useCollection<Chat>(chatsQuery);
+
+  const isLoading = currentUserLoading || matchesLoading || chatsLoading;
+
+  const chatsMap = useMemo(() => {
+    if (!chats) return new Map<string, Chat>();
+    return new Map(chats.map(chat => [chat.id, chat]));
+  }, [chats]);
+  
+  const sortedMatches = useMemo(() => {
+    if (!matchedUsers || !chatsMap) return [];
+    
+    return [...matchedUsers].sort((a, b) => {
+      const aChatId = authUser ? createChatId(authUser.uid, a.uid) : '';
+      const bChatId = authUser ? createChatId(authUser.uid, b.uid) : '';
+      const aChat = chatsMap.get(aChatId);
+      const bChat = chatsMap.get(bChatId);
+
+      const aTime = aChat?.lastMessage?.timestamp ? safeNewDate(aChat.lastMessage.timestamp)?.getTime() : safeNewDate(a.updatedAt)?.getTime() || 0;
+      const bTime = bChat?.lastMessage?.timestamp ? safeNewDate(bChat.lastMessage.timestamp)?.getTime() : safeNewDate(b.updatedAt)?.getTime() || 0;
+
+      return bTime - aTime;
+    });
+  }, [matchedUsers, chatsMap, authUser]);
 
   return (
     <div className="px-4">
@@ -129,7 +165,12 @@ export default function MatchesPage() {
             </div>
             <div className="flex flex-col divide-y divide-border">
               {isLoading ? <ListSkeleton /> : sortedMatches.length > 0 ? (
-                sortedMatches.map(user => <MatchListItem key={user.uid} user={user} />)
+                sortedMatches.map(user => {
+                  const chatId = authUser ? createChatId(authUser.uid, user.uid) : null;
+                  const chat = chatId ? chatsMap.get(chatId) : null;
+                  const unreadCount = (chat?.unreadCounts && authUser) ? chat.unreadCounts[authUser.uid] : 0;
+                  return <MatchListItem key={user.uid} user={user} lastMessage={chat?.lastMessage} unreadCount={unreadCount} currentUserId={authUser?.uid} />;
+                })
               ) : (
                 <p className="p-8 text-center text-muted-foreground">No messages yet.</p>
               )}
