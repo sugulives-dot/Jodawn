@@ -56,6 +56,12 @@ export default function LandingPage() {
                     </p>
                   </div>
                   <div className="space-y-2">
+                    <h3 className="font-bold text-base">Why Jodawn?</h3>
+                    <p className="text-muted-foreground">
+                      Jodawn was necessary for the Chakma community because mainstream matrimonial apps often don't cater to smaller communities. Our platform provides a dedicated space where members can connect with others who share their cultural background, values, and traditions, fostering more meaningful and compatible relationships.
+                    </p>
+                  </div>
+                  <div className="space-y-2">
                     <h3 className="font-bold text-base">Is my personal information safe on Jodawn?</h3>
                     <p className="text-muted-foreground">
                       Yes, your privacy and security are our top priorities. We employ industry-standard security measures, including data encryption and secure cloud storage, to protect your personal information. Our platform is built with strict privacy controls and content protection features to ensure your data is handled responsibly and used only to help you find meaningful connections within the community. We do not share your personal information with third parties without your consent.
@@ -77,7 +83,7 @@ export default function LandingPage() {
                   <div className="space-y-2">
                     <h3 className="font-bold text-base">Is Jodawn free to use?</h3>
                     <p className="text-muted-foreground">
-                      As an experimental project, Jodawn will remain free for the time being. If things look good in the long run, we may introduce membership tiers like Free, Free (Trial Period), Silver, Bronze, and Gold. We might also add other communities depending on demand. Jodawn was necessary for the Chakma community because mainstream matrimonial apps often don't cater to smaller communities.
+                      As an experimental project, Jodawn will remain free for the time being. If things look good in the long run, we may introduce membership tiers like Free, Free (Trial Period), Silver, Bronze, and Gold. We might also add other communities depending on demand.
                     </p>
                   </div>
                 </div>
