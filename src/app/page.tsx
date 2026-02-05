@@ -11,6 +11,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 export default function LandingPage() {
   return (
@@ -45,34 +46,36 @@ export default function LandingPage() {
               <DialogHeader>
                 <DialogTitle>Frequently Asked Questions</DialogTitle>
               </DialogHeader>
-              <div className="py-4 space-y-4 text-sm">
-                <div className="space-y-2">
-                  <h3 className="font-bold text-base">What is Jodawn?</h3>
-                  <p className="text-muted-foreground">
-                    Jodawn is a dedicated community-driven dating and matrimonial platform created exclusively for the Chakma community. It is a space for meaningful connections and long-term commitments, not casual hook-ups.
-                    The name "Jodawn" holds deep cultural significance, symbolizing the beginning of a connection or journey. In Chakma culture, "Jodawn/Jodon" also refers to the marital knot, akin to the sacred bond in many wedding ceremonies, symbolizing the union of marriage.
-                  </p>
+              <ScrollArea className="max-h-[60vh] pr-4">
+                <div className="py-4 space-y-4 text-sm">
+                  <div className="space-y-2">
+                    <h3 className="font-bold text-base">What is Jodawn?</h3>
+                    <p className="text-muted-foreground">
+                      Jodawn is a dedicated community-driven dating and matrimonial platform created exclusively for the Chakma community. It is a space for meaningful connections and long-term commitments, not casual hook-ups.
+                      The name "Jodawn" holds deep cultural significance, symbolizing the beginning of a connection or journey. In Chakma culture, "Jodawn/Jodon" also refers to the marital knot, akin to the sacred bond in many wedding ceremonies, symbolizing the union of marriage.
+                    </p>
+                  </div>
+                  <div className="space-y-2">
+                    <h3 className="font-bold text-base">Is my personal information safe on Jodawn?</h3>
+                    <p className="text-muted-foreground">
+                      Yes, your privacy and security are our top priorities. We employ industry-standard security measures, including data encryption and secure cloud storage, to protect your personal information. Our platform is built with strict privacy controls and content protection features to ensure your data is handled responsibly and used only to help you find meaningful connections within the community. We do not share your personal information with third parties without your consent.
+                    </p>
+                  </div>
+                  <div className="space-y-2">
+                    <h3 className="font-bold text-base">What safety measures are in place?</h3>
+                    <p className="text-muted-foreground">
+                      We are committed to creating a safe and trustworthy environment. Our platform includes multiple layers of security:
+                    </p>
+                      <ul className="list-disc list-inside pl-2 mt-2 space-y-1 text-muted-foreground">
+                        <li><strong>Content Protection:</strong> We've implemented measures to prevent unauthorized copying and screen-grabbing of profiles and photos.</li>
+                        <li><strong>AI Image Moderation:</strong> All uploaded photos are automatically scanned by AI to block inappropriate or AI-generated content.</li>
+                        <li><strong>Profile Verification:</strong> Users can verify their identity to get a "Verified" badge, increasing trust within the community.</li>
+                        <li><strong>Secure Data:</strong> Your personal information is protected with database security rules and encryption.</li>
+                        <li><strong>Report & Block:</strong> You can easily report or block any user who violates our community guidelines.</li>
+                      </ul>
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <h3 className="font-bold text-base">Is my personal information safe on Jodawn?</h3>
-                  <p className="text-muted-foreground">
-                    Yes, your privacy and security are our top priorities. We employ industry-standard security measures, including data encryption and secure cloud storage, to protect your personal information. Our platform is built with strict privacy controls and content protection features to ensure your data is handled responsibly and used only to help you find meaningful connections within the community. We do not share your personal information with third parties without your consent.
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <h3 className="font-bold text-base">What safety measures are in place?</h3>
-                  <p className="text-muted-foreground">
-                    We are committed to creating a safe and trustworthy environment. Our platform includes multiple layers of security:
-                  </p>
-                    <ul className="list-disc list-inside pl-2 mt-2 space-y-1 text-muted-foreground">
-                      <li><strong>Content Protection:</strong> We've implemented measures to prevent unauthorized copying and screen-grabbing of profiles and photos.</li>
-                      <li><strong>AI Image Moderation:</strong> All uploaded photos are automatically scanned by AI to block inappropriate or AI-generated content.</li>
-                      <li><strong>Profile Verification:</strong> Users can verify their identity to get a "Verified" badge, increasing trust within the community.</li>
-                      <li><strong>Secure Data:</strong> Your personal information is protected with database security rules and encryption.</li>
-                      <li><strong>Report & Block:</strong> You can easily report or block any user who violates our community guidelines.</li>
-                    </ul>
-                </div>
-              </div>
+              </ScrollArea>
             </DialogContent>
           </Dialog>
         </div>
