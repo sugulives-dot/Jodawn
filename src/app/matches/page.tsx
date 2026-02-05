@@ -26,6 +26,7 @@ const MatchListItem = ({ user, lastMessage, unreadCount, currentUserId }: { user
   if(lastMessage) {
       lastMessageText = `${lastMessage.senderId === currentUserId ? 'You: ' : ''}${lastMessage.text}`;
   }
+  const isNewMatch = !lastMessage;
 
   return (
     <Link href={`/chat/${user.uid}`} className="block hover:bg-accent rounded-lg">
@@ -36,15 +37,17 @@ const MatchListItem = ({ user, lastMessage, unreadCount, currentUserId }: { user
         </Avatar>
         <div className="flex-1 min-w-0">
           <h3 className="font-semibold truncate text-base">{toProperCase(user.name)}</h3>
-          <p className={cn("text-sm truncate", unreadCount && unreadCount > 0 ? "text-foreground font-medium" : "text-muted-foreground")}>{lastMessageText}</p>
+          <p className={cn("text-sm truncate", (unreadCount && unreadCount > 0) || isNewMatch ? "text-foreground font-medium" : "text-muted-foreground")}>{lastMessageText}</p>
         </div>
         <div className="flex flex-col items-end space-y-1 text-right self-start">
             <div className="text-xs text-muted-foreground whitespace-nowrap">
             {displayTimestamp ? formatDistanceToNow(displayTimestamp, { addSuffix: true }) : ''}
             </div>
-            {unreadCount && unreadCount > 0 && (
+            {unreadCount && unreadCount > 0 ? (
                 <Badge className="h-5 w-5 p-0 flex items-center justify-center text-xs">{unreadCount > 9 ? '9+' : unreadCount}</Badge>
-            )}
+            ) : isNewMatch ? (
+                <Badge className="bg-blue-500 hover:bg-blue-500/90 text-white">New</Badge>
+            ) : null}
         </div>
       </div>
     </Link>
