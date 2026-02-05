@@ -9,6 +9,7 @@ export default function LandingPage() {
         autoPlay
         muted
         playsInline
+        poster="https://picsum.photos/seed/romance/1920/1080"
         className="absolute top-0 left-0 w-full h-full object-cover z-0"
       >
         <source src="https://firebasestorage.googleapis.com/v0/b/studio-3296654529-1ca05.firebasestorage.app/o/appData%2Fmain%2Fgrok_video_2025-12-29-07-23-29.mp4?alt=media&token=521a7a94-c495-4b50-921f-b1dfc9d71322" type="video/mp4" />
