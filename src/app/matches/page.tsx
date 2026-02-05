@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -20,7 +21,7 @@ import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 
 const MatchListItem = ({ user, lastMessage, unreadCount, currentUserId }: { user: User, lastMessage?: ChatMessage, unreadCount?: number, currentUserId?: string }) => {
   const lastMessageTimestamp = lastMessage?.timestamp ? safeNewDate(lastMessage.timestamp) : null;
-  const displayTimestamp = lastMessageTimestamp || safeNewDate(user.updatedAt);
+  const displayTimestamp = lastMessageTimestamp || safeNewDate(user.lastActive);
   
   let lastMessageText = "You matched! Start a conversation.";
   if(lastMessage) {
