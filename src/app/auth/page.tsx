@@ -9,13 +9,14 @@ import { JodawnLogo } from '@/components/shared/JodawnLogo';
 import { PasswordInput } from '@/components/ui/password-input';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { 
     createUserWithEmailAndPassword, 
     signInWithEmailAndPassword, 
     GoogleAuthProvider, 
-    signInWithPopup 
+    signInWithRedirect,
+    getRedirectResult
 } from 'firebase/auth';
 import { useAuth } from '@/firebase';
 import { Loader2 } from 'lucide-react';
@@ -51,22 +52,50 @@ export default function AuthPage() {
     const [isGoogleAuthLoading, setIsGoogleAuthLoading] = useState(false);
 
 
+    useEffect(() => {
+        const handleRedirectResult = async () => {
+            // We set loading true here to prevent other actions while we check for a redirect result.
+            setIsGoogleAuthLoading(true); 
+            try {
+                const result = await getRedirectResult(auth);
+                if (result) {
+                    // User successfully signed in via redirect.
+                    toast({
+                        title: 'Logged In!',
+                        description: "Welcome! We're glad to see you.",
+                    });
+                    router.push('/home');
+                }
+            } catch (error: any) {
+                console.error("Google auth redirect error", error);
+                let description = 'Could not sign in with Google. Please try again.';
+                if (error.code === 'auth/account-exists-with-different-credential') {
+                    description = 'An account with this email already exists using a different sign-in method.';
+                } else {
+                    description = error.message;
+                }
+                toast({
+                    variant: 'destructive',
+                    title: 'Google Sign-In Failed',
+                    description: description,
+                });
+            } finally {
+                // This will run both after a successful redirect check and on a normal page load.
+                setIsGoogleAuthLoading(false);
+            }
+        };
+
+        if (auth) {
+            handleRedirectResult();
+        }
+    }, [auth, router, toast]);
+
     const handleGoogleAuth = async () => {
         const provider = new GoogleAuthProvider();
         setIsGoogleAuthLoading(true);
-        try {
-            await signInWithPopup(auth, provider);
-            router.push('/home');
-        } catch (error) {
-            console.error("Google auth error", error);
-            toast({
-                variant: 'destructive',
-                title: 'Google Sign-In Failed',
-                description: 'Could not sign in with Google. Please try again.',
-            });
-        } finally {
-            setIsGoogleAuthLoading(false);
-        }
+        // Use signInWithRedirect which is better for avoiding popup blockers.
+        await signInWithRedirect(auth, provider);
+        // The page will redirect away, so the loading state will be handled on the next page load by the useEffect.
     };
 
     const handleSignupSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -226,3 +255,4 @@ export default function AuthPage() {
         </div>
     );
 }
+    
