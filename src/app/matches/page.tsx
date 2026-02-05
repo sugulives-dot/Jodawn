@@ -111,6 +111,7 @@ export default function MatchesPage() {
   const { user: authUser } = useUser();
   const firestore = useFirestore();
   const [visibleMatchesCount, setVisibleMatchesCount] = useState(10);
+  const [searchQuery, setSearchQuery] = useState("");
   
   const router = useRouter();
   const pathname = usePathname();
@@ -165,6 +166,15 @@ export default function MatchesPage() {
     });
   }, [matchedUsers, chatsMap, authUser]);
 
+  const filteredMatches = useMemo(() => {
+    if (!sortedMatches) return [];
+    if (!searchQuery) return sortedMatches;
+
+    return sortedMatches.filter(user => 
+      user.name.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [sortedMatches, searchQuery]);
+
   return (
     <div className="px-4">
       <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
@@ -175,32 +185,44 @@ export default function MatchesPage() {
         <TabsContent value="messages" className="mt-4">
             <div className="relative mb-4">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                <Input placeholder="Search Messages..." className="pl-10 bg-card border-border" />
+                <Input 
+                    placeholder="Search Messages..." 
+                    className="pl-10 bg-card border-border" 
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                />
             </div>
             <div className="flex flex-col divide-y divide-border">
-              {isLoading ? <ListSkeleton /> : sortedMatches.length > 0 ? (
-                sortedMatches.map(user => {
+              {isLoading ? <ListSkeleton /> : filteredMatches.length > 0 ? (
+                filteredMatches.map(user => {
                   const chatId = authUser ? createChatId(authUser.uid, user.uid) : null;
                   const chat = chatId ? chatsMap.get(chatId) : null;
                   const unreadCount = (chat?.unreadCounts && authUser) ? chat.unreadCounts[authUser.uid] : 0;
                   return <MatchListItem key={user.uid} user={user} lastMessage={chat?.lastMessage} unreadCount={unreadCount} currentUserId={authUser?.uid} />;
                 })
               ) : (
-                <p className="p-8 text-center text-muted-foreground">No messages yet.</p>
+                <p className="p-8 text-center text-muted-foreground">
+                    {searchQuery ? 'No matches found.' : 'No messages yet.'}
+                </p>
               )}
             </div>
         </TabsContent>
         <TabsContent value="matches" className="mt-4">
           <div className="relative mb-4">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-              <Input placeholder="Search Matches..." className="pl-10 bg-card border-border" />
+              <Input 
+                  placeholder="Search Matches..." 
+                  className="pl-10 bg-card border-border" 
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+              />
           </div>
-          {isLoading ? <GridSkeleton /> : sortedMatches.length > 0 ? (
+          {isLoading ? <GridSkeleton /> : filteredMatches.length > 0 ? (
           <>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                {sortedMatches.slice(0, visibleMatchesCount).map(user => <MatchGridItem key={user.uid} user={user} />)}
+                {filteredMatches.slice(0, visibleMatchesCount).map(user => <MatchGridItem key={user.uid} user={user} />)}
             </div>
-            {visibleMatchesCount < sortedMatches.length && (
+            {visibleMatchesCount < filteredMatches.length && (
               <div className="text-center mt-6">
                   <Button onClick={() => setVisibleMatchesCount(prev => prev + 10)}>See More</Button>
               </div>
@@ -208,7 +230,9 @@ export default function MatchesPage() {
           </>
           ) : (
           <div className="text-center py-16">
-              <p className="text-muted-foreground">No new matches yet. Keep swiping!</p>
+              <p className="text-muted-foreground">
+                  {searchQuery ? 'No matches found.' : 'No new matches yet. Keep swiping!'}
+              </p>
           </div>
           )}
         </TabsContent>
