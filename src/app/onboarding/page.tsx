@@ -715,7 +715,7 @@ export default function OnboardingPage() {
             className="absolute inset-0 w-full h-full bg-cover bg-center"
             style={{ backgroundImage: authBgImage ? `url(${authBgImage})` : '' }}
         />
-        <div className="absolute inset-0 w-full h-full bg-black/70" />
+        <div className="absolute inset-0 w-full h-full bg-black/75" />
         <div className="relative z-10 flex flex-col min-h-screen">
           <header className="flex items-center p-4 bg-transparent sticky top-0">
             <Button variant="ghost" size="icon" onClick={handleBack} className="hover:bg-white/10 text-white">
@@ -757,3 +757,5 @@ export default function OnboardingPage() {
     </div>
   );
 }
+
+    

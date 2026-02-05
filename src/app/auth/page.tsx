@@ -171,7 +171,7 @@ export default function AuthPage() {
                 className="absolute inset-0 w-full h-full bg-cover bg-center"
                 style={{ backgroundImage: authBgImage ? `url(${authBgImage})` : '' }}
             />
-            <div className="absolute inset-0 w-full h-full bg-black/60" />
+            <div className="absolute inset-0 w-full h-full bg-black/75" />
             <div className="relative z-10 flex flex-col min-h-screen text-white">
                 <header className="flex flex-col items-center justify-center text-center py-8 bg-transparent">
                     <JodawnLogo className="w-16 h-16" />
@@ -252,4 +252,6 @@ export default function AuthPage() {
         </div>
     );
 }
+    
+
     
