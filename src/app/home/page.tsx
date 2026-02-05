@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo, useEffect } from 'react';
@@ -25,7 +26,7 @@ const ActionCard = ({ icon, title, description, onClick }: { icon: React.Element
           </div>
           <div>
             <h3 className="font-semibold text-base">{title}</h3>
-            <p className="text-sm text-muted-foreground">{description}</p>
+            <p className="text-sm text-gray-400">{description}</p>
           </div>
         </CardContent>
       </Card>
@@ -198,7 +199,7 @@ export default function HomePage() {
       ) : (
         <div className="flex flex-col items-center justify-center h-full text-center w-full max-w-md mx-auto">
           <h2 className="text-2xl font-bold font-headline mb-4">No More Profiles</h2>
-          <p className="text-muted-foreground mb-8 text-base">
+          <p className="text-gray-300 mb-8 text-base">
             You've seen all available profiles that match your preference. Don't worry, new members are joining every day.
           </p>
           <div className="space-y-4 w-full text-left">
