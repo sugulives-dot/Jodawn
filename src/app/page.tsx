@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from '@/components/ui/button';
@@ -50,6 +51,12 @@ export default function LandingPage() {
                   <p className="text-muted-foreground">
                     Jodawn is a dedicated community-driven dating and matrimonial platform created exclusively for the Chakma community. It is a space for meaningful connections and long-term commitments, not casual hook-ups.
                     The name "Jodawn" holds deep cultural significance, symbolizing the beginning of a connection or journey. In Chakma culture, "Jodawn/Jodon" also refers to the marital knot, akin to the sacred bond in many wedding ceremonies, symbolizing the union of marriage.
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <h3 className="font-bold text-base">Is my personal information safe on Jodawn?</h3>
+                  <p className="text-muted-foreground">
+                    Yes, your privacy and security are our top priorities. We employ industry-standard security measures, including data encryption and secure cloud storage, to protect your personal information. Our platform is built with strict privacy controls and content protection features to ensure your data is handled responsibly and used only to help you find meaningful connections within the community. We do not share your personal information with third parties without your consent.
                   </p>
                 </div>
               </div>
