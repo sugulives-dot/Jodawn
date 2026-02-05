@@ -234,7 +234,7 @@ const ProfileCreationStep = ({ formData, setFormData, onPhotoUpload, onPhotoRemo
     return (
          <div className="w-full max-w-sm mx-auto flex flex-col items-center flex-1">
             <div className="text-center w-full">
-                <p className="text-red-500 text-sm mb-6 px-4">
+                <p className="text-red-400 text-xs mb-6 px-4">
                     *Please fill in all the details accurately. Inaccurate data will lead to the disablement of your account without prior notice.
                 </p>
                 
@@ -331,7 +331,7 @@ const PersonalDetailsStep = ({ formData, setFormData }: { formData: FormData; se
     return (
         <div className="w-full max-w-sm mx-auto flex flex-col flex-1">
             <div className="text-center w-full">
-                <p className="text-red-500 text-sm mb-8 px-4">
+                <p className="text-red-400 text-xs mb-8 px-4">
                     *Please fill in all the details accurately. Inaccurate data will lead to the disablement of your account without prior notice.
                 </p>
             </div>
@@ -419,7 +419,7 @@ const ProfessionalDetailsStep = ({ formData, setFormData }: { formData: FormData
     return (
         <div className="w-full max-w-sm mx-auto flex flex-col flex-1">
             <div className="text-center w-full">
-                <p className="text-red-500 text-sm mb-8 px-4">
+                <p className="text-red-400 text-xs mb-8 px-4">
                     *Please fill in all the details accurately. Inaccurate data will lead to the disablement of your account without prior notice.
                 </p>
             </div>
@@ -478,7 +478,7 @@ const FamilyDetailsStep = ({ formData, setFormData }: { formData: FormData; setF
     return (
         <div className="w-full max-w-sm mx-auto flex flex-col flex-1">
             <div className="text-center w-full">
-                <p className="text-red-500 text-sm mb-8 px-4">
+                <p className="text-red-400 text-xs mb-8 px-4">
                     *Please fill in all the details accurately. Inaccurate data will lead to the disablement of your account without prior notice.
                 </p>
             </div>
@@ -748,3 +748,5 @@ export default function OnboardingPage() {
     </div>
   );
 }
+
+    
