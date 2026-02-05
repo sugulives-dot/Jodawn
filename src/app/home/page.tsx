@@ -11,7 +11,7 @@ import { formatDistanceToNow } from 'date-fns';
 import * as React from 'react';
 import { getAgeColor, toProperCase, safeNewDate } from '@/lib/utils';
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
-import { collection, doc, query, where, getDocs, writeBatch } from 'firebase/firestore';
+import { collection, doc } from 'firebase/firestore';
 import type { User } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { sendInterestAndCheckForMatch } from '@/firebase/firestore/user';
@@ -26,7 +26,7 @@ const ActionCard = ({ icon, title, description, onClick }: { icon: React.Element
           </div>
           <div>
             <h3 className="font-semibold text-base">{title}</h3>
-            <p className="text-sm text-gray-400">{description}</p>
+            <p className="text-sm text-gray-300">{description}</p>
           </div>
         </CardContent>
       </Card>

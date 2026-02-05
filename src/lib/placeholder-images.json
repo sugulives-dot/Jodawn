@@ -1,66 +1,6 @@
 {
   "placeholderImages": [
     {
-      "id": "user-1",
-      "description": "A woman smiling",
-      "imageUrl": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=600&h=800&auto=format&fit=crop",
-      "imageHint": "woman portrait"
-    },
-    {
-      "id": "user-2",
-      "description": "A man looking at the camera",
-      "imageUrl": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=600&h=800&auto=format&fit=crop",
-      "imageHint": "man portrait"
-    },
-    {
-      "id": "user-3",
-      "description": "A woman in traditional attire",
-      "imageUrl": "https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=600&h=800&auto=format&fit=crop",
-      "imageHint": "woman portrait"
-    },
-    {
-      "id": "user-4",
-      "description": "A man outdoors",
-      "imageUrl": "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?q=80&w=600&h=800&auto=format&fit=crop",
-      "imageHint": "man portrait"
-    },
-    {
-      "id": "user-5",
-      "description": "A smiling person",
-      "imageUrl": "https://images.unsplash.com/photo-1557053908-4793c484d06f?q=80&w=600&h=800&auto=format&fit=crop",
-      "imageHint": "woman portrait"
-    },
-    {
-      "id": "user-6",
-      "description": "A smiling person",
-      "imageUrl": "https://images.unsplash.com/photo-1522556189639-b150ed9c4330?q=80&w=600&h=800&auto=format&fit=crop",
-      "imageHint": "man portrait"
-    },
-    {
-      "id": "user-7",
-      "description": "A woman smiling",
-      "imageUrl": "https://images.unsplash.com/photo-1609505848912-b7c3b8b4beda?q=80&w=600&h=800&auto=format&fit=crop",
-      "imageHint": "woman portrait"
-    },
-    {
-      "id": "user-8",
-      "description": "A man smiling",
-      "imageUrl": "https://images.unsplash.com/photo-1542596768-5d1d21f1cf98?q=80&w=600&h=800&auto=format&fit=crop",
-      "imageHint": "man portrait"
-    },
-    {
-      "id": "user-9",
-      "description": "A woman outdoors",
-      "imageUrl": "https://images.unsplash.com/photo-1607529378676-a20456ee2f6b?q=80&w=600&h=800&auto=format&fit=crop",
-      "imageHint": "woman portrait"
-    },
-    {
-      "id": "user-10",
-      "description": "A man outdoors",
-      "imageUrl": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=600&h=800&auto=format&fit=crop",
-      "imageHint": "man portrait"
-    },
-    {
       "id": "auth-background",
       "description": "Background for auth and onboarding pages",
       "imageUrl": "https://firebasestorage.googleapis.com/v0/b/studio-3296654529-1ca05.firebasestorage.app/o/appData%2Fbackground%2FIMG-20251019-WA0004.jpg?alt=media&token=d02947ef-78e0-4107-aa8b-ab490987c79e",
