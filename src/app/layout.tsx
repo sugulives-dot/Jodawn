@@ -3,6 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { FirebaseClientProvider } from '@/firebase';
 import AppLayout from '@/components/shared/AppLayout';
+import { ContentProtection } from '@/components/shared/ContentProtection';
 
 export const metadata: Metadata = {
   title: 'Jodawn',
@@ -27,6 +28,7 @@ export default function RootLayout({
           <AppLayout>{children}</AppLayout>
         </FirebaseClientProvider>
         <Toaster />
+        <ContentProtection />
       </body>
     </html>
   );
