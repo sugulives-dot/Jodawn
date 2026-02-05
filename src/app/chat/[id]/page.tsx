@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useRouter, useParams } from 'next/navigation';
-import { cn, toProperCase, safeNewDate, createChatId } from '@/lib/utils';
+import { cn, toProperCase, safeNewDate, createChatId, sanitizeInput } from '@/lib/utils';
 import Link from 'next/link';
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
@@ -99,16 +99,29 @@ export default function ChatPage() {
     e.preventDefault();
     if (newMessage.trim() === '' || !chatId || !authUser || isSending) return;
 
-    const textToSend = newMessage.trim();
+    const originalMessage = newMessage;
+    const textToSend = sanitizeInput(newMessage, { maxLength: 1000 });
+    
     setNewMessage('');
     setIsSending(true);
+
+    if (textToSend === '') {
+      setIsSending(false);
+      setNewMessage(originalMessage); // put original back
+      toast({
+        variant: 'destructive',
+        title: 'Invalid Message',
+        description: 'Your message could not be sent as it was empty or contained only invalid characters.',
+      });
+      return;
+    }
 
     try {
       await sendMessage(firestore, chatId, authUser.uid, otherUserId, textToSend);
       scrollToBottom();
     } catch (error) {
       console.error("Error sending message:", error);
-      setNewMessage(textToSend); // Re-add message to input on failure
+      setNewMessage(originalMessage); // Re-add original message to input on failure
       toast({
         variant: 'destructive',
         title: 'Send Error',

@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { differenceInYears } from 'date-fns';
-import { cn, optimizeImage, dataURItoBlob } from '@/lib/utils';
+import { cn, optimizeImage, dataURItoBlob, sanitizeInput } from '@/lib/utils';
 import Image from 'next/image';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
@@ -235,7 +235,7 @@ const ProfileCreationStep = ({ formData, setFormData, onPhotoUpload, onPhotoRemo
     return (
          <div className="w-full max-w-sm mx-auto flex flex-col items-center flex-1">
             <div className="text-center w-full">
-                <p className="text-red-400/90 text-xs mb-6 px-4">
+                <p className="text-red-400/90 text-sm mb-6 px-4">
                     *Please fill in all the details accurately. Inaccurate data will lead to the disablement of your account without prior notice.
                 </p>
                 
@@ -332,7 +332,7 @@ const PersonalDetailsStep = ({ formData, setFormData }: { formData: FormData; se
     return (
         <div className="w-full max-w-sm mx-auto flex flex-col flex-1">
             <div className="text-center w-full">
-                <p className="text-red-400/90 text-xs mb-8 px-4">
+                <p className="text-red-400/90 text-sm mb-8 px-4">
                     *Please fill in all the details accurately. Inaccurate data will lead to the disablement of your account without prior notice.
                 </p>
             </div>
@@ -420,7 +420,7 @@ const ProfessionalDetailsStep = ({ formData, setFormData }: { formData: FormData
     return (
         <div className="w-full max-w-sm mx-auto flex flex-col flex-1">
             <div className="text-center w-full">
-                <p className="text-red-400/90 text-xs mb-8 px-4">
+                <p className="text-red-400/90 text-sm mb-8 px-4">
                     *Please fill in all the details accurately. Inaccurate data will lead to the disablement of your account without prior notice.
                 </p>
             </div>
@@ -479,7 +479,7 @@ const FamilyDetailsStep = ({ formData, setFormData }: { formData: FormData; setF
     return (
         <div className="w-full max-w-sm mx-auto flex flex-col flex-1">
             <div className="text-center w-full">
-                <p className="text-red-400/90 text-xs mb-8 px-4">
+                <p className="text-red-400/90 text-sm mb-8 px-4">
                     *Please fill in all the details accurately. Inaccurate data will lead to the disablement of your account without prior notice.
                 </p>
             </div>
@@ -657,7 +657,7 @@ export default function OnboardingPage() {
         const userProfileData = {
             uid: authUser.uid,
             email: authUser.email,
-            name: formData.fullName,
+            name: sanitizeInput(formData.fullName, { maxLength: 50 }),
             age: age!,
             dob: formData.dob!.toISOString(),
             gender: formData.gender,
@@ -712,10 +712,10 @@ export default function OnboardingPage() {
   return (
     <div className="relative min-h-screen font-sans text-foreground">
         <div 
-            className="absolute inset-0 w-full h-full bg-cover bg-center"
+            className="fixed inset-0 w-full h-full bg-cover bg-center -z-10"
             style={{ backgroundImage: authBgImage ? `url(${authBgImage})` : '' }}
         />
-        <div className="absolute inset-0 w-full h-full bg-black/75" />
+        <div className="fixed inset-0 w-full h-full bg-black/75 -z-10" />
         <div className="relative z-10 flex flex-col min-h-screen">
           <header className="flex items-center p-4 bg-transparent sticky top-0">
             <Button variant="ghost" size="icon" onClick={handleBack} className="hover:bg-white/10 text-white">
@@ -757,5 +757,3 @@ export default function OnboardingPage() {
     </div>
   );
 }
-
-    

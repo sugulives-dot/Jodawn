@@ -14,7 +14,7 @@ import * as React from 'react';
 import type { User } from '@/lib/types';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
-import { cn, optimizeImage, toProperCase, dataURItoBlob, safeNewDate, calculateProfileCompletion } from '@/lib/utils';
+import { cn, optimizeImage, toProperCase, dataURItoBlob, safeNewDate, calculateProfileCompletion, sanitizeInput } from '@/lib/utils';
 import { Textarea } from '@/components/ui/textarea';
 import {
   Dialog,
@@ -163,7 +163,8 @@ export default function ProfilePage() {
       if (!user || !authUser) return;
       setIsSaving('bio');
       try {
-        await updateUserProfile(firestore, authUser.uid, { bio: tempBio });
+        const sanitizedBio = sanitizeInput(tempBio, { maxLength: 500 });
+        await updateUserProfile(firestore, authUser.uid, { bio: sanitizedBio });
         setIsEditingBio(false);
         toast({title: "Bio updated!"});
       } catch(e) {
@@ -175,7 +176,9 @@ export default function ProfilePage() {
   
   const handleSaveInterests = async () => {
       if (!user || !authUser) return;
-      const interestsArray = tempInterests.split(',').map(item => item.trim()).filter(Boolean);
+      const interestsArray = tempInterests.split(',')
+        .map(item => sanitizeInput(item.trim(), { maxLength: 30 }))
+        .filter(Boolean);
       setIsSaving('interests');
       try {
         await updateUserProfile(firestore, authUser.uid, { interests: interestsArray });

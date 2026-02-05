@@ -8,6 +8,17 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
+export function sanitizeInput(input: string, { maxLength = 500 } = {}): string {
+  if (!input) return '';
+  // 1. Remove HTML-like tags
+  const withoutHtml = input.replace(/<[^>]*>?/gm, '');
+  // 2. Trim whitespace
+  const trimmed = withoutHtml.trim();
+  // 3. Limit length
+  const truncated = trimmed.slice(0, maxLength);
+  return truncated;
+}
+
 
 export function optimizeImage(file: File, maxSizeMB: number = 1): Promise<string> {
     return new Promise((resolve, reject) => {
