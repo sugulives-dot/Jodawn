@@ -19,7 +19,7 @@ export default function LandingPage() {
         <div className="text-center">
           <JodawnLogo className="w-24 h-24 mx-auto mb-4" />
           <h1 className="text-5xl font-bold font-headline mb-2 text-white">JODAWN</h1>
-          <p className="text-lg text-muted-foreground mb-8">
+          <p className="text-lg text-slate-200 mb-8">
             Find your soulmate in the Chakma community.
           </p>
         </div>
