@@ -68,6 +68,30 @@ const ProfileSkeleton = () => (
     </div>
 );
 
+const calculateProfileCompletion = (user: User | null): number => {
+    if (!user) return 0;
+
+    let score = 60; // Base score for completing onboarding
+
+    if (user.bio && user.bio !== 'Welcome to my profile! Please edit me.') {
+        score += 10;
+    }
+
+    if (user.interests && user.interests.length > 0) {
+        score += 10;
+    }
+
+    if (user.photos && user.photos.length > 1) {
+        score += 10;
+    }
+
+    if (user.isPhotoVerified) {
+        score += 10;
+    }
+
+    return Math.min(score, 100);
+};
+
 
 export default function ProfilePage() {
   const { user: authUser } = useUser();
@@ -96,7 +120,7 @@ export default function ProfilePage() {
     }
   }, [user]);
 
-  const profileCompletion = user ? 80 : 0; // This can be calculated more accurately
+  const profileCompletion = calculateProfileCompletion(user);
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
