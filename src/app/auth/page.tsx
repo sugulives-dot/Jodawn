@@ -214,7 +214,7 @@ export default function AuthPage() {
                                     </Button>
                                     <div className="h-16 flex items-center justify-center">
                                         <p className="text-center text-xs text-gray-300 px-4">
-                                            By signing up, you acknowledge that you have read, understood, and agree to be bound by our <Link href="#" className="underline">Terms of Service</Link> and <Link href="#" className="underline">Privacy Policy</Link>.
+                                            By signing up, you acknowledge that you have read, understood, and agree to be bound by our <Link href="/terms" className="underline">Terms of Service</Link> and <Link href="/privacy" className="underline">Privacy Policy</Link>.
                                         </p>
                                     </div>
                                 </form>
