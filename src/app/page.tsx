@@ -74,6 +74,12 @@ export default function LandingPage() {
                         <li><strong>Report & Block:</strong> You can easily report or block any user who violates our community guidelines.</li>
                       </ul>
                   </div>
+                  <div className="space-y-2">
+                    <h3 className="font-bold text-base">Is Jodawn free to use?</h3>
+                    <p className="text-muted-foreground">
+                      As an experimental project, Jodawn will remain free for the time being. If things look good in the long run, we may introduce membership tiers like Free, Free (Trial Period), Silver, Bronze, and Gold. We might also add other communities depending on demand. Jodawn was necessary for the Chakma community because mainstream matrimonial apps often don't cater to smaller communities.
+                    </p>
+                  </div>
                 </div>
               </ScrollArea>
             </DialogContent>
