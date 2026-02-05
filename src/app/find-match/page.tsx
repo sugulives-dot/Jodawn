@@ -94,6 +94,7 @@ export default function FindMatchPage() {
     const [appliedFilters, setAppliedFilters] = useState(initialFilters);
     const [sheetFilters, setSheetFilters] = useState(initialFilters);
     const [isSheetOpen, setIsSheetOpen] = useState(false);
+    const [hasSearched, setHasSearched] = useState(false);
 
     const currentUserDocRef = useMemoFirebase(
       () => (authUser ? doc(firestore, 'users', authUser.uid) : null),
@@ -123,6 +124,7 @@ export default function FindMatchPage() {
         setAppliedFilters(sheetFilters);
         setVisibleProfilesCount(10); // Reset visible count on new filter application
         setIsSheetOpen(false);
+        setHasSearched(true);
     }
     
     const handleResetFilters = () => {
@@ -259,9 +261,11 @@ export default function FindMatchPage() {
             </AccordionItem>
         </Accordion>
     );
+    
+    const showResults = hasSearched || searchQuery.length > 0;
 
     const filteredProfiles = useMemo(() => {
-        if (!allUsers || !currentUser) return [];
+        if (!allUsers || !currentUser || !showResults) return [];
 
         return allUsers.filter(user => {
             if (user.uid === currentUser.uid) return false;
@@ -288,7 +292,7 @@ export default function FindMatchPage() {
 
             return searchMatch && ageMatch && heightMatch && maritalStatusMatch && religionMatch && communityMatch && clanMatch && countryMatch && locationMatch && qualificationMatch && employmentMatch && incomeMatch;
         })
-    }, [searchQuery, appliedFilters, allUsers, currentUser]);
+    }, [searchQuery, appliedFilters, allUsers, currentUser, showResults]);
     
     const isLoading = allUsersLoading || currentUserLoading;
 
@@ -331,27 +335,36 @@ export default function FindMatchPage() {
         </div>
 
         <div className="pt-4">
-            <h2 className="text-2xl font-semibold mb-4 text-center">Search Results ({isLoading ? '...' : filteredProfiles.length})</h2>
-            {isLoading ? (
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    {Array.from({length: 6}).map((_, i) => <Skeleton key={i} className="h-64" />)}
-                </div>
-            ) : filteredProfiles.length > 0 ? (
+            {showResults ? (
                 <>
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                        {filteredProfiles.slice(0, visibleProfilesCount).map(user => (
-                            <SearchResultCard key={user.uid} user={user} />
-                        ))}
-                    </div>
-                     {visibleProfilesCount < filteredProfiles.length && (
-                        <div className="text-center mt-6">
-                            <Button onClick={() => setVisibleProfilesCount(prev => prev + 10)}>See More</Button>
+                    <h2 className="text-2xl font-semibold mb-4 text-center">Search Results ({isLoading ? '...' : filteredProfiles.length})</h2>
+                    {isLoading ? (
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                            {Array.from({length: 6}).map((_, i) => <Skeleton key={i} className="h-64" />)}
+                        </div>
+                    ) : filteredProfiles.length > 0 ? (
+                        <>
+                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                {filteredProfiles.slice(0, visibleProfilesCount).map(user => (
+                                    <SearchResultCard key={user.uid} user={user} />
+                                ))}
+                            </div>
+                            {visibleProfilesCount < filteredProfiles.length && (
+                                <div className="text-center mt-6">
+                                    <Button onClick={() => setVisibleProfilesCount(prev => prev + 10)}>See More</Button>
+                                </div>
+                            )}
+                        </>
+                    ) : (
+                        <div className="text-center py-16">
+                            <p className="text-muted-foreground">No profiles match your criteria.</p>
                         </div>
                     )}
                 </>
             ) : (
-                <div className="text-center py-16">
-                    <p className="text-muted-foreground">No profiles match your criteria.</p>
+                 <div className="text-center py-16">
+                    <p className="text-lg font-medium text-muted-foreground">Find your perfect match</p>
+                    <p className="text-sm text-muted-foreground mt-2">Use the search or filter features to find profiles.</p>
                 </div>
             )}
         </div>
