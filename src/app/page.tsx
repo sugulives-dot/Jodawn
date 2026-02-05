@@ -59,6 +59,19 @@ export default function LandingPage() {
                     Yes, your privacy and security are our top priorities. We employ industry-standard security measures, including data encryption and secure cloud storage, to protect your personal information. Our platform is built with strict privacy controls and content protection features to ensure your data is handled responsibly and used only to help you find meaningful connections within the community. We do not share your personal information with third parties without your consent.
                   </p>
                 </div>
+                <div className="space-y-2">
+                  <h3 className="font-bold text-base">What safety measures are in place?</h3>
+                  <p className="text-muted-foreground">
+                    We are committed to creating a safe and trustworthy environment. Our platform includes multiple layers of security:
+                  </p>
+                    <ul className="list-disc list-inside pl-2 mt-2 space-y-1 text-muted-foreground">
+                      <li><strong>Content Protection:</strong> We've implemented measures to prevent unauthorized copying and screen-grabbing of profiles and photos.</li>
+                      <li><strong>AI Image Moderation:</strong> All uploaded photos are automatically scanned by AI to block inappropriate or AI-generated content.</li>
+                      <li><strong>Profile Verification:</strong> Users can verify their identity to get a "Verified" badge, increasing trust within the community.</li>
+                      <li><strong>Secure Data:</strong> Your personal information is protected with database security rules and encryption.</li>
+                      <li><strong>Report & Block:</strong> You can easily report or block any user who violates our community guidelines.</li>
+                    </ul>
+                </div>
               </div>
             </DialogContent>
           </Dialog>
