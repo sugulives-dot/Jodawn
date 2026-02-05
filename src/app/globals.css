@@ -81,7 +81,6 @@
     @apply border-border;
   }
   body {
-    @apply bg-gradient-to-b from-primary to-black text-foreground;
-    background-attachment: fixed;
+    @apply bg-background text-foreground;
   }
 }

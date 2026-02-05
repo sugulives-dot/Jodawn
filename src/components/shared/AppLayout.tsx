@@ -73,7 +73,7 @@ const MobileLayout = ({ children, pathname, totalUnreadCount }: { children: Reac
   return (
     <div className="min-h-screen bg-transparent">
       {showGenericHeader && (
-       <header className="flex justify-between items-center p-4 bg-[#EF4444] text-white sticky top-0 z-10">
+       <header className="flex justify-between items-center p-4 bg-transparent border-b border-white/10 text-white sticky top-0 z-10">
             <div className="w-10"></div>
             <h1 className="text-xl font-bold text-center flex-1 uppercase tracking-wide">{getPageTitle(pathname)}</h1>
             <div className="w-10"></div>
@@ -109,9 +109,18 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     return null;
   }
 
-  if (isMobile) {
-    return <MobileLayout pathname={pathname} totalUnreadCount={totalUnreadCount}>{children}</MobileLayout>;
-  }
+  const PageLayout = isMobile ?
+    <MobileLayout pathname={pathname} totalUnreadCount={totalUnreadCount}>{children}</MobileLayout> :
+    <DesktopLayout pathname={pathname} totalUnreadCount={totalUnreadCount}>{children}</DesktopLayout>;
 
-  return <DesktopLayout pathname={pathname} totalUnreadCount={totalUnreadCount}>{children}</DesktopLayout>;
+  return (
+    <>
+        <div 
+          className="fixed inset-0 w-full h-full bg-cover bg-center -z-10"
+          style={{ backgroundImage: `url(https://firebasestorage.googleapis.com/v0/b/studio-3296654529-1ca05.firebasestorage.app/o/appData%2Fbackground%2FIMG-20251019-WA0004.jpg?alt=media&token=d02947ef-78e0-4107-aa8b-ab490987c79e)` }}
+        />
+        <div className="fixed inset-0 w-full h-full bg-black/60 -z-10" />
+        {PageLayout}
+    </>
+  );
 }
