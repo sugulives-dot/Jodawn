@@ -62,7 +62,7 @@ service cloud.firestore {
                     && isListOfStrings(request.resource.data.photos, 3, 2048)
                     && request.resource.data.interestsSent is list
                     && request.resource.data.matches is list
-                    && request.resource.data.blockedUsers is list
+                    && (request.resource.data.get('blockedUsers', null) == null || request.resource.data.blockedUsers is list)
                     && request.resource.data.isPhotoVerified is bool
                     && isString(request.resource.data.maritalStatus, 30)
                     && isString(request.resource.data.community, 30)
