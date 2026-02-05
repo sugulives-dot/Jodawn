@@ -15,11 +15,22 @@ import {
     signInWithEmailAndPassword, 
     GoogleAuthProvider, 
     signInWithRedirect,
-    getRedirectResult
+    getRedirectResult,
+    sendPasswordResetEmail
 } from 'firebase/auth';
 import { useAuth } from '@/firebase';
 import { Loader2 } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import { Label } from '@/components/ui/label';
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24px" height="24px" {...props}>
@@ -45,6 +56,11 @@ export default function AuthPage() {
     // Log In State
     const [loginEmail, setLoginEmail] = useState('');
     const [loginPassword, setLoginPassword] = useState('');
+    
+    // Forgot Password State
+    const [isForgotPasswordOpen, setIsForgotPasswordOpen] = useState(false);
+    const [forgotPasswordEmail, setForgotPasswordEmail] = useState('');
+    const [isSendingReset, setIsSendingReset] = useState(false);
 
     const [isSigningUp, setIsSigningUp] = useState(false);
     const [isLoggingIn, setIsLoggingIn] = useState(false);
@@ -164,6 +180,41 @@ export default function AuthPage() {
             setIsLoggingIn(false);
         }
     };
+    
+    const handleForgotPassword = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if (!forgotPasswordEmail) {
+            toast({
+                variant: 'destructive',
+                title: 'Email required',
+                description: 'Please enter your email address.',
+            });
+            return;
+        }
+
+        setIsSendingReset(true);
+        try {
+            await sendPasswordResetEmail(auth, forgotPasswordEmail);
+            toast({
+                title: 'Password Reset Email Sent',
+                description: 'Check your inbox for a link to reset your password.',
+            });
+            setIsForgotPasswordOpen(false);
+            setForgotPasswordEmail('');
+        } catch (error: any) {
+            let description = error.message;
+            if (error.code === 'auth/user-not-found') {
+                description = 'No account found with this email address.';
+            }
+            toast({
+                variant: 'destructive',
+                title: 'Reset Failed',
+                description: description,
+            });
+        } finally {
+            setIsSendingReset(false);
+        }
+    };
 
     return (
         <div className="relative min-h-screen font-sans">
@@ -239,9 +290,45 @@ export default function AuthPage() {
                                         Log In
                                     </Button>
                                     <div className="h-16 flex items-center justify-center">
-                                        <div className="text-center text-sm">
-                                            <Link href="#" className="underline text-gray-300">Forgot Password?</Link>
-                                        </div>
+                                        <Dialog open={isForgotPasswordOpen} onOpenChange={setIsForgotPasswordOpen}>
+                                            <DialogTrigger asChild>
+                                                <button className="underline text-gray-300 text-sm">
+                                                    Forgot Password?
+                                                </button>
+                                            </DialogTrigger>
+                                            <DialogContent className="sm:max-w-md bg-card/90 backdrop-blur-sm text-white border-gray-600">
+                                                <DialogHeader>
+                                                    <DialogTitle>Reset Password</DialogTitle>
+                                                    <DialogDescription className="text-gray-300">
+                                                        Enter your email address and we'll send you a link to reset your password.
+                                                    </DialogDescription>
+                                                </DialogHeader>
+                                                <form onSubmit={handleForgotPassword}>
+                                                    <div className="grid gap-4 py-4">
+                                                        <div className="grid gap-2">
+                                                            <Label htmlFor="email-forgot" className="sr-only">
+                                                                Email
+                                                            </Label>
+                                                            <Input
+                                                                id="email-forgot"
+                                                                placeholder="name@example.com"
+                                                                type="email"
+                                                                required
+                                                                value={forgotPasswordEmail}
+                                                                onChange={(e) => setForgotPasswordEmail(e.target.value)}
+                                                                className="bg-black/20 backdrop-blur-sm border-gray-600 h-12 rounded-lg placeholder:text-gray-400"
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                    <DialogFooter>
+                                                        <Button type="submit" className="w-full bg-[#EF4444] hover:bg-red-600 text-white" disabled={isSendingReset}>
+                                                            {isSendingReset && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                                            Send Reset Link
+                                                        </Button>
+                                                    </DialogFooter>
+                                                </form>
+                                            </DialogContent>
+                                        </Dialog>
                                     </div>
                                 </form>
                             </TabsContent>
@@ -255,3 +342,4 @@ export default function AuthPage() {
     
 
     
+
