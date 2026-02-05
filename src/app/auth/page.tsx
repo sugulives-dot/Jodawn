@@ -1,3 +1,4 @@
+
 "use client"
 
 import Link from 'next/link';
@@ -18,6 +19,7 @@ import {
 } from 'firebase/auth';
 import { useAuth } from '@/firebase';
 import { Loader2 } from 'lucide-react';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24px" height="24px" {...props}>
@@ -47,6 +49,8 @@ export default function AuthPage() {
     const [isSigningUp, setIsSigningUp] = useState(false);
     const [isLoggingIn, setIsLoggingIn] = useState(false);
     const [isGoogleAuthLoading, setIsGoogleAuthLoading] = useState(false);
+    
+    const authBgImage = PlaceHolderImages.find(img => img.id === 'auth-background')?.imageUrl;
 
 
     useEffect(() => {
@@ -162,82 +166,89 @@ export default function AuthPage() {
     };
 
     return (
-        <div className="flex flex-col min-h-screen bg-background font-sans">
-            <header className="flex flex-col items-center justify-center text-center py-8 bg-[#EF4444]">
-                <JodawnLogo className="w-16 h-16" />
-                <h1 className="text-3xl font-bold text-white mt-2 tracking-wider">JODAWN</h1>
-            </header>
+        <div className="relative min-h-screen font-sans">
+             <div 
+                className="absolute inset-0 w-full h-full bg-cover bg-center"
+                style={{ backgroundImage: authBgImage ? `url(${authBgImage})` : '' }}
+            />
+            <div className="absolute inset-0 w-full h-full bg-black/60" />
+            <div className="relative z-10 flex flex-col min-h-screen text-white">
+                <header className="flex flex-col items-center justify-center text-center py-8 bg-transparent">
+                    <JodawnLogo className="w-16 h-16" />
+                    <h1 className="text-3xl font-bold text-white mt-2 tracking-wider">JODAWN</h1>
+                </header>
 
-            <main className="flex-1 flex items-center p-6 text-white">
-                <div className="max-w-sm w-full mx-auto">
-                    <p className="text-center text-gray-200 mb-6 text-sm">
-                        The First Ever Matrimonial App
-                        <br />
-                        For The Chakma Community
-                    </p>
+                <main className="flex-1 flex items-center p-6">
+                    <div className="max-w-sm w-full mx-auto">
+                        <p className="text-center text-gray-200 mb-6 text-sm">
+                            The First Ever Matrimonial App
+                            <br />
+                            For The Chakma Community
+                        </p>
 
-                    <Tabs defaultValue={defaultTab} className="w-full">
-                        <TabsList className="grid w-full grid-cols-2 bg-transparent mb-6 p-0">
-                            <TabsTrigger value="signup" className="data-[state=active]:border-b-2 data-[state=active]:border-[#EF4444] data-[state=active]:text-white rounded-none bg-transparent text-gray-300 data-[state=active]:shadow-none pb-2 text-base">Sign Up</TabsTrigger>
-                            <TabsTrigger value="login" className="data-[state=active]:border-b-2 data-[state=active]:border-[#EF4444] data-[state=active]:text-white rounded-none bg-transparent text-gray-300 data-[state=active]:shadow-none pb-2 text-base">Log In</TabsTrigger>
-                        </TabsList>
-                        <TabsContent value="signup">
-                            <form className="grid gap-4" onSubmit={handleSignupSubmit}>
-                                <div className="grid gap-2">
-                                    <Input id="email-signup" type="email" placeholder="Email" required className="bg-[#1A1A1A] border-gray-600 h-12 rounded-lg placeholder:text-gray-500" value={signupEmail} onChange={(e) => setSignupEmail(e.target.value)} />
-                                </div>
-                                <div className="grid gap-2">
-                                    <PasswordInput id="password-signup" placeholder="Password" required className="bg-[#1A1A1A] border-gray-600 h-12 rounded-lg placeholder:text-gray-500" value={signupPassword} onChange={(e) => setSignupPassword(e.target.value)} />
-                                </div>
-                                <div className="grid gap-2">
-                                    <PasswordInput id="confirm-password-signup" placeholder="Confirm Password" required className="bg-[#1A1A1A] border-gray-600 h-12 rounded-lg placeholder:text-gray-500" value={signupConfirmPassword} onChange={(e) => setSignupConfirmPassword(e.target.value)} />
-                                </div>
-                                <div className="flex items-center justify-center my-2 text-sm text-gray-300">
-                                    or sign up using
-                                    <Button variant="ghost" size="icon" className="ml-2" type="button" onClick={handleGoogleAuth} disabled={isGoogleAuthLoading || isSigningUp || isLoggingIn}>
-                                        {isGoogleAuthLoading ? <Loader2 className="animate-spin"/> : <GoogleIcon />}
-                                    </Button>
-                                </div>
-                                <Button type="submit" className="w-full bg-[#EF4444] hover:bg-red-600 text-white h-12 rounded-lg text-base" disabled={isSigningUp || isLoggingIn || isGoogleAuthLoading}>
-                                    {isSigningUp && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                                    Create Account
-                                </Button>
-                                <div className="h-16 flex items-center justify-center">
-                                    <p className="text-center text-xs text-gray-300 px-4">
-                                        By signing up, you acknowledge that you have read, understood, and agree to be bound by our <Link href="#" className="underline">Terms of Service</Link> and <Link href="#" className="underline">Privacy Policy</Link>.
-                                    </p>
-                                </div>
-                            </form>
-                        </TabsContent>
-                        <TabsContent value="login">
-                           <form className="grid gap-4" onSubmit={handleLoginSubmit}>
-                                <div className="grid gap-2">
-                                    <Input id="email-login" type="email" placeholder="Email" required className="bg-[#1A1A1A] border-gray-600 h-12 rounded-lg placeholder:text-gray-500" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} />
-                                </div>
-                                <div className="grid gap-2">
-                                    <PasswordInput id="password-login" placeholder="Password" required className="bg-[#1A1A1A] border-gray-600 h-12 rounded-lg placeholder:text-gray-500" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} />
-                                </div>
-                                <div className="h-12" />
-                                 <div className="flex items-center justify-center my-2 text-sm text-gray-300">
-                                    or log in using
-                                    <Button variant="ghost" size="icon" className="ml-2" type="button" onClick={handleGoogleAuth} disabled={isGoogleAuthLoading || isSigningUp || isLoggingIn}>
-                                        {isGoogleAuthLoading ? <Loader2 className="animate-spin"/> : <GoogleIcon />}
-                                    </Button>
-                                </div>
-                                <Button type="submit" className="w-full bg-[#EF4444] hover:bg-red-600 text-white h-12 rounded-lg text-base" disabled={isLoggingIn || isSigningUp || isGoogleAuthLoading}>
-                                    {isLoggingIn && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                                    Log In
-                                </Button>
-                                <div className="h-16 flex items-center justify-center">
-                                    <div className="text-center text-sm">
-                                        <Link href="#" className="underline text-gray-300">Forgot Password?</Link>
+                        <Tabs defaultValue={defaultTab} className="w-full">
+                            <TabsList className="grid w-full grid-cols-2 bg-transparent mb-6 p-0">
+                                <TabsTrigger value="signup" className="data-[state=active]:border-b-2 data-[state=active]:border-[#EF4444] data-[state=active]:text-white rounded-none bg-transparent text-gray-300 data-[state=active]:shadow-none pb-2 text-base">Sign Up</TabsTrigger>
+                                <TabsTrigger value="login" className="data-[state=active]:border-b-2 data-[state=active]:border-[#EF4444] data-[state=active]:text-white rounded-none bg-transparent text-gray-300 data-[state=active]:shadow-none pb-2 text-base">Log In</TabsTrigger>
+                            </TabsList>
+                            <TabsContent value="signup">
+                                <form className="grid gap-4" onSubmit={handleSignupSubmit}>
+                                    <div className="grid gap-2">
+                                        <Input id="email-signup" type="email" placeholder="Email" required className="bg-black/20 backdrop-blur-sm border-gray-600 h-12 rounded-lg placeholder:text-gray-400" value={signupEmail} onChange={(e) => setSignupEmail(e.target.value)} />
                                     </div>
-                                </div>
-                            </form>
-                        </TabsContent>
-                    </Tabs>
-                </div>
-            </main>
+                                    <div className="grid gap-2">
+                                        <PasswordInput id="password-signup" placeholder="Password" required className="bg-black/20 backdrop-blur-sm border-gray-600 h-12 rounded-lg placeholder:text-gray-400" value={signupPassword} onChange={(e) => setSignupPassword(e.target.value)} />
+                                    </div>
+                                    <div className="grid gap-2">
+                                        <PasswordInput id="confirm-password-signup" placeholder="Confirm Password" required className="bg-black/20 backdrop-blur-sm border-gray-600 h-12 rounded-lg placeholder:text-gray-400" value={signupConfirmPassword} onChange={(e) => setSignupConfirmPassword(e.target.value)} />
+                                    </div>
+                                    <div className="flex items-center justify-center my-2 text-sm text-gray-300">
+                                        or sign up using
+                                        <Button variant="ghost" size="icon" className="ml-2" type="button" onClick={handleGoogleAuth} disabled={isGoogleAuthLoading || isSigningUp || isLoggingIn}>
+                                            {isGoogleAuthLoading ? <Loader2 className="animate-spin"/> : <GoogleIcon />}
+                                        </Button>
+                                    </div>
+                                    <Button type="submit" className="w-full bg-[#EF4444] hover:bg-red-600 text-white h-12 rounded-lg text-base" disabled={isSigningUp || isLoggingIn || isGoogleAuthLoading}>
+                                        {isSigningUp && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                        Create Account
+                                    </Button>
+                                    <div className="h-16 flex items-center justify-center">
+                                        <p className="text-center text-xs text-gray-300 px-4">
+                                            By signing up, you acknowledge that you have read, understood, and agree to be bound by our <Link href="#" className="underline">Terms of Service</Link> and <Link href="#" className="underline">Privacy Policy</Link>.
+                                        </p>
+                                    </div>
+                                </form>
+                            </TabsContent>
+                            <TabsContent value="login">
+                               <form className="grid gap-4" onSubmit={handleLoginSubmit}>
+                                    <div className="grid gap-2">
+                                        <Input id="email-login" type="email" placeholder="Email" required className="bg-black/20 backdrop-blur-sm border-gray-600 h-12 rounded-lg placeholder:text-gray-400" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} />
+                                    </div>
+                                    <div className="grid gap-2">
+                                        <PasswordInput id="password-login" placeholder="Password" required className="bg-black/20 backdrop-blur-sm border-gray-600 h-12 rounded-lg placeholder:text-gray-400" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} />
+                                    </div>
+                                    <div className="h-12" />
+                                     <div className="flex items-center justify-center my-2 text-sm text-gray-300">
+                                        or log in using
+                                        <Button variant="ghost" size="icon" className="ml-2" type="button" onClick={handleGoogleAuth} disabled={isGoogleAuthLoading || isSigningUp || isLoggingIn}>
+                                            {isGoogleAuthLoading ? <Loader2 className="animate-spin"/> : <GoogleIcon />}
+                                        </Button>
+                                    </div>
+                                    <Button type="submit" className="w-full bg-[#EF4444] hover:bg-red-600 text-white h-12 rounded-lg text-base" disabled={isLoggingIn || isSigningUp || isGoogleAuthLoading}>
+                                        {isLoggingIn && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                        Log In
+                                    </Button>
+                                    <div className="h-16 flex items-center justify-center">
+                                        <div className="text-center text-sm">
+                                            <Link href="#" className="underline text-gray-300">Forgot Password?</Link>
+                                        </div>
+                                    </div>
+                                </form>
+                            </TabsContent>
+                        </Tabs>
+                    </div>
+                </main>
+            </div>
         </div>
     );
 }
