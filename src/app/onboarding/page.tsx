@@ -706,7 +706,7 @@ export default function OnboardingPage() {
     }
   };
 
-  const bgImage = PlaceHolderImages.find(img => img.id === 'user-3');
+  const bgImage = PlaceHolderImages.find(img => img.id === 'auth-background');
   const isNextDisabled = (currentStep === 1 && (!age || isUnderage)) || isSubmitting;
 
   return (
@@ -718,7 +718,7 @@ export default function OnboardingPage() {
                 layout="fill"
                 objectFit="cover"
                 className="opacity-10"
-                data-ai-hint="couple portrait"
+                data-ai-hint={bgImage.imageHint}
             />
         )}
         <div className="absolute inset-0 bg-black/50" />

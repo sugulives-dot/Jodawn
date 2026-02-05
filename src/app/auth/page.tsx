@@ -35,7 +35,7 @@ export default function AuthPage() {
     const searchParams = useSearchParams();
     const auth = useAuth();
     const defaultTab = searchParams.get('view') || 'signup';
-    const bgImage = PlaceHolderImages.find(img => img.id === 'user-3');
+    const bgImage = PlaceHolderImages.find(img => img.id === 'auth-background');
 
     // Sign Up State
     const [signupEmail, setSignupEmail] = useState('');
@@ -143,7 +143,7 @@ export default function AuthPage() {
                     alt="Background"
                     fill
                     className="object-cover opacity-20"
-                    data-ai-hint="couple portrait"
+                    data-ai-hint={bgImage.imageHint}
                 />
             )}
             <div className="absolute inset-0 bg-black/60" />

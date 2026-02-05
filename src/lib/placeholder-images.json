@@ -59,6 +59,12 @@
       "description": "A man outdoors",
       "imageUrl": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=600&h=800&auto=format&fit=crop",
       "imageHint": "man portrait"
+    },
+    {
+      "id": "auth-background",
+      "description": "Background for auth and onboarding pages",
+      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/studio-3296654529-1ca05.firebasestorage.app/o/appData%2Fbackground%2FIMG-20251019-WA0004.jpg?alt=media&token=b10c8f26-ebe3-4354-9261-941a741fe56d",
+      "imageHint": "couple portrait"
     }
   ]
 }
