@@ -7,9 +7,11 @@ import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarMenu, S
 import Link from 'next/link';
 import { Heart, MessageSquare, Search, User as UserIcon } from 'lucide-react';
 import { JodawnLogo } from './JodawnLogo';
-import { useUser } from '@/firebase';
+import { useUser, useFirestore } from '@/firebase';
 import { useTotalUnreadCount } from '@/firebase/hooks/useTotalUnreadCount';
 import { cn } from '@/lib/utils';
+import { useEffect } from 'react';
+import { updateUserLastActive } from '@/firebase/firestore/user';
 
 const navItems = [
   { href: '/home', icon: Heart, label: 'Home' },
@@ -92,7 +94,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const isMobile = useIsMobile();
   const pathname = usePathname();
   const { user: authUser } = useUser();
+  const firestore = useFirestore();
   const { totalUnreadCount } = useTotalUnreadCount(authUser?.uid);
+
+  useEffect(() => {
+    if (authUser?.uid && firestore) {
+      updateUserLastActive(firestore, authUser.uid);
+    }
+  }, [authUser, firestore, pathname]);
 
   const mainPages = ['/home', '/matches', '/find-match', '/profile', '/chat'];
   const isMainPage = mainPages.some(page => pathname.startsWith(page));

@@ -23,7 +23,9 @@ export function saveUserProfile(
   const userRef = doc(firestore, 'users', uid);
   const dataToSave = {
     ...profileData,
-    // Timestamps are handled by serverTimestamp, no need to set here
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+    lastActive: serverTimestamp(),
   };
 
   return setDoc(userRef, dataToSave, { merge: true }).catch(async (serverError) => {
@@ -76,6 +78,7 @@ export async function sendInterestAndCheckForMatch(
   batch.update(currentUserRef, {
     interestsSent: arrayUnion(likedUser.uid),
     updatedAt: serverTimestamp(),
+    lastActive: serverTimestamp(),
   });
 
   // 2. Check if the likedUser has already sent an interest to the currentUser
@@ -96,4 +99,24 @@ export async function sendInterestAndCheckForMatch(
     await batch.commit();
     return { match: false };
   }
+}
+
+export function updateUserLastActive(firestore: Firestore, uid: string): void {
+  const userRef = doc(firestore, 'users', uid);
+  updateDoc(userRef, {
+    lastActive: serverTimestamp(),
+  }).catch((err) => {
+    // Fail silently for this background task.
+    if (err.code === 'permission-denied') {
+      const permissionError = new FirestorePermissionError({
+        path: userRef.path,
+        operation: 'update',
+        requestResourceData: { lastActive: 'server_timestamp' },
+      });
+      errorEmitter.emit('permission-error', permissionError);
+      console.error(permissionError); // Log for developer
+    } else if (err.code !== 'not-found') {
+      console.warn(`Could not update last active time for user ${uid}:`, err.message);
+    }
+  });
 }

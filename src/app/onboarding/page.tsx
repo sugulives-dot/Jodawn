@@ -773,11 +773,8 @@ export default function OnboardingPage() {
             siblingsCount: parseInt(formData.siblingsCount) || 0,
             bio: 'Welcome to my profile! Please edit me.',
             interests: [],
-            lastActive: new Date().toISOString(),
             interestsSent: [],
             matches: [],
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
         };
         
         await saveUserProfile(firestore, authUser.uid, userProfileData);
