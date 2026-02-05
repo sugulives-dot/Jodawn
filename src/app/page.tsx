@@ -1,6 +1,15 @@
+"use client";
+
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { JodawnLogo } from '@/components/shared/JodawnLogo';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 export default function LandingPage() {
   return (
@@ -23,10 +32,29 @@ export default function LandingPage() {
             Find your soulmate in the Chakma community.
           </p>
         </div>
-        <div className="flex justify-center">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <Button asChild size="lg">
             <Link href="/auth?view=signup">Let's Get Started</Link>
           </Button>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="outline" size="lg">FAQs</Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle>Frequently Asked Questions</DialogTitle>
+              </DialogHeader>
+              <div className="py-4 space-y-4 text-sm">
+                <div className="space-y-2">
+                  <h3 className="font-bold text-base">What is Jodawn?</h3>
+                  <p className="text-muted-foreground">
+                    Jodawn is a dedicated community-driven dating and matrimonial platform created exclusively for the Chakma community. It is a space for meaningful connections and long-term commitments, not casual hook-ups.
+                    The name "Jodawn" holds deep cultural significance, symbolizing the beginning of a connection or journey. In Chakma culture, "Jodawn/Jodon" also refers to the marital knot, akin to the sacred bond in many wedding ceremonies, symbolizing the union of marriage.
+                  </p>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
       </main>
     </div>
