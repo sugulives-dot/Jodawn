@@ -162,13 +162,21 @@ export default function MatchesPage() {
   }, [matchedUsers, chatsMap, authUser]);
 
   const filteredMatches = useMemo(() => {
-    if (!sortedMatches) return [];
-    if (!searchQuery) return sortedMatches;
+    if (!sortedMatches || !currentUser) return [];
+    
+    const searchAndBlockedFiltered = sortedMatches.filter(user => {
+      // Filter by search query
+      const searchMatch = !searchQuery || user.name.toLowerCase().includes(searchQuery.toLowerCase());
+      if (!searchMatch) return false;
 
-    return sortedMatches.filter(user => 
-      user.name.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-  }, [sortedMatches, searchQuery]);
+      // Filter by block status
+      const isBlockedByMe = currentUser.blockedUsers?.includes(user.uid);
+      const hasBlockedMe = user.blockedUsers?.includes(currentUser.uid);
+      return !isBlockedByMe && !hasBlockedMe;
+    });
+
+    return searchAndBlockedFiltered;
+  }, [sortedMatches, searchQuery, currentUser]);
 
   return (
     <div className="px-4">

@@ -18,7 +18,7 @@ import { useUser, useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import type { User } from '@/lib/types';
 import { doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
-import { sendInterestAndCheckForMatch } from '@/firebase/firestore/user';
+import { sendInterestAndCheckForMatch, blockUser } from '@/firebase/firestore/user';
 import { CircularProgress } from '@/components/ui/circular-progress';
 import { DetailItem } from '@/components/shared/DetailItem';
 
@@ -46,6 +46,7 @@ export default function UserProfilePage() {
 
   const userId = params.id as string;
   const [isLiking, setIsLiking] = React.useState(false);
+  const [isBlocking, setIsBlocking] = React.useState(false);
 
 
   const userDocRef = useMemoFirebase(() => (firestore && userId ? doc(firestore, 'users', userId) : null), [firestore, userId]);
@@ -73,13 +74,22 @@ export default function UserProfilePage() {
     });
   };
 
-  const handleBlock = () => {
-    toast({
-      title: 'User Blocked',
-      description: `You will no longer see ${user?.name}'s profile.`,
-      variant: 'destructive',
-    });
-    router.back();
+  const handleBlock = async () => {
+    if (!user || !authUser || isBlocking) return;
+    setIsBlocking(true);
+    try {
+        await blockUser(firestore, authUser.uid, user.uid);
+        toast({
+            title: 'User Blocked',
+            description: `You will no longer see ${user?.name}'s profile or messages.`,
+            variant: 'destructive',
+        });
+        router.back();
+    } catch (error) {
+        console.error("Error blocking user:", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not block user.' });
+        setIsBlocking(false);
+    }
   };
   
   const handleLike = async () => {
@@ -153,7 +163,7 @@ export default function UserProfilePage() {
           <h1 className="text-xl font-bold text-center flex-1 uppercase tracking-wide">Profile</h1>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="hover:bg-white/10">
+              <Button variant="ghost" size="icon" className="hover:bg-white/10" disabled={isBlocking}>
                 <MoreVertical />
               </Button>
             </DropdownMenuTrigger>
@@ -163,8 +173,8 @@ export default function UserProfilePage() {
                 <span>Report User</span>
               </DropdownMenuItem>
               <DropdownMenuItem onClick={handleBlock} className="text-destructive focus:bg-destructive/10 focus:text-destructive">
-                <ShieldX className="mr-2 h-4 w-4" />
-                <span>Block User</span>
+                {isBlocking ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <ShieldX className="mr-2 h-4 w-4" />}
+                <span>{isBlocking ? "Blocking...":"Block User"}</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

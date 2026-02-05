@@ -11,6 +11,7 @@ import {
   writeBatch,
   getDoc,
   arrayUnion,
+  arrayRemove,
 } from 'firebase/firestore';
 import { errorEmitter } from '../error-emitter';
 import { FirestorePermissionError } from '../errors';
@@ -123,5 +124,34 @@ export function updateUserLastActive(firestore: Firestore, uid: string): void {
     } else if (err.code !== 'not-found') {
       console.warn(`Could not update last active time for user ${uid}:`, err.message);
     }
+  });
+}
+
+export async function blockUser(
+  firestore: Firestore,
+  currentUserId: string,
+  userIdToBlock: string
+): Promise<void> {
+  const currentUserRef = doc(firestore, 'users', currentUserId);
+  const blockedUserRef = doc(firestore, 'users', userIdToBlock);
+  
+  const batch = writeBatch(firestore);
+
+  // Add to current user's blocked list & clean up connections
+  batch.update(currentUserRef, {
+    blockedUsers: arrayUnion(userIdToBlock),
+    matches: arrayRemove(userIdToBlock),
+    interestsSent: arrayRemove(userIdToBlock)
+  });
+  
+  // Remove current user from blocked user's matches & interestsSent list
+  batch.update(blockedUserRef, {
+     matches: arrayRemove(currentUserId),
+     interestsSent: arrayRemove(currentUserId)
+  });
+
+  return batch.commit().catch((serverError) => {
+    handleFirestoreError(serverError, currentUserRef.path, 'update', { blockedUser: userIdToBlock });
+    // We only need to throw one error, even if multiple operations fail.
   });
 }

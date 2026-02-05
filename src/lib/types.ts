@@ -29,6 +29,7 @@ export type User = {
   lastActive: Date | string;
   interestsSent: string[];
   matches: string[];
+  blockedUsers?: string[];
   reportCount?: number;
   disabled?: boolean;
   createdAt?: Date | string;

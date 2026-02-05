@@ -132,6 +132,13 @@
                     },
                     "description": "List of user UIDs they have matched with."
                 },
+                "blockedUsers": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "description": "List of user UIDs that this user has blocked."
+                },
                 "createdAt": {
                     "type": "string",
                     "format": "date-time"

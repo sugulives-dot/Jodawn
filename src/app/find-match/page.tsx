@@ -270,6 +270,10 @@ export default function FindMatchPage() {
         return allUsers.filter(user => {
             if (user.uid === currentUser.uid) return false;
 
+            const isBlockedByMe = currentUser.blockedUsers?.includes(user.uid);
+            const hasBlockedMe = user.blockedUsers?.includes(currentUser.uid);
+            if (isBlockedByMe || hasBlockedMe) return false;
+
             const currentUserSeesProfile = currentUser.interestedIn === user.gender;
             const profileSeesCurrentUser = user.interestedIn === currentUser.gender;
             if (!currentUserSeesProfile || !profileSeesCurrentUser) {

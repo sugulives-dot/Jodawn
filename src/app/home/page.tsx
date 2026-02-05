@@ -66,6 +66,10 @@ export default function HomePage() {
           if (profile.uid === currentUser.uid) return false;
           if (!profile.gender || !profile.interestedIn) return false; // Skip profiles with missing data
           
+          const isBlockedByMe = currentUser.blockedUsers?.includes(profile.uid);
+          const hasBlockedMe = profile.blockedUsers?.includes(currentUser.uid);
+          if (isBlockedByMe || hasBlockedMe) return false;
+          
           const alreadyInteracted = currentUser.interestsSent?.includes(profile.uid) || currentUser.matches?.includes(profile.uid);
           if (alreadyInteracted) return false;
 
