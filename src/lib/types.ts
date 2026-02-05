@@ -1,6 +1,7 @@
 export type User = {
   uid: string;
   name: string;
+  email: string;
   age: number;
   dob: Date | string;
   gender: 'Male' | 'Female';

@@ -18,6 +18,10 @@
                     "format": "email",
                     "description": "The user's email address."
                 },
+                "age": {
+                    "type": "number",
+                    "description": "The user's age in years."
+                },
                 "dob": {
                     "type": "string",
                     "format": "date-time",
@@ -141,6 +145,7 @@
                 "uid",
                 "name",
                 "email",
+                "age",
                 "dob",
                 "gender",
                 "interestedIn",
