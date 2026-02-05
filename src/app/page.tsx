@@ -23,8 +23,8 @@ export default function LandingPage() {
             Find your soulmate in the Chakma community.
           </p>
         </div>
-        <div className="flex flex-col sm:flex-row gap-4 w-full max-w-xs">
-          <Button asChild className="w-full" size="lg">
+        <div className="flex justify-center">
+          <Button asChild size="lg">
             <Link href="/auth?view=signup">Let's Get Started</Link>
           </Button>
         </div>
