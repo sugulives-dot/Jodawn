@@ -1,6 +1,8 @@
 
+
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
+import type { User } from './types';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -106,3 +108,38 @@ export function safeNewDate(dateValue: any): Date | null {
   }
   return d;
 }
+
+
+export const createChatId = (uid1: string, uid2: string) => {
+  return uid1 < uid2 ? `${uid1}_${uid2}` : `${uid2}_${uid1}`;
+};
+
+export const calculateProfileCompletion = (user: User | null): number => {
+    if (!user) return 0;
+
+    let score = 60; // Base score for completing onboarding
+
+    if (user.bio && user.bio !== 'Welcome to my profile! Please edit me.') {
+        score += 10;
+    }
+
+    if (user.interests && user.interests.length > 0) {
+        score += 10;
+    }
+
+    if (user.photos && user.photos.length > 1) {
+        score += 10;
+    }
+
+    if (user.isPhotoVerified) {
+        score += 10;
+    }
+
+    return Math.min(score, 100);
+};
+
+export const isNavItemActive = (pathname: string, href: string) => {
+    if (href === '/home') return pathname === href;
+    if (href === '/matches' && pathname.startsWith('/chat')) return true;
+    return pathname.startsWith(href);
+};

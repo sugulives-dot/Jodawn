@@ -18,6 +18,23 @@ import { moderateImage } from '@/ai/flows/image-moderation-flow';
 import { useUser, useFirestore, useStorage } from '@/firebase';
 import { saveUserProfile } from '@/firebase/firestore/user';
 import { uploadBytes, getDownloadURL, ref } from 'firebase/storage';
+import {
+    chakmaGozas,
+    communities,
+    countries,
+    employmentStatuses,
+    familyTypes,
+    familyValues,
+    heightOptions,
+    incomes,
+    industrySectors,
+    locationsByCountry,
+    maritalStatuses,
+    occupationOptions,
+    qualifications,
+    religions,
+    tongchangyaGozas
+} from '@/lib/data';
 
 
 const steps = [
@@ -301,65 +318,7 @@ const ProfileCreationStep = ({ formData, setFormData, onPhotoUpload, onPhotoRemo
 }
 
 const PersonalDetailsStep = ({ formData, setFormData }: { formData: FormData; setFormData: (data: FormData) => void; }) => {
-    const chakmaGozas = [
-        "Anghu", "Baburo", "Boga", "Bongsha", "Borbo", "Borcheg", "Bungo", "Chekkaba",
-        "Dhachchye", "Dhammei", "Fema", "Hambey", "Hedoga", "Hengye", "Hoia", "Hudugo",
-        "Hurohuttey", "Lakshar", "Larma", "Lebha", "Mhuleema", "Pedangsiri", "Pedugo",
-        "Phaksa", "Pheedungsa", "Pittingye", "Pua", "Pungo", "Rangya", "Sadong",
-        "Sagei", "Teyeh", "Tonnye", "Uchchari", "Other"
-    ];
-
-    const tongchangyaGozas = [
-        "Angya", "Daingnya", "Karwa", "Langbasa", "Melong", "Mongla", "Mua", "Other"
-    ];
-
     const clanOptions = formData.community === 'tongchangya' ? tongchangyaGozas : chakmaGozas;
-
-    const heightOptions = [
-      { value: '142', label: "4'8\" (142cm)" }, { value: '145', label: "4'9\" (145cm)" },
-      { value: '147', label: "4'10\" (147cm)" }, { value: '150', label: "4'11\" (150cm)" },
-      { value: '152', label: "5'0\" (152cm)" }, { value: '155', label: "5'1\" (155cm)" },
-      { value: '157', label: "5'2\" (157cm)" }, { value: '160', label: "5'3\" (160cm)" },
-      { value: '163', label: "5'4\" (163cm)" }, { value: '165', label: "5'5\" (165cm)" },
-      { value: '168', label: "5'6\" (168cm)" }, { value: '170', label: "5'7\" (170cm)" },
-      { value: '173', label: "5'8\" (173cm)" }, { value: '175', label: "5'9\" (175cm)" },
-      { value: '178', label: "5'10\" (178cm)" }, { value: '180', label: "5'11\" (180cm)" },
-      { value: '183', label: "6'0\" (183cm)" }, { value: '185', label: "6'1\" (185cm)" },
-      { value: '188', label: "6'2\" (188cm)" }, { value: '191', label: "6'3\" (191cm)" },
-    ];
-    
-    const countries = [
-        {value: "india", label: "India"},
-        {value: "bangladesh", label: "Bangladesh"},
-        {value: "myanmar", label: "Myanmar"},
-        {value: "japan", label: "Japan"},
-        {value: "south-korea", label: "South Korea"},
-        {value: "malaysia", label: "Malaysia"},
-        {value: "uae", label: "United Arab Emirates"},
-        {value: "usa", label: "USA"},
-        {value: "canada", label: "Canada"},
-        {value: "australia", label: "Australia"},
-        {value: "uk", label: "United Kingdom"},
-        {value: "other", label: "Other"}
-    ];
-
-    const locationsByCountry: Record<string, string[]> = {
-        india: ["New Delhi", "Mizoram", "Tripura", "Arunachal Pradesh", "Assam", "West Bengal", "Other"],
-        bangladesh: [
-            "Bandarban", "Chittagong", "Cox's Bazar", "Dhaka", "Dighinala", 
-            "Juraichhari", "Kaptai", "Khagrachari", "Rangamati", "Sylhet", "Other"
-        ],
-        myanmar: ["Rakhine State", "Yangon", "Other"],
-        japan: ["Tokyo", "Other"],
-        "south-korea": ["Seoul", "Other"],
-        malaysia: ["Kuala Lumpur", "Other"],
-        uae: ["Dubai", "Abu Dhabi", "Other"],
-        usa: ["New York", "California", "Texas", "Florida", "Other"],
-        canada: ["Toronto", "Vancouver", "Calgary", "Other"],
-        australia: ["Sydney", "Melbourne", "Perth", "Other"],
-        uk: ["London", "Manchester", "Birmingham", "Other"],
-    };
-    
     const locationOptions = formData.country ? locationsByCountry[formData.country] : [];
 
     const handleFieldChange = (field: keyof FormData) => (value: string) => {
@@ -383,9 +342,7 @@ const PersonalDetailsStep = ({ formData, setFormData }: { formData: FormData; se
                     <Select value={formData.maritalStatus} onValueChange={handleFieldChange('maritalStatus')}>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select Status" /></SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="never-married">Never Married</SelectItem>
-                            <SelectItem value="divorced">Divorced</SelectItem>
-                            <SelectItem value="widowed">Widowed</SelectItem>
+                            {maritalStatuses.map(s => <SelectItem key={s.toLowerCase().replace(' ', '-')} value={s.toLowerCase().replace(' ', '-')}>{s}</SelectItem>)}
                         </SelectContent>
                     </Select>
                 </div>
@@ -394,9 +351,7 @@ const PersonalDetailsStep = ({ formData, setFormData }: { formData: FormData; se
                     <Select value={formData.community} onValueChange={handleFieldChange('community')}>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select Community" /></SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="chakma">Chakma</SelectItem>
-                            <SelectItem value="tongchangya">Tongchangya</SelectItem>
-                            <SelectItem value="other">Other</SelectItem>
+                            {communities.map(c => <SelectItem key={c.toLowerCase()} value={c.toLowerCase()}>{c}</SelectItem>)}
                         </SelectContent>
                     </Select>
                 </div>
@@ -416,12 +371,7 @@ const PersonalDetailsStep = ({ formData, setFormData }: { formData: FormData; se
                     <Select value={formData.religion} onValueChange={handleFieldChange('religion')}>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select Religion" /></SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="atheist">Atheist</SelectItem>
-                            <SelectItem value="buddhist">Buddhist</SelectItem>
-                            <SelectItem value="christian">Christian</SelectItem>
-                            <SelectItem value="hindu">Hindu</SelectItem>
-                            <SelectItem value="muslim">Muslim</SelectItem>
-                            <SelectItem value="other">Other</SelectItem>
+                            {religions.map(r => <SelectItem key={r.toLowerCase()} value={r.toLowerCase()}>{r}</SelectItem>)}
                         </SelectContent>
                     </Select>
                 </div>
@@ -463,21 +413,6 @@ const PersonalDetailsStep = ({ formData, setFormData }: { formData: FormData; se
 };
 
 const ProfessionalDetailsStep = ({ formData, setFormData }: { formData: FormData; setFormData: (data: FormData) => void; }) => {
-    const industrySectors = [
-        "AI", "Advertising", "Agriculture", "Animation", "Architecture", "Automotive", "Aviation",
-        "Banking", "Biotech", "Business", "Compliance", "Construction", "Consumer Goods",
-        "Cultural Preservation", "Cybersecurity", "Design", "Digital Marketing", "E-commerce",
-        "E-learning", "Education", "Energy", "Engineering", "Entertainment", "Environment",
-        "Environmental Consulting", "Events", "Fashion", "Film", "Finance", "Fitness",
-        "Food & Beverage", "HR", "Healthcare", "Hospitality", "Illustration", "Indigenous Affairs",
-        "Insurance", "Interior Design", "Legal", "Logistics", "Luxury Goods", "Manufacturing",
-        "Media", "Military", "Music", "Non-profit", "PR", "Pharmaceuticals", "Photography",
-        "Politics", "Publishing", "Real Estate", "Research", "Retail", "Skilled Trades",
-        "Social Media", "Social Services", "Software Development", "Spiritual Services", "Sports",
-        "Startups", "Sustainable Energy", "Technology", "Telecom", "Tourism", "Traditional Medicine",
-        "Transportation", "Tribal Welfare", "Wellness", "Wholesale", "Others"
-    ];
-
     const handleFieldChange = (field: keyof FormData) => (value: string) => {
         setFormData({ ...formData, [field]: value });
     };
@@ -495,13 +430,7 @@ const ProfessionalDetailsStep = ({ formData, setFormData }: { formData: FormData
                     <Select value={formData.highestQualification} onValueChange={handleFieldChange('highestQualification')}>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select..." /></SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="below-class-x">Below Class X</SelectItem>
-                            <SelectItem value="class-x">Class X</SelectItem>
-                            <SelectItem value="class-xii">Class XII</SelectItem>
-                            <SelectItem value="diploma">Diploma</SelectItem>
-                            <SelectItem value="doctorate">Doctorate</SelectItem>
-                            <SelectItem value="graduate">Graduate</SelectItem>
-                            <SelectItem value="postgraduate">Postgraduate</SelectItem>
+                             {qualifications.map(q => <SelectItem key={q.toLowerCase().replace(/\s/g, '-')} value={q.toLowerCase().replace(/\s/g, '-')}>{q}</SelectItem>)}
                         </SelectContent>
                     </Select>
                 </div>
@@ -510,13 +439,7 @@ const ProfessionalDetailsStep = ({ formData, setFormData }: { formData: FormData
                     <Select value={formData.employmentStatus} onValueChange={handleFieldChange('employmentStatus')}>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select..." /></SelectTrigger>
                         <SelectContent>
-                             <SelectItem value="agriculture">Agriculture</SelectItem>
-                             <SelectItem value="business">Business</SelectItem>
-                             <SelectItem value="government">Government</SelectItem>
-                             <SelectItem value="ngo">NGO</SelectItem>
-                             <SelectItem value="private">Private</SelectItem>
-                             <SelectItem value="self-employed">Self-Employed</SelectItem>
-                             <SelectItem value="unemployed">Unemployed</SelectItem>
+                             {employmentStatuses.map(s => <SelectItem key={s.toLowerCase().replace(/\s/g, '-')} value={s.toLowerCase().replace(/\s/g, '-')}>{s}</SelectItem>)}
                         </SelectContent>
                     </Select>
                 </div>
@@ -538,10 +461,7 @@ const ProfessionalDetailsStep = ({ formData, setFormData }: { formData: FormData
                     <Select value={formData.annualIncome} onValueChange={handleFieldChange('annualIncome')}>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%] text-base"><SelectValue placeholder="Select..." /></SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="1">Below 5,00,000</SelectItem>
-                            <SelectItem value="2">5,00,000 - 10,00,000</SelectItem>
-                            <SelectItem value="3">10,00,000 - 25,00,000</SelectItem>
-                            <SelectItem value="4">Above 25,00,000</SelectItem>
+                            {incomes.map((i, idx) => <SelectItem key={i} value={String(idx + 1)}>{i}</SelectItem>)}
                         </SelectContent>
                     </Select>
                 </div>
@@ -552,11 +472,6 @@ const ProfessionalDetailsStep = ({ formData, setFormData }: { formData: FormData
 };
 
 const FamilyDetailsStep = ({ formData, setFormData }: { formData: FormData; setFormData: (data: FormData) => void; }) => {
-    const occupationOptions = [
-        "Agriculture", "Business", "Government", "Homemaker", "NGO",
-        "Passed Away", "Politics", "Private", "Retired", "Self-Employed"
-    ];
-
     const handleFieldChange = (field: keyof FormData) => (value: string) => {
         setFormData({ ...formData, [field]: value });
     };
@@ -574,11 +489,7 @@ const FamilyDetailsStep = ({ formData, setFormData }: { formData: FormData; setF
                     <Select value={formData.familyType} onValueChange={handleFieldChange('familyType')}>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Select..." /></SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="extended">Extended</SelectItem>
-                            <SelectItem value="nuclear">Nuclear</SelectItem>
-                            <SelectItem value="sibling-headed">Sibling-Headed</SelectItem>
-                            <SelectItem value="single-parent">Single Parent</SelectItem>
-                            <SelectItem value="step-blended">Step-Blended</SelectItem>
+                            {familyTypes.map(ft => <SelectItem key={ft.toLowerCase().replace(/\s+/g, '-')} value={ft.toLowerCase().replace(/\s+/g, '-')}>{ft}</SelectItem>)}
                         </SelectContent>
                     </Select>
                 </div>
@@ -587,9 +498,7 @@ const FamilyDetailsStep = ({ formData, setFormData }: { formData: FormData; setF
                     <Select value={formData.familyValues} onValueChange={handleFieldChange('familyValues')}>
                         <SelectTrigger className="bg-transparent border-gray-500 w-[60%]"><SelectValue placeholder="Select..." /></SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="traditional">Traditional</SelectItem>
-                            <SelectItem value="moderate">Moderate</SelectItem>
-                            <SelectItem value="liberal">Liberal</SelectItem>
+                            {familyValues.map(fv => <SelectItem key={fv.toLowerCase()} value={fv.toLowerCase()}>{fv}</SelectItem>)}
                         </SelectContent>
                     </Select>
                 </div>
@@ -742,7 +651,6 @@ export default function OnboardingPage() {
 
         const uploadedPhotoUrls = await Promise.all(photoUploadPromises);
 
-        const incomes = ["Below 5,00,000", "5,00,000 - 10,00,000", "10,00,000 - 25,00,000", "Above 25,00,000"];
         const incomeValue = incomes[parseInt(formData.annualIncome) - 1] || "Below 5,00,000";
 
         const userProfileData = {

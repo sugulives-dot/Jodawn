@@ -1,9 +1,10 @@
+
 "use client";
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Heart, MessageSquare, Search, User } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn, isNavItemActive } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 
 const navItems = [
@@ -16,20 +17,11 @@ const navItems = [
 export default function BottomNav({ totalUnreadCount }: { totalUnreadCount: number }) {
   const pathname = usePathname();
 
-  const isNavItemActive = (href: string) => {
-    // Exact match for home
-    if (href === '/home') return pathname === href;
-    // Special case for chat, should highlight matches
-    if (href === '/matches' && pathname.startsWith('/chat')) return true;
-    // Prefix match for others
-    return pathname.startsWith(href);
-  };
-
   return (
     <div className="fixed bottom-0 left-0 right-0 bg-card border-t h-12 z-50">
       <nav className="grid h-full grid-cols-4 items-center max-w-lg mx-auto">
         {navItems.map((item) => {
-          const isActive = isNavItemActive(item.href);
+          const isActive = isNavItemActive(pathname, item.href);
           return (
             <Link
               key={item.href}

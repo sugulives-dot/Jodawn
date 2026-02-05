@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { useUser, useFirestore, useCollection, useDoc, useMemoFirebase } from '@/firebase';
 import { collection, doc, query, where } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
-import { toProperCase, safeNewDate, cn } from '@/lib/utils';
+import { toProperCase, safeNewDate, cn, createChatId } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 
@@ -101,11 +101,6 @@ const GridSkeleton = () => (
         ))}
     </div>
 )
-
-const createChatId = (uid1: string, uid2: string) => {
-  return uid1 < uid2 ? `${uid1}_${uid2}` : `${uid2}_${uid1}`;
-};
-
 
 export default function MatchesPage() {
   const { user: authUser } = useUser();

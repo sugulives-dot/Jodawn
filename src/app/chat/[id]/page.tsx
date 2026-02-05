@@ -1,3 +1,4 @@
+
 "use client"
 
 import { ArrowLeft, Send, Loader2 } from 'lucide-react';
@@ -5,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useRouter, useParams } from 'next/navigation';
-import { cn, toProperCase, safeNewDate } from '@/lib/utils';
+import { cn, toProperCase, safeNewDate, createChatId } from '@/lib/utils';
 import Link from 'next/link';
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
@@ -15,10 +16,6 @@ import { sendMessage } from '@/firebase/firestore/chat';
 import { formatDistanceToNow } from 'date-fns';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
-
-const createChatId = (uid1: string, uid2: string) => {
-  return uid1 < uid2 ? `${uid1}_${uid2}` : `${uid2}_${uid1}`;
-};
 
 export default function ChatPage() {
   const router = useRouter();

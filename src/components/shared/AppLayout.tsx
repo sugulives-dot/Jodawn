@@ -1,3 +1,4 @@
+
 'use client';
 
 import { usePathname } from 'next/navigation';
@@ -9,7 +10,7 @@ import { Heart, MessageSquare, Search, User as UserIcon } from 'lucide-react';
 import { JodawnLogo } from './JodawnLogo';
 import { useUser, useFirestore } from '@/firebase';
 import { useTotalUnreadCount } from '@/firebase/hooks/useTotalUnreadCount';
-import { cn } from '@/lib/utils';
+import { cn, isNavItemActive } from '@/lib/utils';
 import { useEffect } from 'react';
 import { updateUserLastActive } from '@/firebase/firestore/user';
 
@@ -27,12 +28,6 @@ const getPageTitle = (pathname: string) => {
     if (pathname.startsWith('/profile')) return 'Profile';
     return 'Jodawn';
 }
-
-const isNavItemActive = (pathname: string, href: string) => {
-    if (href === '/home') return pathname === href;
-    if (href === '/matches' && pathname.startsWith('/chat')) return true;
-    return pathname.startsWith(href);
-};
 
 const DesktopLayout = ({ children, pathname, totalUnreadCount }: { children: React.ReactNode, pathname: string, totalUnreadCount: number }) => {
     return (

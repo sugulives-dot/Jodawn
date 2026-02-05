@@ -14,7 +14,7 @@ import * as React from 'react';
 import type { User } from '@/lib/types';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
-import { cn, optimizeImage, toProperCase, dataURItoBlob, safeNewDate } from '@/lib/utils';
+import { cn, optimizeImage, toProperCase, dataURItoBlob, safeNewDate, calculateProfileCompletion } from '@/lib/utils';
 import { Textarea } from '@/components/ui/textarea';
 import {
   Dialog,
@@ -30,13 +30,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { doc } from 'firebase/firestore';
 import { updateUserProfile } from '@/firebase/firestore/user';
 import { uploadProfilePhoto, deleteProfilePhoto } from '@/firebase/storage';
-
-const DetailItem = ({ label, value }: { label: string, value: string | number | undefined }) => (
-  <div className="flex justify-between py-2 text-sm border-b border-border/20 last:border-b-0">
-    <span className="text-muted-foreground">{label}</span>
-    <span className="font-medium text-right truncate">{value ? toProperCase(String(value)) : ''}</span>
-  </div>
-);
+import { DetailItem } from '@/components/shared/DetailItem';
 
 const ProfileSkeleton = () => (
     <div className="px-4 space-y-6">
@@ -67,31 +61,6 @@ const ProfileSkeleton = () => (
         </Card>
     </div>
 );
-
-const calculateProfileCompletion = (user: User | null): number => {
-    if (!user) return 0;
-
-    let score = 60; // Base score for completing onboarding
-
-    if (user.bio && user.bio !== 'Welcome to my profile! Please edit me.') {
-        score += 10;
-    }
-
-    if (user.interests && user.interests.length > 0) {
-        score += 10;
-    }
-
-    if (user.photos && user.photos.length > 1) {
-        score += 10;
-    }
-
-    if (user.isPhotoVerified) {
-        score += 10;
-    }
-
-    return Math.min(score, 100);
-};
-
 
 export default function ProfilePage() {
   const { user: authUser } = useUser();

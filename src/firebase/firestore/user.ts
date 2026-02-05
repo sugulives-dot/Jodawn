@@ -1,3 +1,4 @@
+
 'use client';
 import {
   doc,
@@ -15,6 +16,22 @@ import { errorEmitter } from '../error-emitter';
 import { FirestorePermissionError } from '../errors';
 import type { User } from '@/lib/types';
 
+// Helper to handle Firestore permission errors consistently
+function handleFirestoreError(
+  serverError: any,
+  path: string,
+  operation: 'write' | 'update' | 'create' | 'delete',
+  requestResourceData: any
+) {
+  const permissionError = new FirestorePermissionError({
+    path,
+    operation,
+    requestResourceData,
+  });
+  errorEmitter.emit('permission-error', permissionError);
+  throw serverError;
+}
+
 export function saveUserProfile(
   firestore: Firestore,
   uid: string,
@@ -28,15 +45,9 @@ export function saveUserProfile(
     lastActive: serverTimestamp(),
   };
 
-  return setDoc(userRef, dataToSave, { merge: true }).catch(async (serverError) => {
-    const permissionError = new FirestorePermissionError({
-      path: userRef.path,
-      operation: 'write',
-      requestResourceData: dataToSave,
-    });
-    errorEmitter.emit('permission-error', permissionError);
-    throw serverError;
-  });
+  return setDoc(userRef, dataToSave, { merge: true }).catch((serverError) =>
+    handleFirestoreError(serverError, userRef.path, 'write', dataToSave)
+  );
 }
 
 export function updateUserProfile(
@@ -50,15 +61,9 @@ export function updateUserProfile(
     updatedAt: serverTimestamp(),
   };
 
-  return updateDoc(userRef, dataToSave).catch(async (serverError) => {
-    const permissionError = new FirestorePermissionError({
-      path: userRef.path,
-      operation: 'update',
-      requestResourceData: dataToSave,
-    });
-    errorEmitter.emit('permission-error', permissionError);
-    throw serverError;
-  });
+  return updateDoc(userRef, dataToSave).catch((serverError) =>
+    handleFirestoreError(serverError, userRef.path, 'update', dataToSave)
+  );
 }
 
 export async function sendInterestAndCheckForMatch(
