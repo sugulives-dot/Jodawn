@@ -37,10 +37,10 @@ export const locationsByCountry: Record<string, string[]> = {
         "Juraichhari", "Kaptai", "Khagrachari", "Rangamati", "Sylhet", "Other"
     ],
     myanmar: ["Rakhine State", "Yangon", "Other"],
-    japan: ["Tokyo", "Other"],
-    "south-korea": ["Seoul", "Other"],
-    malaysia: ["Kuala Lumpur", "Other"],
-    uae: ["Dubai", "Abu Dhabi", "Other"],
+    japan: ["Tokyo", "Osaka", "Nagoya", "Other"],
+    "south-korea": ["Seoul", "Busan", "Incheon", "Other"],
+    malaysia: ["Kuala Lumpur", "Penang", "Johor Bahru", "Other"],
+    uae: ["Dubai", "Abu Dhabi", "Sharjah", "Other"],
     usa: ["New York", "California", "Texas", "Florida", "Other"],
     canada: ["Toronto", "Vancouver", "Calgary", "Other"],
     australia: ["Sydney", "Melbourne", "Perth", "Other"],
@@ -82,3 +82,4 @@ export const heightOptions = [
 
 export const familyTypes = ["Extended", "Nuclear", "Sibling-Headed", "Single Parent", "Step-Blended"];
 export const familyValues = ["Traditional", "Moderate", "Liberal"];
+
