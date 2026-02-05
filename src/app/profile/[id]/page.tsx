@@ -18,6 +18,31 @@ import type { User } from '@/lib/types';
 import { doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { sendInterestAndCheckForMatch } from '@/firebase/firestore/user';
+import { CircularProgress } from '@/components/ui/circular-progress';
+
+const calculateProfileCompletion = (user: User | null): number => {
+    if (!user) return 0;
+
+    let score = 60; // Base score for completing onboarding
+
+    if (user.bio && user.bio !== 'Welcome to my profile! Please edit me.') {
+        score += 10;
+    }
+
+    if (user.interests && user.interests.length > 0) {
+        score += 10;
+    }
+
+    if (user.photos && user.photos.length > 1) {
+        score += 10;
+    }
+
+    if (user.isPhotoVerified) {
+        score += 10;
+    }
+
+    return Math.min(score, 100);
+};
 
 const DetailItem = ({ label, value }: { label: string, value: string | number | undefined }) => (
   <div className="flex justify-between py-2 text-sm border-b border-border/20 last:border-b-0">
@@ -58,6 +83,8 @@ export default function UserProfilePage() {
   const currentUserDocRef = useMemoFirebase(() => (firestore && authUser ? doc(firestore, 'users', authUser.uid) : null), [firestore, authUser]);
   const { data: currentUser, loading: currentUserLoading } = useDoc<User>(currentUserDocRef);
   
+  const profileCompletion = calculateProfileCompletion(user);
+
   const canViewProfile = React.useMemo(() => {
     if (!user || !currentUser) return false;
     if (user.uid === currentUser.uid) return false;
@@ -173,21 +200,30 @@ export default function UserProfilePage() {
         </header>
       <div className="pb-16 pt-4">
         <div className="px-4 space-y-6">
-          <div className="flex flex-col items-center space-y-4">
-            <Avatar className="h-28 w-28">
-              <AvatarImage src={user.photos[0]} alt={user.name} data-ai-hint="person photo" />
-              <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-            </Avatar>
-            <div className="text-center">
-              <h1 className="text-2xl font-bold">{user.name}</h1>
-              <div className="flex items-center justify-center gap-1.5 mt-2">
-                  <BadgeCheck className={cn("w-5 h-5", user.isPhotoVerified ? "text-green-500" : "text-gray-500")} />
-                  <p className={cn("text-sm font-medium", user.isPhotoVerified ? "text-green-500" : "text-muted-foreground")}>
-                    {user.isPhotoVerified ? "Profile Verified" : "Profile Not Verified"}
-                  </p>
+           <div className="flex flex-col items-center space-y-4">
+              <CircularProgress
+                  progress={profileCompletion}
+                  size={128}
+                  strokeWidth={6}
+                  trackClassName="text-red-400/30"
+                  progressClassName={cn(profileCompletion === 100 ? "text-green-500" : "text-red-800")}
+                  className="bg-black/20 rounded-full"
+              >
+                  <Avatar className="h-28 w-28 border-4 border-black/20">
+                      <AvatarImage src={user.photos[0]} alt={user.name} data-ai-hint="person photo" />
+                      <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                  </Avatar>
+              </CircularProgress>
+              <div className="text-center">
+                <h1 className="text-2xl font-bold">{user.name}</h1>
+                <div className="flex items-center justify-center gap-1.5 mt-2">
+                    <BadgeCheck className={cn("w-5 h-5", user.isPhotoVerified ? "text-green-500" : "text-gray-500")} />
+                    <p className={cn("text-sm font-medium", user.isPhotoVerified ? "text-green-500" : "text-muted-foreground")}>
+                      {user.isPhotoVerified ? "Profile Verified" : "Profile Not Verified"}
+                    </p>
+                </div>
               </div>
             </div>
-          </div>
 
           <Card className="shadow-sm">
             <CardHeader>

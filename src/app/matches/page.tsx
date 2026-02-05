@@ -43,7 +43,7 @@ const MatchListItem = ({ user, lastMessage, unreadCount, currentUserId }: { user
             {displayTimestamp ? formatDistanceToNow(displayTimestamp, { addSuffix: true }) : ''}
             </div>
             {unreadCount && unreadCount > 0 && (
-                <Badge className="h-5 w-5 p-0 flex items-center justify-center text-xs">{unreadCount}</Badge>
+                <Badge className="h-5 w-5 p-0 flex items-center justify-center text-xs">{unreadCount > 9 ? '9+' : unreadCount}</Badge>
             )}
         </div>
       </div>
