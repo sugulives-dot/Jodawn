@@ -10,8 +10,29 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Mail } from 'lucide-react';
+
+const InstagramIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    {...props}
+  >
+    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+  </svg>
+);
 
 export default function LandingPage() {
   return (
@@ -88,6 +109,21 @@ export default function LandingPage() {
                   </div>
                 </div>
               </ScrollArea>
+              <DialogFooter className="pt-4 border-t flex-col sm:flex-col sm:justify-center sm:space-x-0 gap-2">
+                  <div className="text-center text-sm text-muted-foreground pb-2">Contact Us</div>
+                  <div className="flex flex-row justify-center gap-2">
+                    <Button asChild variant="outline" className="flex-1">
+                        <a href="mailto:contactjodawn@gmail.com" target="_blank">
+                            <Mail className="mr-2 h-4 w-4" /> Email
+                        </a>
+                    </Button>
+                    <Button asChild variant="outline" className="flex-1">
+                        <a href="https://www.instagram.com/jodawn.app" target="_blank" className="flex items-center">
+                            <InstagramIcon className="mr-2 h-4 w-4" /> Instagram
+                        </a>
+                    </Button>
+                  </div>
+              </DialogFooter>
             </DialogContent>
           </Dialog>
         </div>
