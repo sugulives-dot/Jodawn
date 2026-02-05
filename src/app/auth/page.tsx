@@ -1,14 +1,12 @@
 "use client"
 
 import Link from 'next/link';
-import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { JodawnLogo } from '@/components/shared/JodawnLogo';
 import { PasswordInput } from '@/components/ui/password-input';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { 
@@ -36,7 +34,6 @@ export default function AuthPage() {
     const searchParams = useSearchParams();
     const auth = useAuth();
     const defaultTab = searchParams.get('view') || 'signup';
-    const bgImage = PlaceHolderImages.find(img => img.id === 'auth-background');
 
     // Sign Up State
     const [signupEmail, setSignupEmail] = useState('');
@@ -165,24 +162,13 @@ export default function AuthPage() {
     };
 
     return (
-        <div className="relative flex flex-col min-h-screen bg-transparent font-sans">
-            {bgImage && (
-                <Image
-                    src={bgImage.imageUrl}
-                    alt="Background"
-                    fill
-                    className="object-cover opacity-20"
-                    data-ai-hint={bgImage.imageHint}
-                />
-            )}
-            <div className="absolute inset-0 bg-black/60" />
-
-            <header className="z-10 flex flex-col items-center justify-center text-center py-8 bg-[#EF4444]">
+        <div className="flex flex-col min-h-screen bg-background font-sans">
+            <header className="flex flex-col items-center justify-center text-center py-8 bg-[#EF4444]">
                 <JodawnLogo className="w-16 h-16" />
                 <h1 className="text-3xl font-bold text-white mt-2 tracking-wider">JODAWN</h1>
             </header>
 
-            <main className="z-10 flex-1 flex items-center p-6 text-white">
+            <main className="flex-1 flex items-center p-6 text-white">
                 <div className="max-w-sm w-full mx-auto">
                     <p className="text-center text-gray-200 mb-6 text-sm">
                         The First Ever Matrimonial App

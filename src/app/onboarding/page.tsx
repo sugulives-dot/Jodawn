@@ -11,7 +11,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { differenceInYears } from 'date-fns';
 import { cn, optimizeImage, dataURItoBlob } from '@/lib/utils';
 import Image from 'next/image';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
 import { moderateImage } from '@/ai/flows/image-moderation-flow';
@@ -706,24 +705,11 @@ export default function OnboardingPage() {
     }
   };
 
-  const bgImage = PlaceHolderImages.find(img => img.id === 'auth-background');
   const isNextDisabled = (currentStep === 1 && (!age || isUnderage)) || isSubmitting;
 
   return (
-    <div className="relative flex flex-col min-h-screen bg-[#1A1A1A] text-white font-sans">
-        {bgImage && (
-            <Image
-                src={bgImage.imageUrl}
-                alt="Background"
-                layout="fill"
-                objectFit="cover"
-                className="opacity-10"
-                data-ai-hint={bgImage.imageHint}
-            />
-        )}
-        <div className="absolute inset-0 bg-black/50" />
-
-      <header className="flex items-center p-4 z-10 bg-[#EF4444] sticky top-0">
+    <div className="flex flex-col min-h-screen bg-background text-foreground font-sans">
+      <header className="flex items-center p-4 bg-[#EF4444] sticky top-0">
         <Button variant="ghost" size="icon" onClick={handleBack} className="hover:bg-white/10 text-white">
           <ArrowLeft />
         </Button>
@@ -731,7 +717,7 @@ export default function OnboardingPage() {
         <div className="w-10" />
       </header>
       
-      <div className="flex-1 flex flex-col justify-between p-6 z-10">
+      <div className="flex-1 flex flex-col justify-between p-6">
         <div className="w-full h-full flex flex-col">
             {currentStep === 1 && <AgeValidationStep onDateSelect={handleDateSelect} date={formData.dob} age={age} />}
             {currentStep === 2 && <ProfileCreationStep formData={formData} setFormData={setFormData} onPhotoUpload={handlePhotoUpload} onPhotoRemove={handlePhotoRemove} />}
@@ -740,7 +726,7 @@ export default function OnboardingPage() {
             {currentStep === 5 && <FamilyDetailsStep formData={formData} setFormData={setFormData} />}
         </div>
 
-        <div className="w-full max-w-sm flex flex-col items-center mt-8 mx-auto z-10 pb-4">
+        <div className="w-full max-w-sm flex flex-col items-center mt-8 mx-auto pb-4">
           <Button
             className="w-full h-12 rounded-full bg-[#EF4444] hover:bg-red-600 text-base font-semibold shadow-lg disabled:bg-gray-500 disabled:opacity-70"
             onClick={handleNext}
