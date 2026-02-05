@@ -276,7 +276,7 @@ export default function ProfilePage() {
                 size={112}
                 strokeWidth={6}
                 trackClassName="text-red-400/30"
-                progressClassName="text-red-800"
+                progressClassName={cn(profileCompletion === 100 ? "text-green-500" : "text-red-800")}
                 className="bg-black/20 rounded-full"
               >
                 <Avatar className="h-24 w-24 border-4 border-gray-800/50">
