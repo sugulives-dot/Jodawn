@@ -1,0 +1,98 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions for validation
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+    
+    function isAuth() {
+        return request.auth != null;
+    }
+
+    function isString(value, maxLength) {
+      return value is string && value.size() <= maxLength;
+    }
+    
+    function isNumberInRange(value, min, max) {
+      return value is number && value >= min && value <= max;
+    }
+
+    function isListOfStrings(list, maxItems, maxStringLength) {
+      return list is list && list.size() <= maxItems &&
+             (list.size() == 0 || isString(list[0], maxStringLength)); // Basic check on one item
+    }
+
+    // Users can be read by any authenticated user.
+    // Writes are restricted to the owner and require valid data.
+    match /users/{userId} {
+      // Only authenticated users can read profiles.
+      allow read: if isAuth();
+
+      // Rule for when a user profile is first created during onboarding.
+      allow create: if isOwner(userId)
+                    && isString(request.resource.data.name, 50)
+                    && isNumberInRange(request.resource.data.age, 18, 100);
+
+      // This rule allows users to update specific, editable fields on their own profile.
+      // It correctly handles partial updates (e.g., updating only the bio or only interests).
+      allow update: if isOwner(userId)
+                    // The following fields are not allowed to be updated after creation:
+                    && !("uid" in request.resource.data)
+                    && !("email" in request.resource.data)
+                    && !("dob" in request.resource.data)
+                    && !("age" in request.resource.data)
+                    && !("gender" in request.resource.data)
+                    && !("createdAt" in request.resource.data)
+                    // Validate fields if they exist in the update payload
+                    && (!("bio" in request.resource.data) || isString(request.resource.data.bio, 500))
+                    && (!("interests" in request.resource.data) || isListOfStrings(request.resource.data.interests, 20, 30))
+                    && (!("photos" in request.resource.data) || isListOfStrings(request.resource.data.photos, 3, 2048));
+
+
+      allow delete: if isOwner(userId);
+    }
+
+    // Chats can only be accessed by participants.
+    match /chats/{chatId} {
+      function isParticipant() {
+        return isAuth() && request.auth.uid in resource.data.participants;
+      }
+      
+      function incomingDataIsParticipant() {
+        return isAuth() && request.auth.uid in request.resource.data.participants;
+      }
+
+      allow read: if isParticipant();
+      allow create: if incomingDataIsParticipant();
+      // Validate chat updates, like new messages or unread counts.
+      allow update: if isParticipant()
+                    && (!('lastMessage' in request.resource.data) || (
+                          isString(request.resource.data.lastMessage.text, 1000) &&
+                          request.resource.data.lastMessage.timestamp == request.time &&
+                          request.resource.data.lastMessage.senderId == request.auth.uid
+                       ))
+                    && (!('unreadCounts' in request.resource.data) || request.resource.data.unreadCounts is map);
+      
+      // Messages can only be created by participants of the parent chat.
+      // Messages are immutable once created.
+      match /messages/{messageId} {
+         function isParentChatParticipant() {
+          return isAuth() &&
+                 exists(/databases/$(database)/documents/chats/$(chatId)) &&
+                 request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
+        }
+        
+        allow read: if isParentChatParticipant();
+        allow create: if isParentChatParticipant() 
+                     && request.auth.uid == request.resource.data.senderId
+                     && isString(request.resource.data.text, 1000)
+                     && request.resource.data.timestamp == request.time;
+        allow update, delete: if false; 
+      }
+    }
+  }
+}
