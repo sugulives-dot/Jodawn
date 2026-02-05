@@ -7,7 +7,6 @@ export default function LandingPage() {
     <div className="relative h-screen w-full overflow-hidden">
       <video
         autoPlay
-        loop
         muted
         playsInline
         className="absolute top-0 left-0 w-full h-full object-cover z-0"
