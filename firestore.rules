@@ -79,10 +79,7 @@ service cloud.firestore {
                     && isString(request.resource.data.familyValues, 50)
                     && isString(request.resource.data.fatherOccupation, 50)
                     && isString(request.resource.data.motherOccupation, 50)
-                    && request.resource.data.siblingsCount is number
-                    // Allow timestamp updates only if the new time is not in the past.
-                    && request.resource.data.updatedAt >= resource.data.updatedAt
-                    && request.resource.data.lastActive >= resource.data.lastActive;
+                    && request.resource.data.siblingsCount is number;
 
       allow delete: if isOwner(userId);
     }
