@@ -178,9 +178,8 @@ export default function UserProfilePage() {
                   strokeWidth={6}
                   trackClassName="text-red-400/30"
                   progressClassName={cn(profileCompletion === 100 ? "text-green-500" : "text-red-800")}
-                  className="bg-black/20 rounded-full"
               >
-                  <Avatar className="h-28 w-28 border-4 border-black/20">
+                  <Avatar className="h-28 w-28">
                       <AvatarImage src={user.photos[0]} alt={user.name} data-ai-hint="person photo" />
                       <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                   </Avatar>
