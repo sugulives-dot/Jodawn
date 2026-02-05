@@ -133,7 +133,6 @@ export async function blockUser(
   userIdToBlock: string
 ): Promise<void> {
   const currentUserRef = doc(firestore, 'users', currentUserId);
-  const blockedUserRef = doc(firestore, 'users', userIdToBlock);
   
   const batch = writeBatch(firestore);
 
@@ -143,15 +142,10 @@ export async function blockUser(
     matches: arrayRemove(userIdToBlock),
     interestsSent: arrayRemove(userIdToBlock)
   });
-  
-  // Remove current user from blocked user's matches & interestsSent list
-  batch.update(blockedUserRef, {
-     matches: arrayRemove(currentUserId),
-     interestsSent: arrayRemove(currentUserId)
-  });
 
+  // The block is enforced by security rules on read operations,
+  // so we don't need to update the other user's document, which would cause a permission error.
   return batch.commit().catch((serverError) => {
     handleFirestoreError(serverError, currentUserRef.path, 'update', { blockedUser: userIdToBlock });
-    // We only need to throw one error, even if multiple operations fail.
   });
 }
