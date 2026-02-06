@@ -44,7 +44,8 @@ service cloud.firestore {
       // Rule for when a user profile is first created during onboarding.
       allow create: if isOwner(userId)
                     && isString(request.resource.data.name, 50)
-                    && isNumberInRange(request.resource.data.age, 18, 100);
+                    && isNumberInRange(request.resource.data.age, 18, 100)
+                    && (request.resource.data.get('userType', 'user') == 'user');
 
       // This rule allows users to update their own profile.
       allow update: if isOwner(userId)
@@ -81,7 +82,8 @@ service cloud.firestore {
                     && isString(request.resource.data.fatherOccupation, 50)
                     && isString(request.resource.data.motherOccupation, 50)
                     && request.resource.data.siblingsCount is number
-                    && (request.resource.data.get('membershipStatus', null) == null || request.resource.data.membershipStatus in ['free', 'free (trial period)', 'bronze', 'silver', 'gold']);
+                    && (request.resource.data.get('membershipStatus', null) == null || request.resource.data.membershipStatus in ['free', 'free (trial period)', 'bronze', 'silver', 'gold'])
+                    && (request.resource.data.get('userType', null) == null || request.resource.data.userType in ['user', 'moderator', 'admin']);
 
       allow delete: if isOwner(userId);
     }

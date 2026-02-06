@@ -33,6 +33,7 @@ export type User = {
   reportCount?: number;
   disabled?: boolean;
   membershipStatus?: 'free' | 'free (trial period)' | 'bronze' | 'silver' | 'gold';
+  userType?: 'user' | 'moderator' | 'admin';
   createdAt?: Date | string;
   updatedAt?: Date | string;
 };
