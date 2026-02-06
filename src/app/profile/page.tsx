@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -31,6 +30,7 @@ import { doc } from 'firebase/firestore';
 import { updateUserProfile } from '@/firebase/firestore/user';
 import { uploadProfilePhoto, deleteProfilePhoto } from '@/firebase/storage';
 import { DetailItem } from '@/components/shared/DetailItem';
+import { MembershipBadge } from '@/components/shared/MembershipBadge';
 
 const ProfileSkeleton = () => (
     <div className="px-4 space-y-6">
@@ -256,7 +256,10 @@ export default function ProfilePage() {
                 </Avatar>
               </CircularProgress>
             <div className="text-center">
-              <h1 className="text-2xl font-bold">{user.name}</h1>
+              <div className="flex items-center justify-center gap-2">
+                <h1 className="text-2xl font-bold">{user.name}</h1>
+                <MembershipBadge membershipStatus={user.membershipStatus} />
+              </div>
               <div className="flex items-center justify-center gap-1.5 mt-2">
                   <BadgeCheck className={cn("w-5 h-5", user.isPhotoVerified ? "text-green-500" : "text-gray-500")} />
                   <p className={cn("text-sm font-medium", user.isPhotoVerified ? "text-green-500" : "text-muted-foreground")}>

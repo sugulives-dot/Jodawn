@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useMemo, useEffect } from 'react';
@@ -16,6 +15,7 @@ import type { User } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { sendInterestAndCheckForMatch } from '@/firebase/firestore/user';
 import { useToast } from '@/hooks/use-toast';
+import { MembershipBadge } from '@/components/shared/MembershipBadge';
 
 const ActionCard = ({ icon, title, description, onClick }: { icon: React.ElementType, title: string, description: string, onClick?: () => void }) => (
     <div onClick={onClick} className="cursor-pointer">
@@ -158,7 +158,10 @@ export default function HomePage() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
             <CardContent className="absolute bottom-0 left-0 right-0 p-6 text-white">
               <Link href={`/profile/${currentProfile.uid}`} className="block">
-                <h2 className="text-2xl font-bold truncate">{toProperCase(currentProfile.name)}</h2>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-2xl font-bold truncate">{toProperCase(currentProfile.name)}</h2>
+                  <MembershipBadge membershipStatus={currentProfile.membershipStatus} className="w-6 h-6" />
+                </div>
               </Link>
               <div className="mt-2 space-y-1 text-slate-200">
                 <div className="flex items-baseline gap-2 truncate text-sm">

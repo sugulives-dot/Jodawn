@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -18,6 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { toProperCase, safeNewDate, cn, createChatId } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
+import { MembershipBadge } from '@/components/shared/MembershipBadge';
 
 const MatchListItem = ({ user, lastMessage, unreadCount, currentUserId }: { user: User, lastMessage?: ChatMessage, unreadCount?: number, currentUserId?: string }) => {
   const lastMessageTimestamp = lastMessage?.timestamp ? safeNewDate(lastMessage.timestamp) : null;
@@ -37,7 +37,10 @@ const MatchListItem = ({ user, lastMessage, unreadCount, currentUserId }: { user
           <AvatarFallback>{user.name.charAt(0).toUpperCase()}</AvatarFallback>
         </Avatar>
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold truncate text-base">{toProperCase(user.name)}</h3>
+          <div className="flex items-center gap-1.5">
+            <h3 className="font-semibold truncate text-base">{toProperCase(user.name)}</h3>
+            <MembershipBadge membershipStatus={user.membershipStatus} />
+          </div>
           <p className={cn("text-sm truncate", (unreadCount && unreadCount > 0) || isNewMatch ? "text-foreground font-medium" : "text-muted-foreground")}>{lastMessageText}</p>
         </div>
         <div className="flex flex-col items-end space-y-1 text-right self-start">
@@ -64,7 +67,10 @@ const MatchGridItem = ({ user }: { user: User }) => {
                     <Image src={user.photos[0]} alt={user.name} fill objectFit="cover" data-ai-hint="person portrait"/>
                 </div>
                 <CardContent className="p-2 text-center">
-                    <p className="font-semibold truncate text-sm">{toProperCase(user.name)}</p>
+                    <div className="flex items-center justify-center gap-1">
+                        <p className="font-semibold truncate text-sm">{toProperCase(user.name)}</p>
+                        <MembershipBadge membershipStatus={user.membershipStatus} />
+                    </div>
                     {lastActiveDate && (
                       <p className="text-xs text-muted-foreground truncate">
                           Active {formatDistanceToNow(lastActiveDate, { addSuffix: true })}

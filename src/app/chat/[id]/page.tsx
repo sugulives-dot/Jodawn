@@ -1,4 +1,3 @@
-
 "use client"
 
 import { ArrowLeft, Send, Loader2 } from 'lucide-react';
@@ -16,6 +15,7 @@ import { sendMessage } from '@/firebase/firestore/chat';
 import { formatDistanceToNow } from 'date-fns';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
+import { MembershipBadge } from '@/components/shared/MembershipBadge';
 
 export default function ChatPage() {
   const router = useRouter();
@@ -145,8 +145,11 @@ export default function ChatPage() {
             <AvatarImage src={otherUser.photos[0]} alt={otherUser.name} data-ai-hint="person photo"/>
             <AvatarFallback>{otherUser.name.charAt(0).toUpperCase()}</AvatarFallback>
           </Avatar>
-          <div className="ml-3 min-w-0">
-            <h2 className="font-semibold truncate">{toProperCase(otherUser.name)}</h2>
+          <div className="ml-3 min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+                <h2 className="font-semibold truncate">{toProperCase(otherUser.name)}</h2>
+                <MembershipBadge membershipStatus={otherUser.membershipStatus} />
+            </div>
             {lastActiveDate && (
                 <p className="text-xs text-gray-200">
                     Active {formatDistanceToNow(lastActiveDate, { addSuffix: true })}

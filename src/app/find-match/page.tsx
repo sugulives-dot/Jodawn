@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Button } from '@/components/ui/button';
@@ -31,6 +30,7 @@ import {
     countries,
     locationsByCountry
 } from '@/lib/data';
+import { MembershipBadge } from '@/components/shared/MembershipBadge';
 
 const SearchResultCard = ({ user }: { user: User }) => (
     <Link href={`/profile/${user.uid}`}>
@@ -44,7 +44,10 @@ const SearchResultCard = ({ user }: { user: User }) => (
                 }
             </div>
             <CardContent className="p-4 space-y-1">
-                <h3 className="font-semibold truncate text-base">{toProperCase(user.name)}</h3>
+                <div className="flex items-center gap-1">
+                  <h3 className="font-semibold truncate text-base">{toProperCase(user.name)}</h3>
+                  <MembershipBadge membershipStatus={user.membershipStatus} />
+                </div>
                 <div className="flex items-baseline gap-2 truncate text-sm">
                     <span style={{ color: getAgeColor(user.age) }} className="font-bold">{user.age}</span>
                     <span className="text-muted-foreground">{toProperCase(user.clanGoza)}</span>
