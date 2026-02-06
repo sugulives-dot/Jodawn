@@ -12,13 +12,11 @@ const GoldCrown = (props: React.SVGProps<SVGSVGElement>) => (
         <stop offset="100%" stopColor="#FACC15" />
       </linearGradient>
     </defs>
-    <path d="M3 18h18v2H3z" fill="url(#gold-gradient)" stroke="#B45309" strokeWidth="1"/>
-    <path d="M3 18l3-10 3 10 3-10 3 10 3-10 3 10H3z" fill="url(#gold-gradient)" stroke="#B45309" strokeWidth="1.5" strokeLinejoin="round"/>
-    <path d="M3 8c6-6 12-6 18 0" fill="none" stroke="#B45309" strokeWidth="2" strokeLinecap="round"/>
-    <path d="M9 8c2-4 4-4 6 0" fill="none" stroke="#B45309" strokeWidth="1.5" strokeLinecap="round"/>
-    <circle cx="12" cy="18.5" r="1.5" fill="#E11D48" stroke="#F8FAFC" strokeWidth="0.5"/>
-    <circle cx="6" cy="18.5" r="1.5" fill="#2563EB" stroke="#F8FAFC" strokeWidth="0.5"/>
-    <circle cx="18" cy="18.5" r="1.5" fill="#16A34A" stroke="#F8FAFC" strokeWidth="0.5"/>
+    {/* Minimalist King Crown */}
+    <path d="M4 19h16v-2H4v2z" fill="url(#gold-gradient)" stroke="#B45309" strokeWidth="1"/>
+    <path d="M4 17 C 8 11, 16 11, 20 17" fill="none" stroke="url(#gold-gradient)" strokeWidth="2" strokeLinecap="round"/>
+    <path d="M12 12V9" stroke="url(#gold-gradient)" strokeWidth="2" strokeLinecap="round" />
+    <path d="M10.5 10.5H13.5" stroke="url(#gold-gradient)" strokeWidth="2" strokeLinecap="round" />
   </svg>
 );
 
@@ -31,14 +29,11 @@ const SilverCrown = (props: React.SVGProps<SVGSVGElement>) => (
         <stop offset="100%" stopColor="#D1D5DB" />
       </linearGradient>
     </defs>
-    <path d="M4 18h16v2H4z" fill="url(#silver-gradient)" stroke="#6B7280" strokeWidth="1"/>
-    <path d="M5 18c-1-2.5 0-5 2-6 1 1 1 3 0 4l-2 2z" fill="url(#silver-gradient)" stroke="#6B7280" strokeWidth="1" strokeLinejoin="round"/>
-    <path d="M12 18c-1-2.5 0-5 2-6 1 1 1 3 0 4l-2 2z" fill="url(#silver-gradient)" stroke="#6B7280" strokeWidth="1" strokeLinejoin="round"/>
-    <path d="M19 18c-1-2.5 0-5 2-6 1 1 1 3 0 4l-2 2z" transform="scale(-1, 1) translate(-24, 0)" fill="url(#silver-gradient)" stroke="#6B7280" strokeWidth="1" strokeLinejoin="round"/>
-    <path d="M9 18l-1-4" stroke="#6B7280" strokeWidth="1.5" strokeLinecap="round"/>
-    <path d="M15 18l1-4" stroke="#6B7280" strokeWidth="1.5" strokeLinecap="round"/>
-    <circle cx="8" cy="14" r="1" fill="#F9FAFB" stroke="#6B7280" strokeWidth="0.5"/>
-    <circle cx="16" cy="14" r="1" fill="#F9FAFB" stroke="#6B7280" strokeWidth="0.5"/>
+    {/* Minimalist Duke Crown */}
+    <path d="M4 19h16v-2H4v2z" fill="url(#silver-gradient)" stroke="#6B7280" strokeWidth="1"/>
+    <path d="M5 17L7 12L9 17" fill="url(#silver-gradient)" stroke="#6B7280" strokeWidth="1" strokeLinejoin="round" />
+    <path d="M11 17L13 12L15 17" fill="url(#silver-gradient)" stroke="#6B7280" strokeWidth="1" strokeLinejoin="round" />
+    <path d="M17 17L19 12L21 17" fill="url(#silver-gradient)" stroke="#6B7280" strokeWidth="1" strokeLinejoin="round" />
   </svg>
 );
 
@@ -51,10 +46,11 @@ const BronzeCrown = (props: React.SVGProps<SVGSVGElement>) => (
         <stop offset="100%" stopColor="#8E5B3D" />
       </linearGradient>
     </defs>
-    <path d="M4 18h16v2H4z" fill="url(#bronze-gradient)" stroke="#5C3D29" strokeWidth="1"/>
-    <circle cx="5" cy="16" r="2" fill="url(#bronze-gradient)" stroke="#5C3D29" strokeWidth="1"/>
-    <circle cx="12" cy="16" r="2" fill="url(#bronze-gradient)" stroke="#5C3D29" strokeWidth="1"/>
-    <circle cx="19" cy="16" r="2" fill="url(#bronze-gradient)" stroke="#5C3D29" strokeWidth="1"/>
+    {/* Minimalist Baron Crown */}
+    <path d="M4 19h16v-2H4v2z" fill="url(#bronze-gradient)" stroke="#5C3D29" strokeWidth="1"/>
+    <circle cx="7" cy="15" r="2" fill="url(#bronze-gradient)" stroke="#5C3D29" strokeWidth="1"/>
+    <circle cx="12" cy="15" r="2" fill="url(#bronze-gradient)" stroke="#5C3D29" strokeWidth="1"/>
+    <circle cx="17" cy="15" r="2" fill="url(#bronze-gradient)" stroke="#5C3D29" strokeWidth="1"/>
   </svg>
 );
 
@@ -91,7 +87,7 @@ export const MembershipBadge = ({ membershipStatus, className }: MembershipBadge
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
-          <div className={cn('w-5 h-5', className)}>
+          <div className={cn('w-6 h-6', className)}>
             <Icon className="w-full h-full" />
           </div>
         </TooltipTrigger>
