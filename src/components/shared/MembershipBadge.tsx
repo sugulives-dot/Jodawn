@@ -28,7 +28,12 @@ const SilverCrown = (props: React.SVGProps<SVGSVGElement>) => (
           <stop offset="100%" stopColor="#9CA3AF" />
         </linearGradient>
       </defs>
-      <path d="M4 20h16l-2-8-3 2.5-3-4-3 4-3-2.5L4 20z" fill="url(#silver-gradient)" stroke="#4B5563" strokeWidth="1.5" strokeLinejoin="round"/>
+      <path d="M5 20H19L21 9L16 12L12 6L8 12L3 9L5 20Z" fill="url(#silver-gradient)" stroke="#4B5563" strokeWidth="1.5" strokeLinejoin="round"/>
+      <circle cx="3.5" cy="7.5" r="1.5" fill="#34D399" stroke="#14532D" strokeWidth="1"/>
+      <circle cx="12" cy="4.5" r="1.5" fill="#60A5FA" stroke="#1E3A8A" strokeWidth="1"/>
+      <circle cx="20.5" cy="7.5" r="1.5" fill="#34D399" stroke="#14532D" strokeWidth="1"/>
+      <circle cx="7.5" cy="11.5" r="1.5" fill="#60A5FA" stroke="#1E3A8A" strokeWidth="1"/>
+      <circle cx="16.5" cy="11.5" r="1.5" fill="#60A5FA" stroke="#1E3A8A" strokeWidth="1"/>
   </svg>
 );
 
@@ -40,7 +45,12 @@ const BronzeCrown = (props: React.SVGProps<SVGSVGElement>) => (
                 <stop offset="100%" stopColor="#854D0E" />
             </linearGradient>
         </defs>
-        <path d="M5 20H19L17 14L12 16L7 14L5 20Z" fill="url(#bronze-gradient)" stroke="#5C3D29" strokeWidth="1.5" strokeLinejoin="round"/>
+        <path d="M5 20H19L21 9L16 12L12 6L8 12L3 9L5 20Z" fill="url(#bronze-gradient)" stroke="#5C3D29" strokeWidth="1.5" strokeLinejoin="round"/>
+        <circle cx="3.5" cy="7.5" r="1.5" fill="#34D399" stroke="#14532D" strokeWidth="1"/>
+        <circle cx="12" cy="4.5" r="1.5" fill="#60A5FA" stroke="#1E3A8A" strokeWidth="1"/>
+        <circle cx="20.5" cy="7.5" r="1.5" fill="#34D399" stroke="#14532D" strokeWidth="1"/>
+        <circle cx="7.5" cy="11.5" r="1.5" fill="#60A5FA" stroke="#1E3A8A" strokeWidth="1"/>
+        <circle cx="16.5" cy="11.5" r="1.5" fill="#60A5FA" stroke="#1E3A8A" strokeWidth="1"/>
     </svg>
 );
 
