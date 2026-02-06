@@ -34,10 +34,6 @@ service cloud.firestore {
       return request.resource.data;
     }
 
-    function existingData() {
-        return resource.data;
-    }
-
     // Ensures a field is being set to the server's timestamp. Critical for create/update times.
     function isUpdatingToRequestTime(fieldName) {
         return incomingData()[fieldName] == request.time;
@@ -130,19 +126,26 @@ service cloud.firestore {
                 );
 
         // --- Rule 3: Individual Field Validation ---
-        // To keep rules simple and robust against client-side errors on partial writes,
-        // we trust the strict `create` rule for initial data integrity and do not re-validate
-        // every field's format (e.g., string length) on every update.
-        // We only protect immutable fields and timestamps here.
+        // We only validate the format of fields that are actually being changed.
+        // This makes the rule flexible for atomic writes.
+        let areMutableFieldsValid =
+          (!changedKeys.hasAny(['name']) || isString(incomingData().name, 50)) &&
+          (!changedKeys.hasAny(['bio']) || isString(incomingData().bio, 500)) &&
+          (!changedKeys.hasAny(['photos']) || isListOfStrings(incomingData().photos, 3, 2048)) &&
+          (!changedKeys.hasAny(['interests']) || isListOfStrings(incomingData().interests, 20, 30)) &&
+          (!changedKeys.hasAny(['maritalStatus']) || isString(incomingData().maritalStatus, 30)) &&
+          (!changedKeys.hasAny(['blockedUsers']) || incomingData().get('blockedUsers', []) is list);
+          // ... add other mutable field validations here as needed.
 
         // --- Rule 4: System-Managed & Admin-Managed Fields ---
-        // These fields should not be editable by a standard user unless they are an admin.
+        // These fields should not be editable by a standard user.
         let systemKeys = ['isPhotoVerified', 'membershipStatus'];
         let areSystemFieldsValid = !changedKeys.hasAny(systemKeys) || resource.data.userType == 'admin';
 
-        // FINAL LOGIC:
+        // FINAL LOGIC: Combine all checks.
         return !hasImmutableChanges
                && isTimestampLogicValid
+               && areMutableFieldsValid
                && areSystemFieldsValid;
       }
     }
@@ -161,15 +164,32 @@ service cloud.firestore {
         return participants[0] == request.auth.uid ? participants[1] : participants[0];
       }
 
-      // READ (GET): Users can only get chat documents they are a participant in.
-      // Blocking is also checked here to prevent reading chats with blocked users.
+      // This function checks if either user in a chat has blocked the other.
+      // It performs two document reads and is therefore expensive. It should be
+      // used sparingly, primarily to secure direct chat interactions.
+      function isBlockedByEitherUser(otherUserId) {
+        // Fail-safe check to ensure user documents exist before reading them.
+        if (!exists(/databases/$(database)/documents/users/$(request.auth.uid)) || !exists(/databases/$(database)/documents/users/$(otherUserId))) {
+          return true; // Block access if a user profile is missing.
+        }
+
+        let currentUserDoc = get(/databases/$(database)/documents/users/$(request.auth.uid));
+        let otherUserDoc = get(/databases/$(database)/documents/users/$(otherUserId));
+
+        let iHaveBlockedThem = otherUserId in currentUserDoc.data.get('blockedUsers', []);
+        let theyHaveBlockedMe = request.auth.uid in otherUserDoc.data.get('blockedUsers', []);
+
+        return iHaveBlockedThem || theyHaveBlockedMe;
+      }
+
+      // READ (GET): Users can only get chat documents they are a participant in, if not blocked.
       allow get: if isAuth()
                  && isChatParticipant(resource.data.participants)
                  && !isBlockedByEitherUser(getOtherParticipantId(resource.data.participants));
 
       // READ (LIST): A user can only query for chats where they are a participant.
-      // This is enforced by the client query and secured by the 'get' rule which is
-      // applied to every document returned by a list query.
+      // The client MUST apply `where('participants', 'array-contains', auth.uid)`.
+      // The 'get' rule above secures each document returned by the query.
       allow list: if isAuth();
       
       // UPDATE: Only chat participants can update a chat document (e.g., last message, unread count).
@@ -182,24 +202,6 @@ service cloud.firestore {
       allow create: if isAuth()
                     && isChatParticipant(request.resource.data.participants)
                     && !isBlockedByEitherUser(getOtherParticipantId(request.resource.data.participants));
-
-      // This function checks if either user in a chat has blocked the other.
-      // It performs two document reads and is therefore expensive. It should be
-      // used sparingly, primarily to secure direct chat interactions.
-      function isBlockedByEitherUser(otherUserId) {
-        let currentUserDoc = get(/databases/$(database)/documents/users/$(request.auth.uid));
-        let otherUserDoc = get(/databases/$(database)/documents/users/$(otherUserId));
-
-        // Check if either user's doc doesn't exist, which is a fail-safe.
-        if (!exists(/databases/$(database)/documents/users/$(request.auth.uid)) || !exists(/databases/$(database)/documents/users/$(otherUserId))) {
-          return true; // Block access if a user profile is missing.
-        }
-
-        let iHaveBlockedThem = otherUserId in currentUserDoc.data.get('blockedUsers', []);
-        let theyHaveBlockedMe = request.auth.uid in otherUserDoc.data.get('blockedUsers', []);
-
-        return iHaveBlockedThem || theyHaveBlockedMe;
-      }
       
       // =================================
       // Messages Subcollection
