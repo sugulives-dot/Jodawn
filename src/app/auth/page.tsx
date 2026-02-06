@@ -18,7 +18,8 @@ import {
     getRedirectResult,
     sendPasswordResetEmail
 } from 'firebase/auth';
-import { useAuth } from '@/firebase';
+import { doc, getDoc } from 'firebase/firestore';
+import { useAuth, useFirestore } from '@/firebase';
 import { Loader2 } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import {
@@ -46,6 +47,7 @@ export default function AuthPage() {
     const { toast } = useToast();
     const searchParams = useSearchParams();
     const auth = useAuth();
+    const firestore = useFirestore();
     const defaultTab = searchParams.get('view') || 'signup';
 
     // Sign Up State
@@ -64,24 +66,37 @@ export default function AuthPage() {
 
     const [isSigningUp, setIsSigningUp] = useState(false);
     const [isLoggingIn, setIsLoggingIn] = useState(false);
-    const [isGoogleAuthLoading, setIsGoogleAuthLoading] = useState(false);
+    const [isGoogleAuthLoading, setIsGoogleAuthLoading] = useState(true); // Start true to handle initial redirect check
     
     const authBgImage = PlaceHolderImages.find(img => img.id === 'auth-background')?.imageUrl;
 
 
     useEffect(() => {
         const handleRedirectResult = async () => {
-            // We set loading true here to prevent other actions while we check for a redirect result.
-            setIsGoogleAuthLoading(true); 
+            if (!auth || !firestore) return;
+
             try {
                 const result = await getRedirectResult(auth);
                 if (result) {
-                    // User successfully signed in via redirect.
-                    toast({
-                        title: 'Logged In!',
-                        description: "Welcome! We're glad to see you.",
-                    });
-                    router.push('/home');
+                    const user = result.user;
+                    const userDocRef = doc(firestore, 'users', user.uid);
+                    const userDocSnap = await getDoc(userDocRef);
+
+                    if (userDocSnap.exists()) {
+                        // Returning user
+                        toast({
+                            title: 'Logged In!',
+                            description: "Welcome back! We're glad to see you.",
+                        });
+                        router.push('/home');
+                    } else {
+                        // New user via Google
+                        toast({
+                            title: 'Account Created!',
+                            description: "Let's get your profile set up.",
+                        });
+                        router.push('/onboarding');
+                    }
                 }
             } catch (error: any) {
                 console.error("Google auth redirect error", error);
@@ -97,22 +112,23 @@ export default function AuthPage() {
                     description: description,
                 });
             } finally {
-                // This will run both after a successful redirect check and on a normal page load.
                 setIsGoogleAuthLoading(false);
             }
         };
 
-        if (auth) {
+        if (auth && firestore) {
             handleRedirectResult();
+        } else if (!auth || !firestore) {
+            // If firebase is not ready, we are not loading for google auth
+             setIsGoogleAuthLoading(false);
         }
-    }, [auth, router, toast]);
+    }, [auth, firestore, router, toast]);
 
     const handleGoogleAuth = async () => {
         const provider = new GoogleAuthProvider();
         setIsGoogleAuthLoading(true);
         // Use signInWithRedirect which is better for avoiding popup blockers.
         await signInWithRedirect(auth, provider);
-        // The page will redirect away, so the loading state will be handled on the next page load by the useEffect.
     };
 
     const handleSignupSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -165,12 +181,25 @@ export default function AuthPage() {
         
         setIsLoggingIn(true);
         try {
-            await signInWithEmailAndPassword(auth, loginEmail, loginPassword);
-            toast({
-                title: 'Logged In!',
-                description: "Welcome back! We're glad to see you.",
-            });
-            router.push('/home');
+            const userCredential = await signInWithEmailAndPassword(auth, loginEmail, loginPassword);
+            const user = userCredential.user;
+            const userDocRef = doc(firestore, 'users', user.uid);
+            const userDocSnap = await getDoc(userDocRef);
+
+            if(userDocSnap.exists()){
+                toast({
+                    title: 'Logged In!',
+                    description: "Welcome back! We're glad to see you.",
+                });
+                router.push('/home');
+            } else {
+                 toast({
+                    title: 'Onboarding Incomplete',
+                    description: "Please complete your profile to continue.",
+                });
+                router.push('/onboarding');
+            }
+
         } catch (error: any) {
             toast({
                 variant: 'destructive',
@@ -339,7 +368,3 @@ export default function AuthPage() {
         </div>
     );
 }
-    
-
-    
-
