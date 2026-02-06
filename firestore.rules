@@ -33,6 +33,11 @@ service cloud.firestore {
         let user2_blocked = user2_doc_data.get('blockedUsers', []);
         return user2_id in user1_blocked || user1_id in user2_blocked;
     }
+    
+    // This helper checks if a field is being set to the server-generated timestamp.
+    function isUpdatingToRequestTime(fieldName) {
+      return request.resource.data[fieldName] == request.time;
+    }
 
     // Users Collection
     match /users/{userId} {
@@ -78,23 +83,22 @@ service cloud.firestore {
                     && request.resource.data.userType == 'user';
 
       // This rule allows users to update their own profile.
+      // It is designed to be flexible, validating fields individually.
       allow update: if isOwner(userId)
-                    // Ensure immutable fields are not changed
+                    // == Immutable Fields ==
                     && request.resource.data.uid == resource.data.uid
                     && request.resource.data.email == resource.data.email
                     && request.resource.data.dob == resource.data.dob
                     && request.resource.data.age == resource.data.age
                     && request.resource.data.gender == resource.data.gender
                     && request.resource.data.createdAt == resource.data.createdAt
-                    // Validate data types and constraints for all mutable fields
+
+                    // == Mutable Fields Validation ==
                     && isString(request.resource.data.name, 50)
                     && isString(request.resource.data.bio, 500)
-                    && isListOfStrings(request.resource.data.interests, 20, 30)
                     && isListOfStrings(request.resource.data.photos, 3, 2048)
+                    && isListOfStrings(request.resource.data.interests, 20, 30)
                     && request.resource.data.interestedIn in ['Male', 'Female']
-                    && request.resource.data.interestsSent is list
-                    && request.resource.data.matches is list
-                    && (request.resource.data.get('blockedUsers', null) == null || request.resource.data.blockedUsers is list)
                     && request.resource.data.isPhotoVerified is bool
                     && isString(request.resource.data.maritalStatus, 30)
                     && isString(request.resource.data.community, 30)
@@ -112,8 +116,21 @@ service cloud.firestore {
                     && isString(request.resource.data.fatherOccupation, 50)
                     && isString(request.resource.data.motherOccupation, 50)
                     && request.resource.data.siblingsCount is number
-                    && (request.resource.data.get('membershipStatus', null) == null || request.resource.data.membershipStatus in ['free', 'free (trial period)', 'bronze', 'silver', 'gold'])
-                    && (request.resource.data.get('userType', null) == null || request.resource.data.userType in ['user', 'moderator', 'admin']);
+
+                    // --- App Interaction Fields (must be lists) ---
+                    && request.resource.data.interestsSent is list
+                    && request.resource.data.matches is list
+                    && request.resource.data.get('blockedUsers', []) is list
+
+                    // --- System-Managed Fields (must be one of the allowed values) ---
+                    && request.resource.data.membershipStatus in ['free', 'free (trial period)', 'bronze', 'silver', 'gold']
+                    && request.resource.data.userType in ['user', 'moderator', 'admin']
+
+                    // --- Timestamp Handling ---
+                    // 'updatedAt' must be the server time of the request.
+                    && isUpdatingToRequestTime('updatedAt')
+                    // 'lastActive' must either be the server time of the request or remain unchanged.
+                    && (isUpdatingToRequestTime('lastActive') || request.resource.data.lastActive == resource.data.lastActive);
 
       allow delete: if isOwner(userId);
     }
