@@ -111,16 +111,23 @@ service cloud.firestore {
       function areFieldsValidForUpdate() {
         let changedKeys = incomingData().diff(existingData()).affectedKeys();
         
-        // --- Immutable Fields ---
+        // --- Rule 1: Immutable Fields ---
         // These fields can never be changed after the document is created.
         let immutableFields = ['uid', 'email', 'dob', 'age', 'gender', 'createdAt'];
         let hasImmutableChanges = changedKeys.hasAny(immutableFields);
-        
-        // --- User Editable Profile Fields ---
-        // This block validates fields a user is allowed to edit on their profile page.
-        // It checks the type and constraints for each field if it's part of the update.
-        let areProfileFieldsValid = 
-           (!changedKeys.hasAny(['name'])                 || isString(incomingData().name, 50))
+
+        // --- Rule 2: Atomic 'lastActive' Heartbeat ---
+        // This is a special case that allows background client "pings" that only update the lastActive time.
+        // It does NOT require 'updatedAt' to be sent.
+        if (changedKeys.size() == 1 && changedKeys.hasAny(['lastActive'])) {
+          return isUpdatingToRequestTime('lastActive');
+        }
+
+        // --- Rule 3: User Editable Profile Fields ---
+        // For any other update, 'updatedAt' is required. Each field is validated only if it is being changed.
+        let areProfileFieldsValid =
+           isUpdatingToRequestTime('updatedAt') // 'updatedAt' is mandatory for all non-heartbeat updates
+        && (!changedKeys.hasAny(['name'])                 || isString(incomingData().name, 50))
         && (!changedKeys.hasAny(['bio'])                  || isString(incomingData().bio, 500))
         && (!changedKeys.hasAny(['photos'])               || isListOfStrings(incomingData().photos, 3, 2048))
         && (!changedKeys.hasAny(['interests'])            || isListOfStrings(incomingData().interests, 20, 30))
@@ -140,36 +147,28 @@ service cloud.firestore {
         && (!changedKeys.hasAny(['familyValues'])         || isString(incomingData().familyValues, 50))
         && (!changedKeys.hasAny(['fatherOccupation'])     || isString(incomingData().fatherOccupation, 50))
         && (!changedKeys.hasAny(['motherOccupation'])     || isString(incomingData().motherOccupation, 50))
-        && (!changedKeys.hasAny(['siblingsCount'])        || incomingData().siblingsCount is number);
+        && (!changedKeys.hasAny(['siblingsCount'])        || incomingData().siblingsCount is number)
+        && (!changedKeys.hasAny(['lastActive'])           || isUpdatingToRequestTime('lastActive')); // Also validate lastActive if it's part of a bigger update
         
-        // --- App Interaction Fields ---
-        // These fields are updated through app logic (liking, matching, blocking).
+        // --- Rule 4: App Interaction Fields ---
         let areInteractionFieldsValid =
            (!changedKeys.hasAny(['interestsSent'])  || incomingData().interestsSent is list)
         && (!changedKeys.hasAny(['matches'])        || incomingData().matches is list)
         && (!changedKeys.hasAny(['blockedUsers'])   || incomingData().blockedUsers is list);
         
-        // --- System-Managed & Admin-Managed Fields ---
+        // --- Rule 5: System-Managed & Admin-Managed Fields ---
         // These fields should not be editable by a standard user unless they are an admin.
         let systemKeys = ['isPhotoVerified', 'membershipStatus', 'userType'];
         let areSystemFieldsValid =
            (!changedKeys.hasAny(systemKeys) || existingData().userType == 'admin');
 
-        // --- Timestamp fields ---
-        // The 'updatedAt' field must be updated on every valid write operation.
-        // 'lastActive' can be updated alongside other fields.
-        let areTimestampsValid =
-           isUpdatingToRequestTime('updatedAt')
-        && (!changedKeys.hasAny(['lastActive']) || isUpdatingToRequestTime('lastActive'));
-
         // FINAL LOGIC:
-        // An update is valid if it doesn't touch immutable fields, if all changed
-        // fields are valid, and if required timestamps are correctly set.
+        // An update is valid if it doesn't touch immutable fields, and if all changed
+        // fields are valid according to their respective rules.
         return !hasImmutableChanges
                 && areProfileFieldsValid
                 && areInteractionFieldsValid
-                && areSystemFieldsValid
-                && areTimestampsValid;
+                && areSystemFieldsValid;
       }
     }
 
