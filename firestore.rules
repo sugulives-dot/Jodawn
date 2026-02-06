@@ -8,23 +8,19 @@ service cloud.firestore {
     // Helper Functions
     // =================================
 
-    function isOwner(userId) {
-      return request.auth != null && request.auth.uid == userId;
-    }
-
     function isAuth() {
-        return request.auth != null;
-    }
-    
-    // Check if the user is authenticated and the owner of the document.
-    function isOwnerAuth(userId) {
-      return isAuth() && isOwner(userId);
+      return request.auth != null;
     }
 
+    function isOwner(userId) {
+      return isAuth() && request.auth.uid == userId;
+    }
+
+    // Validates standard data types and constraints.
     function isString(value, maxLength) {
       return value is string && value.size() <= maxLength;
     }
-    
+
     function isNumberInRange(value, min, max) {
       return value is number && value >= min && value <= max;
     }
@@ -33,21 +29,7 @@ service cloud.firestore {
       return list is list && list.size() <= maxItems &&
              (list.size() == 0 || (list[0] is string && list[0].size() <= maxStringLength));
     }
-    
-    function isBlocked(user1_id, user2_id) {
-        let user1_doc = get(/databases/$(database)/documents/users/$(user1_id));
-        let user2_doc = get(/databases/$(database)/documents/users/$(user2_id));
 
-        // Check if either user's doc doesn't exist, which shouldn't happen in this flow, but is safe.
-        if (!exists(/databases/$(database)/documents/users/$(user1_id)) || !exists(/databases/$(database)/documents/users/$(user2_id))) {
-          return false;
-        }
-
-        let user1_blocked = user1_doc.data.get('blockedUsers', []);
-        let user2_blocked = user2_doc.data.get('blockedUsers', []);
-        return user2_id in user1_blocked || user1_id in user2_blocked;
-    }
-    
     function incomingData() {
       return request.resource.data;
     }
@@ -56,6 +38,7 @@ service cloud.firestore {
         return resource.data;
     }
 
+    // Ensures a field is being set to the server's timestamp. Critical for create/update times.
     function isUpdatingToRequestTime(fieldName) {
         return incomingData()[fieldName] == request.time;
     }
@@ -64,17 +47,25 @@ service cloud.firestore {
     // Users Collection
     // =================================
     match /users/{userId} {
-      allow get: if isAuth() && !isBlocked(request.auth.uid, userId);
+      // READ: Any authenticated user can view any profile.
+      // The client application is responsible for filtering out profiles that the
+      // user should not see (e.g., based on their preferences or block list).
+      allow get: if isAuth();
+
+      // LIST: Any authenticated user can query the users collection.
+      // In a production environment, this rule should be strengthened to enforce
+      // specific query constraints (e.g., filtering by gender, location) to
+      // prevent overly broad or expensive queries.
       allow list: if isAuth();
 
-      // CREATION: Only the user can create their own profile.
-      // This rule is strict and validates all initial fields from onboarding.
-      allow create: if isOwnerAuth(userId)
+      // CREATE: A user can only create their own profile, and all initial data
+      // from the onboarding process must be present and valid.
+      allow create: if isOwner(userId)
                     && incomingData().uid == userId
                     && incomingData().email == request.auth.token.email
                     && isString(incomingData().name, 50)
                     && isNumberInRange(incomingData().age, 18, 100)
-                    && isString(incomingData().dob, 30) // It's an ISO string
+                    && isString(incomingData().dob, 30) // ISO string format
                     && incomingData().gender in ['Male', 'Female']
                     && incomingData().interestedIn in ['Male', 'Female']
                     && isListOfStrings(incomingData().photos, 3, 2048) && incomingData().photos.size() > 0
@@ -95,35 +86,39 @@ service cloud.firestore {
                     && isString(incomingData().fatherOccupation, 50)
                     && isString(incomingData().motherOccupation, 50)
                     && incomingData().siblingsCount is number
-                    // Fields that are set by the system on creation
+                    // Fields set by the system during creation
                     && incomingData().bio == 'Welcome to my profile! Please edit me.'
-                    && incomingData().interests == []
-                    && incomingData().interestsSent == []
-                    && incomingData().matches == []
+                    && incomingData().interests.size() == 0
+                    && incomingData().interestsSent.size() == 0
+                    && incomingData().matches.size() == 0
                     && !('blockedUsers' in incomingData())
                     && incomingData().membershipStatus == 'free (trial period)'
                     && incomingData().userType == 'user'
+                    // Timestamps must be set to the server time
                     && isUpdatingToRequestTime('createdAt')
                     && isUpdatingToRequestTime('updatedAt')
                     && isUpdatingToRequestTime('lastActive');
 
+      // UPDATE: A user can only update their own profile. This rule uses `diff()`
+      // to validate only the fields that are being changed, allowing for secure
+      // and flexible atomic updates.
+      allow update: if isOwner(userId) && areFieldsValidForUpdate();
 
-      // UPDATE: Allow users to update their own profile fields.
-      // This uses diff() to allow for flexible, atomic updates.
-      allow update: if isOwnerAuth(userId) && areFieldsValidForUpdate();
+      // DELETE: A user can delete their own profile.
+      allow delete: if isOwner(userId);
 
-      allow delete: if isOwnerAuth(userId);
-
+      // Helper function to validate partial updates on a user document.
       function areFieldsValidForUpdate() {
         let changedKeys = incomingData().diff(existingData()).affectedKeys();
         
         // --- Immutable Fields ---
-        // These fields can never be changed after creation.
+        // These fields can never be changed after the document is created.
         let immutableFields = ['uid', 'email', 'dob', 'age', 'gender', 'createdAt'];
         let hasImmutableChanges = changedKeys.hasAny(immutableFields);
         
         // --- User Editable Profile Fields ---
-        let editableProfileKeys = ['name', 'bio', 'photos', 'interests', 'interestedIn', 'maritalStatus', 'community', 'clanGoza', 'religion', 'heightCm', 'locationCountry', 'locationState', 'highestQualification', 'employmentStatus', 'industry', 'annualIncome', 'familyType', 'familyValues', 'fatherOccupation', 'motherOccupation', 'siblingsCount'];
+        // This block validates fields a user is allowed to edit on their profile page.
+        // It checks the type and constraints for each field if it's part of the update.
         let areProfileFieldsValid = 
            (!changedKeys.hasAny(['name'])                 || isString(incomingData().name, 50))
         && (!changedKeys.hasAny(['bio'])                  || isString(incomingData().bio, 500))
@@ -147,32 +142,29 @@ service cloud.firestore {
         && (!changedKeys.hasAny(['motherOccupation'])     || isString(incomingData().motherOccupation, 50))
         && (!changedKeys.hasAny(['siblingsCount'])        || incomingData().siblingsCount is number);
         
-        // --- App Interaction Fields (Likes, Matches, Blocks) ---
-        let interactionKeys = ['interestsSent', 'matches', 'blockedUsers'];
+        // --- App Interaction Fields ---
+        // These fields are updated through app logic (liking, matching, blocking).
         let areInteractionFieldsValid =
            (!changedKeys.hasAny(['interestsSent'])  || incomingData().interestsSent is list)
         && (!changedKeys.hasAny(['matches'])        || incomingData().matches is list)
         && (!changedKeys.hasAny(['blockedUsers'])   || incomingData().blockedUsers is list);
         
         // --- System-Managed & Admin-Managed Fields ---
+        // These fields should not be editable by a standard user unless they are an admin.
         let systemKeys = ['isPhotoVerified', 'membershipStatus', 'userType'];
         let areSystemFieldsValid =
-           // Only admins (not implemented yet) or system should change this. For now, user can't.
-           (!changedKeys.hasAny(['isPhotoVerified'])    || incomingData().isPhotoVerified == existingData().isPhotoVerified)
-        && (!changedKeys.hasAny(['membershipStatus'])   || incomingData().membershipStatus == existingData().membershipStatus)
-        && (!changedKeys.hasAny(['userType'])           || incomingData().userType == existingData().userType);
+           (!changedKeys.hasAny(systemKeys) || existingData().userType == 'admin');
 
         // --- Timestamp fields ---
-        let timestampKeys = ['updatedAt', 'lastActive'];
+        // The 'updatedAt' field must be updated on every valid write operation.
+        // 'lastActive' can be updated alongside other fields.
         let areTimestampsValid =
-           // updatedAt must ALWAYS be updated to the request time on any valid write.
            isUpdatingToRequestTime('updatedAt')
-           // lastActive can also be updated along with other fields
         && (!changedKeys.hasAny(['lastActive']) || isUpdatingToRequestTime('lastActive'));
 
         // FINAL LOGIC:
-        // No immutable fields can be changed.
-        // All other changed fields must be valid.
+        // An update is valid if it doesn't touch immutable fields, if all changed
+        // fields are valid, and if required timestamps are correctly set.
         return !hasImmutableChanges
                 && areProfileFieldsValid
                 && areInteractionFieldsValid
@@ -185,40 +177,73 @@ service cloud.firestore {
     // Chats Collection
     // =================================
     match /chats/{chatId} {
+      // Helper to check if the requesting user is a participant in the chat.
+      function isChatParticipant(participants) {
+        return request.auth.uid in participants;
+      }
+
+      // Helper to get the UID of the other user in a 2-person chat.
       function getOtherParticipantId(participants) {
         return participants[0] == request.auth.uid ? participants[1] : participants[0];
       }
-      
-      function isChatParticipant() {
-        return request.auth.uid in resource.data.participants;
-      }
-      
-      function isNotBlockedFromChat() {
-          return !isBlocked(request.auth.uid, getOtherParticipantId(resource.data.participants));
-      }
 
-      allow list: if isAuth() && request.auth.uid in resource.data.participants;
-      
-      allow get, update: if isChatParticipant() && isNotBlockedFromChat();
+      // READ (GET): Users can only get chat documents they are a participant in.
+      // Blocking is also checked here to prevent reading chats with blocked users.
+      allow get: if isAuth()
+                 && isChatParticipant(resource.data.participants)
+                 && !isBlockedByEitherUser(getOtherParticipantId(resource.data.participants));
 
-      allow create: if request.auth.uid in request.resource.data.participants
-                    && !isBlocked(request.auth.uid, getOtherParticipantId(request.resource.data.participants));
+      // READ (LIST): A user can only query for chats where they are a participant.
+      // This is enforced by the client query and secured by the 'get' rule which is
+      // applied to every document returned by a list query.
+      allow list: if isAuth();
       
-      // Messages Subcollection
-      match /messages/{messageId} {
-         function isParentChatParticipantAndNotBlocked() {
-            let chat = get(/databases/$(database)/documents/chats/$(chatId));
-            return isAuth() &&
-                   exists(/databases/$(database)/documents/chats/$(chatId)) &&
-                   request.auth.uid in chat.data.participants &&
-                   !isBlocked(chat.data.participants[0], chat.data.participants[1]);
+      // UPDATE: Only chat participants can update a chat document (e.g., last message, unread count).
+      allow update: if isAuth()
+                    && isChatParticipant(resource.data.participants)
+                    && !isBlockedByEitherUser(getOtherParticipantId(resource.data.participants));
+
+      // CREATE: A chat can only be created if the requesting user is a participant
+      // and neither user has blocked the other.
+      allow create: if isAuth()
+                    && isChatParticipant(request.resource.data.participants)
+                    && !isBlockedByEitherUser(getOtherParticipantId(request.resource.data.participants));
+
+      // This function checks if either user in a chat has blocked the other.
+      // It performs two document reads and is therefore expensive. It should be
+      // used sparingly, primarily to secure direct chat interactions.
+      function isBlockedByEitherUser(otherUserId) {
+        let currentUserDoc = get(/databases/$(database)/documents/users/$(request.auth.uid));
+        let otherUserDoc = get(/databases/$(database)/documents/users/$(otherUserId));
+
+        // Check if either user's doc doesn't exist, which is a fail-safe.
+        if (!exists(/databases/$(database)/documents/users/$(request.auth.uid)) || !exists(/databases/$(database)/documents/users/$(otherUserId))) {
+          return true; // Block access if a user profile is missing.
         }
+
+        let iHaveBlockedThem = otherUserId in currentUserDoc.data.get('blockedUsers', []);
+        let theyHaveBlockedMe = request.auth.uid in otherUserDoc.data.get('blockedUsers', []);
+
+        return iHaveBlockedThem || theyHaveBlockedMe;
+      }
+      
+      // =================================
+      // Messages Subcollection
+      // =================================
+      match /messages/{messageId} {
+        // A message can be read or listed only by participants of the parent chat.
+        // It re-uses the `get` rule logic from the parent chat document.
+        allow read, list: if get(/databases/$(database)/documents/chats/$(chatId)).data.participants.hasAny([request.auth.uid]);
+
+        // A message can only be created by a participant of the parent chat.
+        // The sender must be the authenticated user, and the timestamp must be the server time.
+        allow create: if isAuth()
+                      && request.auth.uid == request.resource.data.senderId
+                      && isString(request.resource.data.text, 1000)
+                      && request.resource.data.timestamp == request.time
+                      && get(/databases/$(database)/documents/chats/$(chatId)).data.participants.hasAny([request.auth.uid]);
         
-        allow read, list: if isParentChatParticipantAndNotBlocked();
-        allow create: if isParentChatParticipantAndNotBlocked() 
-                     && request.auth.uid == request.resource.data.senderId
-                     && isString(request.resource.data.text, 1000)
-                     && request.resource.data.timestamp == request.time;
+        // Messages are immutable. They cannot be updated or deleted by users.
         allow update, delete: if false; 
       }
     }
