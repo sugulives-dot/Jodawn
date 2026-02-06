@@ -4,54 +4,44 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { cn } from '@/lib/utils';
 
 const GoldCrown = (props: React.SVGProps<SVGSVGElement>) => (
-  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-    <defs>
-      <linearGradient id="gold-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#FDE047" />
-        <stop offset="50%" stopColor="#FEF9C3" />
-        <stop offset="100%" stopColor="#FACC15" />
-      </linearGradient>
-    </defs>
-    {/* Minimalist King Crown */}
-    <path d="M4 19h16v-2H4v2z" fill="url(#gold-gradient)" stroke="#B45309" strokeWidth="1"/>
-    <path d="M4 17 C 8 11, 16 11, 20 17" fill="none" stroke="url(#gold-gradient)" strokeWidth="2" strokeLinecap="round"/>
-    <path d="M12 12V9" stroke="url(#gold-gradient)" strokeWidth="2" strokeLinecap="round" />
-    <path d="M10.5 10.5H13.5" stroke="url(#gold-gradient)" strokeWidth="2" strokeLinecap="round" />
-  </svg>
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+        <defs>
+        <linearGradient id="gold-gradient" x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stopColor="#FDE047" />
+            <stop offset="100%" stopColor="#FBBF24" />
+        </linearGradient>
+        </defs>
+        <path d="M5 20H19L21 9L16 12L12 6L8 12L3 9L5 20Z" fill="url(#gold-gradient)" stroke="#A16207" strokeWidth="1.5" strokeLinejoin="round"/>
+        <circle cx="3.5" cy="7.5" r="1.5" fill="#34D399" stroke="#14532D" strokeWidth="1"/>
+        <circle cx="12" cy="4.5" r="1.5" fill="#60A5FA" stroke="#1E3A8A" strokeWidth="1"/>
+        <circle cx="20.5" cy="7.5" r="1.5" fill="#34D399" stroke="#14532D" strokeWidth="1"/>
+        <circle cx="7.5" cy="11.5" r="1.5" fill="#60A5FA" stroke="#1E3A8A" strokeWidth="1"/>
+        <circle cx="16.5" cy="11.5" r="1.5" fill="#60A5FA" stroke="#1E3A8A" strokeWidth="1"/>
+    </svg>
 );
 
 const SilverCrown = (props: React.SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-    <defs>
-      <linearGradient id="silver-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#E5E7EB" />
-        <stop offset="50%" stopColor="#F9FAFB" />
-        <stop offset="100%" stopColor="#D1D5DB" />
-      </linearGradient>
-    </defs>
-    {/* Minimalist Duke Crown */}
-    <path d="M4 19h16v-2H4v2z" fill="url(#silver-gradient)" stroke="#6B7280" strokeWidth="1"/>
-    <path d="M5 17L7 12L9 17" fill="url(#silver-gradient)" stroke="#6B7280" strokeWidth="1" strokeLinejoin="round" />
-    <path d="M11 17L13 12L15 17" fill="url(#silver-gradient)" stroke="#6B7280" strokeWidth="1" strokeLinejoin="round" />
-    <path d="M17 17L19 12L21 17" fill="url(#silver-gradient)" stroke="#6B7280" strokeWidth="1" strokeLinejoin="round" />
+      <defs>
+        <linearGradient id="silver-gradient" x1="50%" y1="0%" x2="50%" y2="100%">
+          <stop offset="0%" stopColor="#F9FAFB" />
+          <stop offset="100%" stopColor="#9CA3AF" />
+        </linearGradient>
+      </defs>
+      <path d="M4 20h16l-2-8-3 2.5-3-4-3 4-3-2.5L4 20z" fill="url(#silver-gradient)" stroke="#4B5563" strokeWidth="1.5" strokeLinejoin="round"/>
   </svg>
 );
 
 const BronzeCrown = (props: React.SVGProps<SVGSVGElement>) => (
     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-    <defs>
-      <linearGradient id="bronze-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stopColor="#A0522D" />
-        <stop offset="50%" stopColor="#D2B48C" />
-        <stop offset="100%" stopColor="#8E5B3D" />
-      </linearGradient>
-    </defs>
-    {/* Minimalist Baron Crown */}
-    <path d="M4 19h16v-2H4v2z" fill="url(#bronze-gradient)" stroke="#5C3D29" strokeWidth="1"/>
-    <circle cx="7" cy="15" r="2" fill="url(#bronze-gradient)" stroke="#5C3D29" strokeWidth="1"/>
-    <circle cx="12" cy="15" r="2" fill="url(#bronze-gradient)" stroke="#5C3D29" strokeWidth="1"/>
-    <circle cx="17" cy="15" r="2" fill="url(#bronze-gradient)" stroke="#5C3D29" strokeWidth="1"/>
-  </svg>
+        <defs>
+            <linearGradient id="bronze-gradient" x1="50%" y1="0%" x2="50%" y2="100%">
+                <stop offset="0%" stopColor="#D2B48C" />
+                <stop offset="100%" stopColor="#854D0E" />
+            </linearGradient>
+        </defs>
+        <path d="M5 20H19L17 14L12 16L7 14L5 20Z" fill="url(#bronze-gradient)" stroke="#5C3D29" strokeWidth="1.5" strokeLinejoin="round"/>
+    </svg>
 );
 
 interface MembershipBadgeProps {
@@ -87,7 +77,7 @@ export const MembershipBadge = ({ membershipStatus, className }: MembershipBadge
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
-          <div className={cn('w-6 h-6', className)}>
+          <div className={cn('w-7 h-7', className)}>
             <Icon className="w-full h-full" />
           </div>
         </TooltipTrigger>

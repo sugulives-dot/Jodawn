@@ -160,7 +160,7 @@ export default function HomePage() {
               <Link href={`/profile/${currentProfile.uid}`} className="block">
                 <div className="flex items-center gap-2">
                   <h2 className="text-2xl font-bold truncate">{toProperCase(currentProfile.name)}</h2>
-                  <MembershipBadge membershipStatus={currentProfile.membershipStatus} className="w-6 h-6" />
+                  <MembershipBadge membershipStatus={currentProfile.membershipStatus} />
                 </div>
               </Link>
               <div className="mt-2 space-y-1 text-slate-200">
