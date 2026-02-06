@@ -43,9 +43,39 @@ service cloud.firestore {
 
       // Rule for when a user profile is first created during onboarding.
       allow create: if isOwner(userId)
+                    // Validate data types and constraints for all fields on create
+                    && request.resource.data.uid == userId
+                    && request.resource.data.email == request.auth.token.email
                     && isString(request.resource.data.name, 50)
                     && isNumberInRange(request.resource.data.age, 18, 100)
-                    && (request.resource.data.get('userType', 'user') == 'user');
+                    && isString(request.resource.data.dob, 30) // It's an ISO string
+                    && request.resource.data.gender in ['Male', 'Female']
+                    && request.resource.data.interestedIn in ['Male', 'Female']
+                    && isListOfStrings(request.resource.data.photos, 3, 2048) && request.resource.data.photos.size() > 0
+                    && request.resource.data.isPhotoVerified == false
+                    && isString(request.resource.data.maritalStatus, 30)
+                    && isString(request.resource.data.community, 30)
+                    && isString(request.resource.data.clanGoza, 30)
+                    && isString(request.resource.data.religion, 30)
+                    && request.resource.data.heightCm is number
+                    && isString(request.resource.data.locationCountry, 50)
+                    && isString(request.resource.data.locationState, 50)
+                    && isString(request.resource.data.highestQualification, 50)
+                    && isString(request.resource.data.employmentStatus, 50)
+                    && isString(request.resource.data.industry, 50)
+                    && isString(request.resource.data.annualIncome, 50)
+                    && isString(request.resource.data.familyType, 50)
+                    && isString(request.resource.data.familyValues, 50)
+                    && isString(request.resource.data.fatherOccupation, 50)
+                    && isString(request.resource.data.motherOccupation, 50)
+                    && request.resource.data.siblingsCount is number
+                    && isString(request.resource.data.bio, 500)
+                    && request.resource.data.interests == []
+                    && request.resource.data.interestsSent == []
+                    && request.resource.data.matches == []
+                    && !('blockedUsers' in request.resource.data)
+                    && request.resource.data.membershipStatus == 'free (trial period)'
+                    && request.resource.data.userType == 'user';
 
       // This rule allows users to update their own profile.
       allow update: if isOwner(userId)

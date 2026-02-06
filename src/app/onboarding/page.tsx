@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { differenceInYears } from 'date-fns';
-import { cn, optimizeImage, dataURItoBlob, sanitizeInput } from '@/lib/utils';
+import { cn, optimizeImage, dataURItoBlob, sanitizeInput, toProperCase } from '@/lib/utils';
 import Image from 'next/image';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
@@ -660,8 +660,8 @@ export default function OnboardingPage() {
             name: sanitizeInput(formData.fullName, { maxLength: 50 }),
             age: age!,
             dob: formData.dob!.toISOString(),
-            gender: formData.gender,
-            interestedIn: formData.interestedIn,
+            gender: toProperCase(formData.gender),
+            interestedIn: toProperCase(formData.interestedIn),
             photos: uploadedPhotoUrls,
             isPhotoVerified: false,
             maritalStatus: formData.maritalStatus,
@@ -684,6 +684,8 @@ export default function OnboardingPage() {
             interests: [],
             interestsSent: [],
             matches: [],
+            membershipStatus: 'free (trial period)',
+            userType: 'user',
         };
         
         await saveUserProfile(firestore, authUser.uid, userProfileData);
