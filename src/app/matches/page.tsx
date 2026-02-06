@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -129,22 +130,37 @@ export default function MatchesPage() {
   );
   const { data: currentUser, loading: currentUserLoading } = useDoc<User>(currentUserDocRef);
   
-  const matchesQuery = useMemoFirebase(
+  // Query 1: Users that I have in my matches list
+  const myMatchesQuery = useMemoFirebase(
     () => (firestore && currentUser && currentUser.matches?.length > 0 ? 
         query(collection(firestore, 'users'), where('uid', 'in', currentUser.matches)) 
         : null),
     [firestore, currentUser]
   );
+  const { data: myMatchedUsers, loading: myMatchesLoading } = useCollection<User>(myMatchesQuery);
   
-  const { data: matchedUsers, loading: matchesLoading } = useCollection<User>(matchesQuery);
-  
+  // Query 2: Users that have ME in their matches list
+  const matchedMeQuery = useMemoFirebase(
+      () => (authUser ? query(collection(firestore, 'users'), where('matches', 'array-contains', authUser.uid)) : null),
+      [firestore, authUser]
+  );
+  const { data: usersWhoMatchedMe, loading: matchedMeLoading } = useCollection<User>(matchedMeQuery);
+
   const chatsQuery = useMemoFirebase(
     () => (authUser ? query(collection(firestore, 'chats'), where('participants', 'array-contains', authUser.uid)) : null),
     [firestore, authUser]
   );
   const { data: chats, loading: chatsLoading } = useCollection<Chat>(chatsQuery);
 
-  const isLoading = currentUserLoading || matchesLoading || chatsLoading;
+  const isLoading = currentUserLoading || myMatchesLoading || matchedMeLoading || chatsLoading;
+
+  const matchedUsers = useMemo(() => {
+    if (!myMatchedUsers && !usersWhoMatchedMe) return [];
+    const allMatches = new Map<string, User>();
+    myMatchedUsers?.forEach(user => allMatches.set(user.uid, user));
+    usersWhoMatchedMe?.forEach(user => allMatches.set(user.uid, user));
+    return Array.from(allMatches.values());
+  }, [myMatchedUsers, usersWhoMatchedMe]);
 
   const chatsMap = useMemo(() => {
     if (!chats) return new Map<string, Chat>();

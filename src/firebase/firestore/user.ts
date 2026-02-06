@@ -78,32 +78,29 @@ export async function sendInterestAndCheckForMatch(
 
   const batch = writeBatch(firestore);
   const currentUserRef = doc(firestore, 'users', currentUser.uid);
-  const likedUserRef = doc(firestore, 'users', likedUser.uid);
 
-  // 1. Add likedUser to currentUser's interestsSent list
-  batch.update(currentUserRef, {
+  const updates: any = {
     interestsSent: arrayUnion(likedUser.uid),
     updatedAt: serverTimestamp(),
     lastActive: serverTimestamp(),
-  });
+  };
 
-  // 2. Check if the likedUser has already sent an interest to the currentUser
+  let isMatch = false;
+  // Check if the other user has already sent an interest to me.
   if (likedUser.interestsSent?.includes(currentUser.uid)) {
-    // It's a match!
-    // Add each other to the 'matches' array for both users
-    batch.update(currentUserRef, {
-      matches: arrayUnion(likedUser.uid),
-    });
-    batch.update(likedUserRef, {
-      matches: arrayUnion(currentUser.uid),
-    });
+    isMatch = true;
+    updates.matches = arrayUnion(likedUser.uid);
+  }
 
+  batch.update(currentUserRef, updates);
+
+  try {
     await batch.commit();
-    return { match: true };
-  } else {
-    // Not a match yet, just commit the interest sent
-    await batch.commit();
-    return { match: false };
+    return { match: isMatch };
+  } catch (serverError) {
+    // Re-throw the error to be handled by the caller, but emit a detailed permission error for debugging.
+    handleFirestoreError(serverError, currentUserRef.path, 'update', updates);
+    throw serverError;
   }
 }
 
