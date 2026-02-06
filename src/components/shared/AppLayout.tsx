@@ -88,15 +88,15 @@ const MobileLayout = ({ children, pathname, totalUnreadCount }: { children: Reac
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const isMobile = useIsMobile();
   const pathname = usePathname();
-  const { user: authUser } = useUser();
+  const { user: authUser, loading: authLoading } = useUser();
   const firestore = useFirestore();
   const { totalUnreadCount } = useTotalUnreadCount(authUser?.uid);
 
   useEffect(() => {
-    if (authUser?.uid && firestore) {
+    if (!authLoading && authUser?.uid && firestore) {
       updateUserLastActive(firestore, authUser.uid);
     }
-  }, [authUser, firestore, pathname]);
+  }, [authLoading, authUser, firestore, pathname]);
 
   const mainPages = ['/home', '/matches', '/find-match', '/profile', '/chat'];
   const isMainPage = mainPages.some(page => pathname.startsWith(page));
