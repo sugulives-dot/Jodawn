@@ -32,6 +32,7 @@ export type User = {
   blockedUsers?: string[];
   reportCount?: number;
   disabled?: boolean;
+  membershipStatus?: 'free' | 'free (trial period)' | 'bronze' | 'silver' | 'gold';
   createdAt?: Date | string;
   updatedAt?: Date | string;
 };

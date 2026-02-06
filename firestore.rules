@@ -60,6 +60,7 @@ service cloud.firestore {
                     && isString(request.resource.data.bio, 500)
                     && isListOfStrings(request.resource.data.interests, 20, 30)
                     && isListOfStrings(request.resource.data.photos, 3, 2048)
+                    && request.resource.data.interestedIn in ['Male', 'Female']
                     && request.resource.data.interestsSent is list
                     && request.resource.data.matches is list
                     && (request.resource.data.get('blockedUsers', null) == null || request.resource.data.blockedUsers is list)
@@ -79,7 +80,8 @@ service cloud.firestore {
                     && isString(request.resource.data.familyValues, 50)
                     && isString(request.resource.data.fatherOccupation, 50)
                     && isString(request.resource.data.motherOccupation, 50)
-                    && request.resource.data.siblingsCount is number;
+                    && request.resource.data.siblingsCount is number
+                    && (request.resource.data.get('membershipStatus', null) == null || request.resource.data.membershipStatus in ['free', 'free (trial period)', 'bronze', 'silver', 'gold']);
 
       allow delete: if isOwner(userId);
     }

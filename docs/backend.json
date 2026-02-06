@@ -146,6 +146,17 @@
                 "updatedAt": {
                     "type": "string",
                     "format": "date-time"
+                },
+                "membershipStatus": {
+                    "type": "string",
+                    "description": "The user's membership status.",
+                    "enum": [
+                        "free",
+                        "free (trial period)",
+                        "bronze",
+                        "silver",
+                        "gold"
+                    ]
                 }
             },
             "required": [
